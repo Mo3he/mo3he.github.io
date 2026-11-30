@@ -103,7 +103,7 @@
         <h2>The situation</h2>
         <p>Cameras on construction sites, in vehicles or at remote cabinets often sit behind a 4G router. The mobile network blocks incoming connections, so port forwarding is impossible, and setting up a VPN for one support call is too much work. Tailcat opens a short-lived tunnel that works from behind NAT, with no account.</p>
         <h2>What you need</h2>
-        <ul><li>An Axis camera on AXIS OS 12.10 or later (Tailcat is tested on aarch64 devices)</li><li>Someone on site who can install an app on the camera</li><li>The <a href="https://github.com/tailscale/tailcat">tailcat command-line tool</a> on the remote expert's computer</li></ul>
+        <ul><li>An Axis camera on AXIS OS 11.11 or later (Tailcat is tested on aarch64 and armv7hf devices)</li><li>Someone on site who can install an app on the camera</li><li>The <a href="https://github.com/tailscale/tailcat">tailcat command-line tool</a> on the remote expert's computer</li></ul>
         <h2>Steps</h2>
         <ol><li>On site: download the latest <code>.eap</code> from the <a href="https://github.com/Mo3he/Axis_Cam_Tailcat/releases">Tailcat releases</a> and install it on the camera under <b>Apps</b>.</li><li>Open the app, press <b>Start</b> and copy the <b>tailcat address</b>. Send it to the remote expert over a channel you trust.</li><li>Remote expert: install the tool (<code>brew install tailcat</code> on macOS) and check the camera is reachable:<pre>tailcat ping &lt;address&gt;</pre></li><li>Open the camera's web interface through the tunnel:<pre>tailcat browse &lt;address&gt;</pre></li><li>When the job is done, press <b>Stop</b> in the app. The address stops working immediately.</li></ol>
         <h2>Good to know</h2>
