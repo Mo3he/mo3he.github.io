@@ -16,6 +16,7 @@
     .hero { color:#fff; background:radial-gradient(circle at 85% 0%,#7b4dff 0,transparent 45%),radial-gradient(circle at 0% 100%,#00a6a6 0,transparent 50%),linear-gradient(135deg,#0d1f45,#13306b); }
     .hero a { color:#fff; }
     header { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.75rem; padding:1.25rem 0; }
+    header .links { display:flex; flex-wrap:wrap; gap:1.25rem; }
     .intro { padding:clamp(2rem,6vw,4.5rem) 0 clamp(2rem,5vw,3.5rem); }
     h1,h2,h3 { line-height:1.15; letter-spacing:-.03em; margin:0; }
     h1 { font-size:clamp(2.4rem,6vw,4.6rem); text-wrap:balance; max-width:18ch; }
@@ -85,7 +86,7 @@
 </head>
 <body>
   <div class="hero"><div class="wrap">
-  <header><strong>Weston (Moshe)</strong><a href="https://github.com/Mo3he">GitHub profile</a></header>
+  <header><strong>Weston (Moshe)</strong><span class="links"><a href="/about/">About &amp; contact</a><a href="https://github.com/Mo3he">GitHub profile</a></span></header>
     <div class="intro">
       <h1>What else can an Axis camera do?</h1>
       <p>Explore practical tools for video, building systems, remote access and device monitoring.</p>
@@ -165,7 +166,7 @@
       </ul>
     </section>
   </main>
-  <div class="wrap"><footer><span>Independent projects, not official Axis products.</span><nav aria-label="More"><a href="https://pandosme.github.io/acap/2026/09/06/unofficial-acap-developers.html">More community ACAPs</a><a href="https://github.com/Mo3he#readme">More from Weston</a></nav></footer></div>
+  <div class="wrap"><footer><span>Independent projects, not official Axis products.</span><nav aria-label="More"><a href="/about/">About &amp; contact</a><a href="https://pandosme.github.io/acap/2026/09/06/unofficial-acap-developers.html">More community ACAPs</a><a href="https://github.com/Mo3he#readme">More from Weston</a></nav></footer></div>
   <script>
     (() => {
       const bar = document.querySelector('.goals'), status = document.querySelector('.status');

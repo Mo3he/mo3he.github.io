@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Who builds these Axis camera apps, and how to get in touch.">
+  <title>About and contact | Weston (Moshe)</title>
+  <style>
+    :root { color-scheme: light dark; --bg:#f4f6fa; --panel:#fff; --ink:#152033; --muted:#4f5d70; --line:#d5dce6; --accent:#1553c7; --c:var(--accent); --shot:#e9edf3; font:100%/1.55 system-ui,sans-serif; }
+    @media (prefers-color-scheme:dark) { :root { --bg:#0d121a; --panel:#161e2a; --ink:#eef2f9; --muted:#b0bccc; --line:#2f3b4b; --accent:#8db6ff; --shot:#222c3a; } }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--bg); }
+    .wrap { margin:auto; max-width:76rem; padding:0 clamp(1rem,4vw,3rem); }
+    a { color:var(--accent); text-underline-offset:.2em; }
+    a:focus-visible, button:focus-visible { outline:3px solid var(--c); outline-offset:3px; }
+    .hero { color:#fff; background:radial-gradient(circle at 85% 0%,#7b4dff 0,transparent 45%),radial-gradient(circle at 0% 100%,#00a6a6 0,transparent 50%),linear-gradient(135deg,#0d1f45,#13306b); }
+    .hero a { color:#fff; }
+    header { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.75rem; padding:1.25rem 0; }
+    header .links { display:flex; flex-wrap:wrap; gap:1.25rem; }
+    .intro { padding:clamp(2rem,6vw,4.5rem) 0 clamp(2rem,5vw,3.5rem); }
+    h1,h2,h3 { line-height:1.15; letter-spacing:-.03em; margin:0; }
+    h1 { font-size:clamp(2.4rem,6vw,4.6rem); text-wrap:balance; max-width:18ch; }
+    .intro p { color:#d7e2ff; max-width:58ch; font-size:1.15rem; }
+    nav { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.5rem; }
+    nav a { padding:.45rem 1rem; border-radius:2rem; text-decoration:none; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.3); }
+    nav a:hover { background:rgba(255,255,255,.25); }
+    nav b { opacity:.7; font-weight:600; margin-left:.35rem; }
+    section { padding-top:3rem; scroll-margin-top:1rem; }
+    #video { --c:#e0436b; } #events { --c:#d9821e; } #metrics { --c:#0b9b8a; } #access { --c:#5b5bf0; } #recipes { --c:#7b4dff; } #tools { --c:#1a3361; }
+    @media (prefers-color-scheme:dark) { #video { --c:#ff7d9c; } #events { --c:#ffb35c; } #metrics { --c:#45d6c3; } #access { --c:#9d9dff; } #recipes { --c:#b59bff; } #tools { --c:#ffc733; } }
+    h2 { font-size:1.75rem; display:flex; align-items:center; gap:.6rem; }
+    h2::before { content:""; width:.7rem; height:1.6rem; border-radius:.3rem; background:var(--c); }
+    section > p { color:var(--muted); margin:.4rem 0 1.25rem; }
+    footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.75rem; margin-top:4rem; padding:1.5rem 0; border-top:1px solid var(--line); color:var(--muted); }
+    footer nav { margin:0; gap:1.25rem; }
+    footer nav a { padding:0; border:0; background:none; color:var(--accent); text-decoration:underline; }
+    .goals { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; padding-top:2rem; }
+    .goals[hidden] { display:none; }
+    .goals > span { font-weight:700; margin-right:.25rem; }
+    .goals button { font:inherit; font-size:.95rem; padding:.4rem .95rem; border-radius:2rem; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; }
+    .goals button:hover { border-color:var(--accent); }
+    .goals button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:var(--bg); }
+    .status { margin:.6rem 0 0; color:var(--muted); min-height:1.55em; }
+    .status button { font:inherit; color:var(--accent); background:none; border:0; padding:0; text-decoration:underline; cursor:pointer; }
+    [data-hide] { display:none !important; }
+    .featured { --c:#0b9b8a; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); margin-top:2rem; border:1px solid var(--line); border-radius:1.25rem; overflow:hidden; background:var(--panel); }
+    .featured .shot { aspect-ratio:auto; min-height:100%; border:0; border-right:1px solid var(--line); }
+    .featured .copy { padding:clamp(1.25rem,3vw,2.25rem); display:flex; flex-direction:column; gap:.75rem; }
+    .kicker { font-size:.8rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--c); }
+    .featured h2::before { display:none; }
+    .featured h2 { font-size:clamp(1.6rem,3vw,2.2rem); }
+    .featured p { margin:0; color:var(--muted); }
+    .featured ul { display:block; padding-left:1.1rem; color:var(--muted); }
+    .featured ul li { list-style:disc; }
+    .cta { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.5rem; }
+    .cta a { padding:.55rem 1.1rem; border-radius:.6rem; font-weight:700; text-decoration:none; border:1px solid var(--c); color:var(--c); }
+    .cta a:first-child { background:var(--c); color:#fff; }
+    @media (prefers-color-scheme:dark) { .cta a:first-child { color:#0d121a; } }
+    @media (max-width:760px) { .featured { grid-template-columns:1fr; } .featured .shot { aspect-ratio:16/10; border-right:0; border-bottom:1px solid var(--line); } }
+    .intro { padding:clamp(1.5rem,4vw,3rem) 0 clamp(1.75rem,4vw,2.75rem); }
+    .intro h1 { font-size:clamp(2rem,5vw,3.4rem); max-width:22ch; }
+    .crumb { color:#d7e2ff; }
+    .layout { display:grid; grid-template-columns:minmax(0,1fr) 19rem; gap:2.5rem; align-items:start; }
+    @media (max-width:860px) { .layout { grid-template-columns:1fr; } }
+    article h2 { margin-top:2.25rem; font-size:1.45rem; }
+    article p, article li { color:var(--ink); }
+    article, article li { min-width:0; }
+    article ol { padding-left:1.3rem; display:grid; gap:.9rem; }
+    article ul { padding-left:1.2rem; display:grid; gap:.4rem; }
+    pre { overflow-x:auto; padding:.8rem 1rem; margin:.6rem 0 0; border-radius:.6rem; background:#0d1f45; color:#e7eeff; font-size:.85rem; }
+    code { font-size:.92em; }
+    table { border-collapse:collapse; width:100%; margin-top:.75rem; }
+    th, td { text-align:left; padding:.5rem .6rem; border-bottom:1px solid var(--line); }
+    aside { position:sticky; top:1rem; border:1px solid var(--line); border-top:4px solid #7b4dff; border-radius:1rem; background:var(--panel); padding:1.25rem; }
+    aside h2 { font-size:1.1rem; margin:0 0 .75rem; }
+    aside h2::before { display:none; }
+    aside dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:.45rem 1rem; }
+    aside dt { color:var(--muted); }
+    aside dd { margin:0; font-weight:600; }
+    aside .cta { flex-direction:column; margin-top:1.1rem; }
+    aside .cta a { text-align:center; }
+    .shotbig { margin:1.5rem 0 0; border:1px solid var(--line); border-radius:1rem; overflow:hidden; }
+    .shotbig img { display:block; width:100%; height:auto; }
+    .contact { list-style:none; padding:0; margin:0; display:grid; gap:1rem; }
+    .contact li { border:1px solid var(--line); border-radius:.9rem; background:var(--panel); padding:1rem 1.15rem; }
+    .contact strong { display:block; margin-bottom:.2rem; }
+    .contact p { margin:.2rem 0 0; color:var(--muted); }
+    blockquote { margin:1.25rem 0 0; padding:.2rem 0 .2rem 1rem; border-left:4px solid #7b4dff; font-size:1.2rem; font-style:italic; }
+    .support { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.75rem; }
+    .support a { padding:.5rem 1rem; border-radius:.6rem; font-weight:700; text-decoration:none; border:1px solid var(--line); background:var(--panel); }
+  </style>
+</head>
+<body>
+  <div class="hero"><div class="wrap">
+  <header><a href="/">← Project hub</a><a href="https://github.com/Mo3he">GitHub profile</a></header>
+    <div class="intro">
+      <span class="crumb">About</span>
+      <h1>Hi, I'm Weston (Moshe)</h1>
+      <p>I build apps that let Axis cameras do things they were never designed to do.</p>
+    </div>
+  </div></div>
+  <main class="wrap">
+    <div class="layout">
+      <article>
+        <h2>Who I am</h2>
+        <p>I work at Axis, so I spend my days around Axis cameras. In my own time I build ACAPs, apps that run on the camera itself, to answer one question: what else can this camera do?</p>
+        <p>So far the answer includes VPN clients, media servers, building-system and industrial integrations, monitoring exporters and a complete event automation engine. There's also a Mac app that finds every Axis device on your network.</p>
+        <blockquote>"The camera didn't say no."</blockquote>
+        <h2>These are personal projects</h2>
+        <p>Everything on this site is something I build and maintain in my spare time. They are not official Axis products, and Axis support can't help with them. The source code for each app is on GitHub, so you can see exactly what it does.</p>
+        <h2 id="contact">Get in touch</h2>
+        <ul class="contact">
+          <li><strong>Found a bug, or have an idea for an app?</strong>Open an issue on that app's GitHub page. Every project page has a "Report an issue" link at the bottom.<p>Issues are public, so the next person with the same problem can find the answer too.</p></li>
+          <li><strong>Email</strong><a id="mail" href="#contact">moshe [at] mohome.net</a><script>(function(){var u="moshe",d="mohome.net",a=document.getElementById("mail");a.href="mailto:"+u+"@"+d;a.textContent=u+"@"+d;})();</script><p>For anything else, such as questions, collaboration or feedback.</p></li>
+          <li><strong>LinkedIn</strong><a href="https://linkedin.com/in/weston-blieden-72888588">Weston Blieden</a></li>
+        </ul>
+        <h2>More from me</h2>
+        <ul>
+          <li><a href="https://youtube.com/@MoMakesThings">MoMakesThings on YouTube</a></li>
+          <li><a href="https://github.com/Mo3he#readme">My GitHub profile</a>, including projects away from the cameras: iOS apps, ESPHome tools and EV dashboards</li>
+        </ul>
+        <h2>Help me out</h2>
+        <p>If an app saves you time, you can support the work. It's never required.</p>
+        <div class="support"><a href="https://github.com/sponsors/Mo3he">Sponsor on GitHub</a><a href="https://www.buymeacoffee.com/mo3he">Buy me a coffee</a></div>
+      </article>
+      <aside aria-label="Contact">
+        <h2>Contact</h2>
+        <dl><dt>Bugs</dt><dd>GitHub issues on each app</dd><dt>Email</dt><dd><a id="mail2" href="#contact">moshe [at] mohome.net</a><script>(function(){var u="moshe",d="mohome.net",a=document.getElementById("mail2");a.href="mailto:"+u+"@"+d;a.textContent=u+"@"+d;})();</script></dd><dt>LinkedIn</dt><dd><a href="https://linkedin.com/in/weston-blieden-72888588">Weston Blieden</a></dd></dl>
+      </aside>
+    </div>
+  </main>
+  <div class="wrap"><footer><span>Independent projects, not official Axis products.</span><a href="/">Back to the project hub</a></footer></div>
+</body>
+</html>
