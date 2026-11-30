@@ -25,8 +25,8 @@
     nav a:hover { background:rgba(255,255,255,.25); }
     nav b { opacity:.7; font-weight:600; margin-left:.35rem; }
     section { padding-top:3rem; scroll-margin-top:1rem; }
-    #video { --c:#e0436b; } #events { --c:#d9821e; } #metrics { --c:#0b9b8a; } #access { --c:#5b5bf0; } #recipes { --c:#7b4dff; }
-    @media (prefers-color-scheme:dark) { #video { --c:#ff7d9c; } #events { --c:#ffb35c; } #metrics { --c:#45d6c3; } #access { --c:#9d9dff; } #recipes { --c:#b59bff; } }
+    #video { --c:#e0436b; } #events { --c:#d9821e; } #metrics { --c:#0b9b8a; } #access { --c:#5b5bf0; } #recipes { --c:#7b4dff; } #tools { --c:#1a3361; }
+    @media (prefers-color-scheme:dark) { #video { --c:#ff7d9c; } #events { --c:#ffb35c; } #metrics { --c:#45d6c3; } #access { --c:#9d9dff; } #recipes { --c:#b59bff; } #tools { --c:#ffc733; } }
     h2 { font-size:1.75rem; display:flex; align-items:center; gap:.6rem; }
     h2::before { content:""; width:.7rem; height:1.6rem; border-radius:.3rem; background:var(--c); }
     section > p { color:var(--muted); margin:.4rem 0 1.25rem; }
@@ -65,6 +65,7 @@
     .logo { position:absolute; left:1.1rem; bottom:-22px; width:48px; height:48px; border-radius:12px; background:#fff; box-shadow:0 4px 14px rgba(10,20,40,.22); display:grid; place-items:center; }
     .logo svg, .logo img { width:30px; height:30px; display:block; object-fit:contain; }
     .logo:has(.mono) { background:var(--b); }
+    .logo:has(.appicon) { background:none; } .logo svg.appicon { width:48px; height:48px; }
     .mono { color:#fff; font-weight:800; font-size:.95rem; letter-spacing:-.02em; }
     .badges { position:absolute; top:.6rem; right:.6rem; display:flex; gap:.3rem; }
     .badge { font-size:.72rem; font-weight:700; padding:.15rem .55rem; border-radius:1rem; background:rgba(255,255,255,.94); color:#1d2a3d; box-shadow:0 1px 4px rgba(0,0,0,.15); }
@@ -88,7 +89,7 @@
     <div class="intro">
       <h1>What else can an Axis camera do?</h1>
       <p>Explore practical tools for video, building systems, remote access and device monitoring.</p>
-      <nav aria-label="Project categories"><a href="#video">Video &amp; recordings<b>4</b></a><a href="#events">Automation<b>3</b></a><a href="#metrics">Monitoring<b>3</b></a><a href="#access">Remote access<b>8</b></a><a href="#recipes">Recipes<b>3</b></a></nav>
+      <nav aria-label="Project categories"><a href="#video">Video &amp; recordings<b>4</b></a><a href="#events">Automation<b>3</b></a><a href="#metrics">Monitoring<b>3</b></a><a href="#access">Remote access<b>8</b></a><a href="#recipes">Recipes<b>3</b></a><a href="#tools">Mac/PC tools<b>1</b></a></nav>
     </div>
   </div></div>
   <main class="wrap">
@@ -154,6 +155,13 @@
         <li class="recipe"><a href="/recipes/bacnet-air-quality/" style="--b:#7b4dff"><div class="shot"><img src="/img/Axis_Cam_BACnet.webp" alt="" width="800" height="500" loading="lazy"><div class="logo"><span class="mono" aria-hidden="true">BAC</span></div></div><div class="body"><h3>Show air quality in your building management system</h3><p>Turn an AXIS D6310 sensor's CO2, particulate and vaping readings into BACnet objects your BMS already understands.</p><div class="meta"><small>Uses BACnet Server</small><span class="more">Read recipe →</span></div></div></a></li>
         <li class="recipe"><a href="/recipes/remote-support-4g/" style="--b:#7b4dff"><div class="shot"><img src="/img/Axis_Cam_Tailcat.webp" alt="" width="800" height="500" loading="lazy"><div class="logo"><span class="mono" aria-hidden="true">TC</span></div></div><div class="body"><h3>Help with a camera behind a 4G router</h3><p>Give a remote expert temporary, encrypted access to a camera on a site where nobody can open ports.</p><div class="meta"><small>Uses Tailcat, Tailscale</small><span class="more">Read recipe →</span></div></div></a></li>
         <li class="recipe"><a href="/recipes/incident-clips/" style="--b:#7b4dff"><div class="shot"><img src="/img/Axis_Cam_Recording_Export.webp" alt="" width="800" height="500" loading="lazy"><div class="logo"><span class="mono" aria-hidden="true">RE</span></div></div><div class="body"><h3>Pull clips of an incident from SD card recordings</h3><p>Find every recording around an incident, trim it to the moment that matters and export the clips in one go.</p><div class="meta"><small>Uses Recording Export</small><span class="more">Read recipe →</span></div></div></a></li>
+      </ul>
+    </section>
+    <section id="tools">
+      <h2>Tools for your Mac/PC</h2>
+      <p>Apps that run on your own computer and help you find and manage Axis devices.</p>
+      <ul>
+        <li data-goals=""><a href="/Axis_Discovery_Mac/" style="--b:#1a3361"><div class="shot"><img src="/img/Axis_Discovery_Mac.webp" alt="" width="800" height="500" loading="lazy"><div class="badges"><span class="badge ">Stable</span><span class="badge easy">Easy setup</span></div><div class="logo"><svg class="appicon" viewBox="100 100 824 824" aria-hidden="true"><defs><linearGradient id="adg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a3361"/><stop offset="1" stop-color="#081226"/></linearGradient><radialGradient id="ads" cx="512" cy="524" r="380" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffc733" stop-opacity=".55"/><stop offset="1" stop-color="#ffc733" stop-opacity="0"/></radialGradient><radialGradient id="adl" cx=".36" cy=".36" r=".7"><stop offset="0" stop-color="#4073bf"/><stop offset="1" stop-color="#050a1a"/></radialGradient></defs><rect x="100" y="100" width="824" height="824" rx="185" fill="url(#adg)"/><path d="M512 524L833 320A380 380 0 0 0 488 145Z" fill="url(#ads)"/><circle cx="512" cy="524" r="150" fill="none" stroke="#ffc733" stroke-opacity="0.75" stroke-width="16"/><circle cx="512" cy="524" r="255" fill="none" stroke="#ffc733" stroke-opacity="0.55" stroke-width="16"/><circle cx="512" cy="524" r="360" fill="none" stroke="#ffc733" stroke-opacity="0.35" stroke-width="16"/><circle cx="662" cy="318" r="26" fill="#fff"/><circle cx="579" cy="170" r="22" fill="#fff"/><circle cx="191" cy="687" r="18" fill="#fff"/><circle cx="675" cy="720" r="18" fill="#fff"/><circle cx="512" cy="524" r="100" fill="#f5f5f5"/><circle cx="512" cy="524" r="66" fill="url(#adl)"/><circle cx="487" cy="497" r="13" fill="#fff" fill-opacity=".85"/></svg></div></div><div class="body"><h3>Axis Discovery for Mac</h3><p>A Mac app that finds every Axis device on your network and lists model, serial, MAC and firmware.</p><div class="meta"><small>v1.0.0 · Updated 30 Nov 2026</small><span class="more">View project →</span></div></div></a></li>
       </ul>
     </section>
   </main>
