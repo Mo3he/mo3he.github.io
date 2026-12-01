@@ -5,9 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Find every recording around an incident, trim it to the moment that matters and export the clips in one go.">
   <title>Pull clips of an incident from SD card recordings | Recipes | Weston (Moshe)</title>
+  <script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
   <style>
     :root { color-scheme: light dark; --bg:#f4f6fa; --panel:#fff; --ink:#152033; --muted:#4f5d70; --line:#d5dce6; --accent:#1553c7; --c:var(--accent); --shot:#e9edf3; font:100%/1.55 system-ui,sans-serif; }
-    @media (prefers-color-scheme:dark) { :root { --bg:#0d121a; --panel:#161e2a; --ink:#eef2f9; --muted:#b0bccc; --line:#2f3b4b; --accent:#8db6ff; --shot:#222c3a; } }
+    @media (prefers-color-scheme:dark) { :root:not([data-theme=light]) { --bg:#0d121a; --panel:#161e2a; --ink:#eef2f9; --muted:#b0bccc; --line:#2f3b4b; --accent:#8db6ff; --shot:#222c3a; } }
+    :root[data-theme=dark] { color-scheme:dark; --bg:#0d121a; --panel:#161e2a; --ink:#eef2f9; --muted:#b0bccc; --line:#2f3b4b; --accent:#8db6ff; --shot:#222c3a; }
+    :root[data-theme=light] { color-scheme:light; }
     * { box-sizing:border-box; }
     body { margin:0; color:var(--ink); background:var(--bg); }
     .wrap { margin:auto; max-width:76rem; padding:0 clamp(1rem,4vw,3rem); }
@@ -15,8 +18,11 @@
     a:focus-visible, button:focus-visible { outline:3px solid var(--c); outline-offset:3px; }
     .hero { color:#fff; background:radial-gradient(circle at 85% 0%,#7b4dff 0,transparent 45%),radial-gradient(circle at 0% 100%,#00a6a6 0,transparent 50%),linear-gradient(135deg,#0d1f45,#13306b); }
     .hero a { color:#fff; }
-    header { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.75rem; padding:1.25rem 0; }
-    header .links { display:flex; flex-wrap:wrap; gap:1.25rem; }
+    header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.75rem; padding:1.25rem 0; }
+    header .links { display:flex; flex-wrap:wrap; align-items:center; gap:1.25rem; }
+    .tt { width:34px; height:34px; display:grid; place-items:center; padding:0; cursor:pointer; background:none; color:#fff; border:1px solid rgba(255,255,255,.35); border-radius:8px; }
+    .tt svg { width:18px; height:18px; }
+    h1 .dev { display:inline-block; transition:opacity .25s,transform .25s; }
     .intro { padding:clamp(2rem,6vw,4.5rem) 0 clamp(2rem,5vw,3.5rem); }
     h1,h2,h3 { line-height:1.15; letter-spacing:-.03em; margin:0; }
     h1 { font-size:clamp(2.4rem,6vw,4.6rem); text-wrap:balance; max-width:18ch; }
@@ -28,7 +34,8 @@
     nav b { opacity:.7; font-weight:600; margin-left:.35rem; }
     section { padding-top:3rem; scroll-margin-top:1rem; }
     #video { --c:#e0436b; } #events { --c:#d9821e; } #metrics { --c:#0b9b8a; } #access { --c:#5b5bf0; } #recipes { --c:#7b4dff; } #tools { --c:#1a3361; }
-    @media (prefers-color-scheme:dark) { #video { --c:#ff7d9c; } #events { --c:#ffb35c; } #metrics { --c:#45d6c3; } #access { --c:#9d9dff; } #recipes { --c:#b59bff; } #tools { --c:#ffc733; } }
+    @media (prefers-color-scheme:dark) { :root:not([data-theme=light]) #video { --c:#ff7d9c; } :root:not([data-theme=light]) #events { --c:#ffb35c; } :root:not([data-theme=light]) #metrics { --c:#45d6c3; } :root:not([data-theme=light]) #access { --c:#9d9dff; } :root:not([data-theme=light]) #recipes { --c:#b59bff; } :root:not([data-theme=light]) #tools { --c:#ffc733; } }
+    :root[data-theme=dark] #video { --c:#ff7d9c; } :root[data-theme=dark] #events { --c:#ffb35c; } :root[data-theme=dark] #metrics { --c:#45d6c3; } :root[data-theme=dark] #access { --c:#9d9dff; } :root[data-theme=dark] #recipes { --c:#b59bff; } :root[data-theme=dark] #tools { --c:#ffc733; }
     h2 { font-size:1.75rem; display:flex; align-items:center; gap:.6rem; }
     h2::before { content:""; width:.7rem; height:1.6rem; border-radius:.3rem; background:var(--c); }
     section > p { color:var(--muted); margin:.4rem 0 1.25rem; }
@@ -56,7 +63,8 @@
     .cta { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.5rem; }
     .cta a { padding:.55rem 1.1rem; border-radius:.6rem; font-weight:700; text-decoration:none; border:1px solid var(--c); color:var(--c); }
     .cta a:first-child { background:var(--c); color:#fff; }
-    @media (prefers-color-scheme:dark) { .cta a:first-child { color:#0d121a; } }
+    @media (prefers-color-scheme:dark) { :root:not([data-theme=light]) .cta a:first-child { color:#0d121a; } }
+    :root[data-theme=dark] .cta a:first-child { color:#0d121a; }
     @media (max-width:760px) { .featured { grid-template-columns:1fr; } .featured .shot { aspect-ratio:16/10; border-right:0; border-bottom:1px solid var(--line); } }
     .intro { padding:clamp(1.5rem,4vw,3rem) 0 clamp(1.75rem,4vw,2.75rem); }
     .intro h1 { font-size:clamp(2rem,5vw,3.4rem); max-width:22ch; }
@@ -89,7 +97,7 @@
 </head>
 <body>
   <div class="hero"><div class="wrap">
-  <header><a href="/">← Project hub</a><a href="/#recipes">All recipes</a></header>
+  <header><a href="/">← Project hub</a><span class="links"><a href="/#recipes">All recipes</a><button class="tt" id="themeToggle" type="button" aria-label="Toggle light and dark theme"></button></span></header>
     <div class="intro">
       <span class="crumb">Recipe</span>
       <h1>Pull clips of an incident from SD card recordings</h1>
@@ -101,11 +109,11 @@
       <article>
         <figure class="shotbig"><img src="/img/Axis_Cam_Recording_Export.webp" alt="The Recording Export app with sample data" width="800" height="500"></figure>
         <h2>The situation</h2>
-        <p>After an incident, someone has to find the right footage, cut it down and hand it over. In the camera's own interface that means downloading recordings one at a time. Recording Export lists every recording with filters, lets you trim and exports a whole selection at once without re-encoding.</p>
+        <p>After an incident, someone has to find the right footage, cut it down and hand it over. In the device's own interface that means downloading recordings one at a time. Recording Export lists every recording with filters, lets you trim and exports a whole selection at once without re-encoding.</p>
         <h2>What you need</h2>
-        <ul><li>An Axis camera with recordings on its SD card or a network share</li><li>A web browser (Chrome or Edge can save straight into a folder)</li></ul>
+        <ul><li>An Axis device with recordings on its SD card or a network share</li><li>A web browser (Chrome or Edge can save straight into a folder)</li></ul>
         <h2>Steps</h2>
-        <ol><li>Download the latest <code>.eap</code> from the <a href="https://github.com/Mo3he/Axis_Cam_Recording_Export/releases">Recording Export releases</a>, install it under <b>Apps</b>, then open it with <b>Apps → Recording Export → Open</b>.</li><li>Pick the storage (SD card or network share) and narrow the list: a date range, a daily time window such as 22:00 to 06:00, or the event that triggered the recording.</li><li>Play a recording in the built-in player, at up to 8x, and mark a start and end so only that part is exported.</li><li>Select the recordings you need, choose MP4 or MKV and a file name pattern, for example camera name, date and time.</li><li>Export. Clips are processed one at a time with progress for each; failures are retried automatically.</li><li>Optionally save the CSV report and a metadata file next to each clip, so you have a record of what was handed over.</li></ol>
+        <ol><li>Download the latest <code>.eap</code> from the <a href="https://github.com/Mo3he/Axis_Cam_Recording_Export/releases">Recording Export releases</a>, install it under <b>Apps</b>, then open it with <b>Apps → Recording Export → Open</b>.</li><li>Pick the storage (SD card or network share) and narrow the list: a date range, a daily time window such as 22:00 to 06:00, or the event that triggered the recording.</li><li>Play a recording in the built-in player, at up to 8x, and mark a start and end so only that part is exported.</li><li>Select the recordings you need, choose MP4 or MKV and a file name pattern, for example device name, date and time.</li><li>Export. Clips are processed one at a time with progress for each; failures are retried automatically.</li><li>Optionally save the CSV report and a metadata file next to each clip, so you have a record of what was handed over.</li></ol>
         <h2>Good to know</h2>
         <ul><li>The original video is kept without re-encoding, in the codec the camera recorded (H.264, H.265 or AV1).</li><li>If your browser cannot play a codec, you can still export the clip and play it in VLC.</li><li>In folder mode a cancelled export leaves no half-written file, so you can run the same selection again to resume.</li></ul>
       </article>
@@ -117,5 +125,15 @@
     </div>
   </main>
   <div class="wrap"><footer><span>Independent projects, not official Axis products.</span><nav aria-label="More"><a href="/about/">About &amp; contact</a><a href="/">Back to the project hub</a></nav></footer></div>
+  <script>
+    (() => {
+      const root = document.documentElement, btn = document.getElementById('themeToggle'), dark = matchMedia('(prefers-color-scheme: dark)');
+      const current = () => root.getAttribute('data-theme') || (dark.matches ? 'dark' : 'light');
+      const paint = () => { btn.innerHTML = current() === 'dark' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'; };
+      btn.addEventListener('click', () => { const next = current() === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', next); localStorage.setItem('theme', next); paint(); });
+      dark.addEventListener('change', paint);
+      paint();
+    })();
+  </script>
 </body>
 </html>

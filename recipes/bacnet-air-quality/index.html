@@ -5,9 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Turn an AXIS D6310 sensor&#x27;s CO2, particulate and vaping readings into BACnet objects your BMS already understands.">
   <title>Show air quality in your building management system | Recipes | Weston (Moshe)</title>
+  <script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
   <style>
     :root { color-scheme: light dark; --bg:#f4f6fa; --panel:#fff; --ink:#152033; --muted:#4f5d70; --line:#d5dce6; --accent:#1553c7; --c:var(--accent); --shot:#e9edf3; font:100%/1.55 system-ui,sans-serif; }
-    @media (prefers-color-scheme:dark) { :root { --bg:#0d121a; --panel:#161e2a; --ink:#eef2f9; --muted:#b0bccc; --line:#2f3b4b; --accent:#8db6ff; --shot:#222c3a; } }
+    @media (prefers-color-scheme:dark) { :root:not([data-theme=light]) { --bg:#0d121a; --panel:#161e2a; --ink:#eef2f9; --muted:#b0bccc; --line:#2f3b4b; --accent:#8db6ff; --shot:#222c3a; } }
+    :root[data-theme=dark] { color-scheme:dark; --bg:#0d121a; --panel:#161e2a; --ink:#eef2f9; --muted:#b0bccc; --line:#2f3b4b; --accent:#8db6ff; --shot:#222c3a; }
+    :root[data-theme=light] { color-scheme:light; }
     * { box-sizing:border-box; }
     body { margin:0; color:var(--ink); background:var(--bg); }
     .wrap { margin:auto; max-width:76rem; padding:0 clamp(1rem,4vw,3rem); }
@@ -15,8 +18,11 @@
     a:focus-visible, button:focus-visible { outline:3px solid var(--c); outline-offset:3px; }
     .hero { color:#fff; background:radial-gradient(circle at 85% 0%,#7b4dff 0,transparent 45%),radial-gradient(circle at 0% 100%,#00a6a6 0,transparent 50%),linear-gradient(135deg,#0d1f45,#13306b); }
     .hero a { color:#fff; }
-    header { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.75rem; padding:1.25rem 0; }
-    header .links { display:flex; flex-wrap:wrap; gap:1.25rem; }
+    header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.75rem; padding:1.25rem 0; }
+    header .links { display:flex; flex-wrap:wrap; align-items:center; gap:1.25rem; }
+    .tt { width:34px; height:34px; display:grid; place-items:center; padding:0; cursor:pointer; background:none; color:#fff; border:1px solid rgba(255,255,255,.35); border-radius:8px; }
+    .tt svg { width:18px; height:18px; }
+    h1 .dev { display:inline-block; transition:opacity .25s,transform .25s; }
     .intro { padding:clamp(2rem,6vw,4.5rem) 0 clamp(2rem,5vw,3.5rem); }
     h1,h2,h3 { line-height:1.15; letter-spacing:-.03em; margin:0; }
     h1 { font-size:clamp(2.4rem,6vw,4.6rem); text-wrap:balance; max-width:18ch; }
@@ -28,7 +34,8 @@
     nav b { opacity:.7; font-weight:600; margin-left:.35rem; }
     section { padding-top:3rem; scroll-margin-top:1rem; }
     #video { --c:#e0436b; } #events { --c:#d9821e; } #metrics { --c:#0b9b8a; } #access { --c:#5b5bf0; } #recipes { --c:#7b4dff; } #tools { --c:#1a3361; }
-    @media (prefers-color-scheme:dark) { #video { --c:#ff7d9c; } #events { --c:#ffb35c; } #metrics { --c:#45d6c3; } #access { --c:#9d9dff; } #recipes { --c:#b59bff; } #tools { --c:#ffc733; } }
+    @media (prefers-color-scheme:dark) { :root:not([data-theme=light]) #video { --c:#ff7d9c; } :root:not([data-theme=light]) #events { --c:#ffb35c; } :root:not([data-theme=light]) #metrics { --c:#45d6c3; } :root:not([data-theme=light]) #access { --c:#9d9dff; } :root:not([data-theme=light]) #recipes { --c:#b59bff; } :root:not([data-theme=light]) #tools { --c:#ffc733; } }
+    :root[data-theme=dark] #video { --c:#ff7d9c; } :root[data-theme=dark] #events { --c:#ffb35c; } :root[data-theme=dark] #metrics { --c:#45d6c3; } :root[data-theme=dark] #access { --c:#9d9dff; } :root[data-theme=dark] #recipes { --c:#b59bff; } :root[data-theme=dark] #tools { --c:#ffc733; }
     h2 { font-size:1.75rem; display:flex; align-items:center; gap:.6rem; }
     h2::before { content:""; width:.7rem; height:1.6rem; border-radius:.3rem; background:var(--c); }
     section > p { color:var(--muted); margin:.4rem 0 1.25rem; }
@@ -56,7 +63,8 @@
     .cta { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.5rem; }
     .cta a { padding:.55rem 1.1rem; border-radius:.6rem; font-weight:700; text-decoration:none; border:1px solid var(--c); color:var(--c); }
     .cta a:first-child { background:var(--c); color:#fff; }
-    @media (prefers-color-scheme:dark) { .cta a:first-child { color:#0d121a; } }
+    @media (prefers-color-scheme:dark) { :root:not([data-theme=light]) .cta a:first-child { color:#0d121a; } }
+    :root[data-theme=dark] .cta a:first-child { color:#0d121a; }
     @media (max-width:760px) { .featured { grid-template-columns:1fr; } .featured .shot { aspect-ratio:16/10; border-right:0; border-bottom:1px solid var(--line); } }
     .intro { padding:clamp(1.5rem,4vw,3rem) 0 clamp(1.75rem,4vw,2.75rem); }
     .intro h1 { font-size:clamp(2rem,5vw,3.4rem); max-width:22ch; }
@@ -89,7 +97,7 @@
 </head>
 <body>
   <div class="hero"><div class="wrap">
-  <header><a href="/">← Project hub</a><a href="/#recipes">All recipes</a></header>
+  <header><a href="/">← Project hub</a><span class="links"><a href="/#recipes">All recipes</a><button class="tt" id="themeToggle" type="button" aria-label="Toggle light and dark theme"></button></span></header>
     <div class="intro">
       <span class="crumb">Recipe</span>
       <h1>Show air quality in your building management system</h1>
@@ -121,5 +129,15 @@
     </div>
   </main>
   <div class="wrap"><footer><span>Independent projects, not official Axis products.</span><nav aria-label="More"><a href="/about/">About &amp; contact</a><a href="/">Back to the project hub</a></nav></footer></div>
+  <script>
+    (() => {
+      const root = document.documentElement, btn = document.getElementById('themeToggle'), dark = matchMedia('(prefers-color-scheme: dark)');
+      const current = () => root.getAttribute('data-theme') || (dark.matches ? 'dark' : 'light');
+      const paint = () => { btn.innerHTML = current() === 'dark' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'; };
+      btn.addEventListener('click', () => { const next = current() === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', next); localStorage.setItem('theme', next); paint(); });
+      dark.addEventListener('change', paint);
+      paint();
+    })();
+  </script>
 </body>
 </html>
