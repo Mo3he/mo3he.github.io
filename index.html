@@ -22,7 +22,7 @@
     header .links { display:flex; flex-wrap:wrap; align-items:center; gap:1.25rem; }
     .tt { width:34px; height:34px; display:grid; place-items:center; padding:0; cursor:pointer; background:none; color:#fff; border:1px solid rgba(255,255,255,.35); border-radius:8px; }
     .tt svg { width:18px; height:18px; }
-    h1 .dev { display:inline-block; transition:opacity .25s,transform .25s; }
+    h1 .dev { display:inline-block; white-space:nowrap; transition:opacity .25s,transform .25s; }
     .intro { padding:clamp(2rem,6vw,4.5rem) 0 clamp(2rem,5vw,3.5rem); }
     h1,h2,h3 { line-height:1.15; letter-spacing:-.03em; margin:0; }
     h1 { font-size:clamp(2.4rem,6vw,4.6rem); text-wrap:balance; max-width:18ch; }
@@ -201,7 +201,42 @@
     (() => {
       const w = document.getElementById('heroWord');
       if (!w || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const words = ['device', 'camera', 'door station', 'intercom', 'speaker', 'radar', 'encoder'];
+      const words = ['device', 'door station', 'intercom', 'speaker', 'radar', 'encoder'];
+      const h1 = w.closest('h1'), longest = words.reduce((a, b) => b.length > a.length ? b : a);
+      // Fix line breaks for the longest word so shorter words never pull text between lines.
+      function lockLines(h, word, longest) {
+          var old = h.querySelectorAll('br.lb'), i;
+          for (i = 0; i < old.length; i++) old[i].remove();
+          h.normalize();
+          var cur = word.textContent;
+          word.textContent = longest; h.style.textWrap = '';
+          var walk = document.createTreeWalker(h, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+            if (n === word) return NodeFilter.FILTER_ACCEPT;
+            if (word.contains(n)) return NodeFilter.FILTER_REJECT;
+            return n.nodeType === 3 ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+          } });
+          var toks = [], n, m, re, r;
+          while ((n = walk.nextNode())) {
+            if (n === word) { toks.push({ top: word.getBoundingClientRect().top, el: word }); continue; }
+            re = /\S+/g;
+            while ((m = re.exec(n.data))) {
+              r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+              toks.push({ top: r.getClientRects()[0].top, node: n, off: m.index });
+            }
+          }
+          var tol = parseFloat(getComputedStyle(h).fontSize) / 2, brk = [];
+          for (i = 1; i < toks.length; i++) if (toks[i].top - toks[i - 1].top > tol) brk.push(toks[i]);
+          for (i = brk.length - 1; i >= 0; i--) {
+            var b = document.createElement('br'); b.className = 'lb';
+            var at = brk[i].el || brk[i].node.splitText(brk[i].off);
+            at.parentNode.insertBefore(b, at);
+          }
+          h.style.textWrap = 'wrap';
+          word.textContent = cur;
+        }
+      lockLines(h1, w, longest);
+      let resizeTimer;
+      addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => lockLines(h1, w, longest), 150); });
       let i = 0;
       setInterval(() => {
         i = (i + 1) % words.length;
