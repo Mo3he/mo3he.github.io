@@ -97,7 +97,7 @@
   <div class="hero"><div class="wrap">
   <header><strong>Weston (Moshe)</strong><span class="links"><a href="/about/">About &amp; contact</a><a href="https://github.com/Mo3he">GitHub profile</a><button class="tt" id="themeToggle" type="button" aria-label="Toggle light and dark theme"></button></span></header>
     <div class="intro">
-      <h1>What else can an Axis <span class="dev" id="heroWord">device</span> do?</h1>
+      <h1>What else can an Axis <span class="dev" id="heroWord">camera</span> do?</h1>
       <p>Explore practical tools for automation, building &amp; industrial systems, remote access and device monitoring that add functionality to Axis devices beyond what&#8217;s on the datasheet.</p>
       <p class="notice"><strong>Disclaimer:</strong> These are independent, community-developed projects and are <strong>not official Axis Communications products</strong>. They are not affiliated with, endorsed by, or supported by Axis Communications AB. Use at your own risk.</p>
       <nav aria-label="Project categories"><a href="#video">Video &amp; recordings<b>4</b></a><a href="#events">Automation<b>3</b></a><a href="#metrics">Monitoring<b>3</b></a><a href="#access">Remote access<b>8</b></a><a href="#tools">Mac/PC tools<b>1</b></a><a href="#recipes">Recipes<b>3</b></a></nav>
@@ -201,7 +201,7 @@
     (() => {
       const w = document.getElementById('heroWord');
       if (!w || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const words = ['device', 'door station', 'intercom', 'speaker', 'radar', 'encoder'];
+      const words = ['camera', 'door station', 'intercom', 'speaker', 'radar', 'encoder', 'device'];
       const h1 = w.closest('h1'), longest = words.reduce((a, b) => b.length > a.length ? b : a);
       // Fix line breaks for the longest word so shorter words never pull text between lines.
       function lockLines(h, word, longest) {
