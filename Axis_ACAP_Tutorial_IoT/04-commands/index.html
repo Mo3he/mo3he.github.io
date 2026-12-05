@@ -23,7 +23,7 @@
   <nav>
     <a class="crumb" href="../">&larr; IoT</a>
     <div class="links">
-      <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
       <a href="/about/" class="opt">About &amp; contact</a>
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT" target="_blank" rel="noopener">GitHub</a>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
@@ -83,7 +83,7 @@
 </tr>
 </tbody></table>
 <p>When you use a control, Home Assistant publishes to its <strong>command topic</strong>. The app subscribes to all of them at once, <code>camera1/set/#</code>, acts, and publishes the new state on a <strong>state topic</strong>, such as <code>camera1/alarm</code>, so Home Assistant shows what the camera really did.</p>
-<p><strong>Alarm</strong> and <strong>Trigger</strong> are ordinary camera events, like those of <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>. Camera rules can act on them: show text on the video, record, switch on a light or a siren connected to the camera. So Home Assistant can control anything the camera can do, through one small app.</p>
+<p><strong>Alarm</strong> and <strong>Trigger</strong> are ordinary camera events, like those of <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>. Camera rules can act on them: show text on the video, record, switch on a light or a siren connected to the camera. So Home Assistant can control anything the camera can do, through one small app.</p>
 <div class="callout warning"><strong>Warning</strong><p>Anyone who can publish to <code>camera1/set/</code> on the broker can now trigger the camera&#39;s events. Keep the broker&#39;s login private, and on a shared broker, use its access control (for Mosquitto, an <code>acl_file</code>) so only Home Assistant may publish there.</p>
 </div>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
@@ -197,7 +197,7 @@ camera1/alarm OFF</code></pre></div>
 <li><strong>Remember the alarm.</strong> The alarm is off after a restart. Keep it in a setting, like the interval, so it survives.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Follow a press of the Alarm switch in Home Assistant through lessons/04-commands/app/main.c until the camera&#39;s event changes. Which thread runs each step?</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
@@ -233,7 +233,7 @@ camera1/alarm OFF</code></pre></div>
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT" target="_blank" rel="noopener">GitHub</a>
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/issues" target="_blank" rel="noopener">Report an issue</a>
       <a href="/about/">About &amp; contact</a>
-      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://mo3he.github.io/">All projects</a>
       <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
       <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
     </div>

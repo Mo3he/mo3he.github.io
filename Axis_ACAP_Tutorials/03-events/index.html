@@ -129,7 +129,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-c
 <div class="callout tip"><strong>Tip</strong><p>No live view handy? Use the action <strong>Flash status LED while the rule is active</strong> instead, and watch the LED on the camera.</p>
 </div>
 <h3 id="try-a-stateless-event-too"><a class="anchor" href="#try-a-stateless-event-too" aria-hidden="true">#</a>Try a stateless event too</h3>
-<p>Make a second rule with <strong>Heartbeat</strong> as the condition. A good action to try is <strong>Send MQTT publish message</strong>, if you have an MQTT broker (set it up under <strong>System -&gt; MQTT</strong>). The camera then publishes a message every time your app sends a heartbeat. The <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/">IoT track</a> goes much further with this.</p>
+<p>Make a second rule with <strong>Heartbeat</strong> as the condition. A good action to try is <strong>Send MQTT publish message</strong>, if you have an MQTT broker (set it up under <strong>System -&gt; MQTT</strong>). The camera then publishes a message every time your app sends a heartbeat. The <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_IoT/">IoT track</a> goes much further with this.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/03-events/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>.</p>
 <h3 id="1-a-topic-where-the-event-lives"><a class="anchor" href="#1-a-topic-where-the-event-lives" aria-hidden="true">#</a>1. A topic: where the event lives</h3>
@@ -207,7 +207,7 @@ ax_event_handler_send_event(app-&gt;events, app-&gt;switch_id, event, &amp;error
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials" target="_blank" rel="noopener">GitHub</a>
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/issues" target="_blank" rel="noopener">Report an issue</a>
       <a href="/about/">About &amp; contact</a>
-      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://mo3he.github.io/">All projects</a>
       <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
       <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
     </div>

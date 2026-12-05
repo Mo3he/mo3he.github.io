@@ -23,7 +23,7 @@
   <nav>
     <a class="crumb" href="../">&larr; IoT</a>
     <div class="links">
-      <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
       <a href="/about/" class="opt">About &amp; contact</a>
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT" target="_blank" rel="noopener">GitHub</a>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
@@ -54,7 +54,7 @@
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p><strong>MQTT</strong> is the most common way for devices to share small messages. Every device connects to one server, the <strong>broker</strong>, and either <strong>publishes</strong> messages under a <strong>topic</strong>, such as <code>home/kitchen/temperature</code>, or <strong>subscribes</strong> to topics it wants to hear about. The devices never talk to each other directly, so a camera, a dashboard and a home automation system only need to know where the broker is.</p>
-<p>Every Axis camera has an MQTT client built in. It can publish any <strong>event</strong>: motion, a digital input, a scheduled event, and the events your own apps send. So the shortest way from your app to MQTT is the one you already know from <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>: send an event, and let the camera do the rest.</p>
+<p>Every Axis camera has an MQTT client built in. It can publish any <strong>event</strong>: motion, a digital input, a scheduled event, and the events your own apps send. So the shortest way from your app to MQTT is the one you already know from <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>: send an event, and let the camera do the rest.</p>
 <p>This lesson&#39;s app reads the camera&#39;s temperature, CPU load and memory use, and sends them:</p>
 <ul>
 <li><strong>Reading</strong>, a stateless event every <code>IntervalSeconds</code> (10 by default), with the three values as data.</li>
@@ -279,7 +279,7 @@ if (hot != app-&gt;hot) {
 <li><strong>A rule instead.</strong> In <strong>System -&gt; Events</strong>, make a rule that runs while <strong>Hot</strong> is on and sends an MQTT message with the action <strong>Send MQTT publish message</strong>. That&#39;s a third way to publish: from a rule, with your own topic and text.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>lessons/01-events-mqtt/app/main.c sends events but has no MQTT code at all. How do its readings end up on the MQTT broker?</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 2 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
@@ -322,7 +322,7 @@ if (hot != app-&gt;hot) {
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT" target="_blank" rel="noopener">GitHub</a>
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/issues" target="_blank" rel="noopener">Report an issue</a>
       <a href="/about/">About &amp; contact</a>
-      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://mo3he.github.io/">All projects</a>
       <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
       <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
     </div>

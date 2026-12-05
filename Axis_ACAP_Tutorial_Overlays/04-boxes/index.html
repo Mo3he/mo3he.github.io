@@ -23,7 +23,7 @@
   <nav>
     <a class="crumb" href="../">&larr; Overlays</a>
     <div class="links">
-      <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
       <a href="/about/" class="opt">About &amp; contact</a>
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays" target="_blank" rel="noopener">GitHub</a>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
@@ -52,7 +52,7 @@
 <li>Why boxes belong in <code>bbox</code>, and text and graphics in Axoverlay 2</li>
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
-<p>The <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/03-detect/">computer vision track</a> built a detector that logs what it finds. This app runs the same detector and draws a box around each object, on the video, many times a second. On ARTPEC-8 and ARTPEC-9 cameras the detector runs on the AI accelerator; on others, such as ARTPEC-7 or Ambarella CV25 and CV75 cameras, it runs on the main processor, much more slowly, so the boxes update less often.</p>
+<p>The <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_CV/03-detect/">computer vision track</a> built a detector that logs what it finds. This app runs the same detector and draws a box around each object, on the video, many times a second. On ARTPEC-8 and ARTPEC-9 cameras the detector runs on the AI accelerator; on others, such as ARTPEC-7 or Ambarella CV25 and CV75 cameras, it runs on the main processor, much more slowly, so the boxes update less often.</p>
 <figure><img src="images/boxes.webp?v=fdda740625" alt="A yellow box drawn around a potted plant in the live video of an office" loading="lazy"><figcaption>The detector&#39;s box around the plant, drawn by the camera on the live video</figcaption></figure>
 <p>You could draw boxes with Axoverlay 2, like lessons 1 to 3. But the camera has a simpler API made for exactly this: <strong>bbox</strong>. You give it rectangles in fractions of the picture, and the camera draws them in every stream, at every resolution, with no Cairo and no overlay per stream. bbox also works on more cameras: besides ARTPEC-7, -8 and -9, it runs on Ambarella CV25 and CV75 chips, which have no Axoverlay.</p>
 <table>
@@ -161,7 +161,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <li><strong>One overlay over the whole picture.</strong> The app creates it once with <code>axoverlay_create_overlay()</code>, sized for the camera&#39;s largest picture. The camera scales it to every stream.</li>
 <li><strong>Drawing is a callback.</strong> After each frame the app stores the boxes and calls <code>axoverlay_redraw()</code>. The camera then calls the app&#39;s render function, which draws an outline for each box with Cairo.</li>
 <li><strong>Draw in the overlay&#39;s size.</strong> axoverlay has already scaled the Cairo context to the stream, so the render function multiplies the box fractions by the overlay&#39;s own width and height, not the stream&#39;s.</li>
-<li><strong>GLib runs in the frame loop.</strong> axoverlay works through GLib, so after each frame the loop runs <code>g_main_context_iteration()</code>, as in <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/04-act/">computer vision lesson 4</a>.</li>
+<li><strong>GLib runs in the frame loop.</strong> axoverlay works through GLib, so after each frame the loop runs <code>g_main_context_iteration()</code>, as in <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_CV/04-act/">computer vision lesson 4</a>.</li>
 <li><strong>The manifest</strong> asks for D-Bus access to <code>com.axis.Graphics2.*</code> and <code>com.axis.Overlay2.*</code>, as in the other legacy lessons.</li>
 </ul>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
@@ -169,10 +169,10 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <li><strong>Labels.</strong> Add an Axoverlay 2 overlay per stream, as in lesson 1, that writes each object&#39;s name next to its box. bbox uses fractions of the picture; multiply by the overlay&#39;s width and height to get pixels. A full-picture overlay at 4K is about 33 MB per buffer, so keep it small: for example, a strip along the top with the names.</li>
 <li><strong>Only people.</strong> Draw boxes only for <code>person</code>, and use <code>bbox_style_corners()</code> for a different look.</li>
 <li><strong>Thicker when sure.</strong> Draw objects above 80% with <code>bbox_thickness_thick()</code>.</li>
-<li><strong>Your own model.</strong> Swap in the YOLOv5 model and output parsing from <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/05-train/">computer vision lesson 5</a>.</li>
+<li><strong>Your own model.</strong> Swap in the YOLOv5 model and output parsing from <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_CV/05-train/">computer vision lesson 5</a>.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how lessons/04-boxes/app/main.c turns detections into bbox rectangles. Which coordinates does bbox expect, and when is the drawing actually shown?</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 2 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
@@ -201,7 +201,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/object-detection" target="_blank" rel="noopener"><code>object-detection</code></a>: the SSD MobileNet detector the boxes come from.</li>
 </ul>
 <h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
-<p>That&#39;s the Overlays track. The <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/">IoT track</a> sends what your apps see and measure to other systems, such as MQTT and Home Assistant, and the <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/">computer vision track</a> goes deeper into the detector behind this lesson.</p>
+<p>That&#39;s the Overlays track. The <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_IoT/">IoT track</a> sends what your apps see and measure to other systems, such as MQTT and Home Assistant, and the <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_CV/">computer vision track</a> goes deeper into the detector behind this lesson.</p>
 
       <nav class="pager" aria-label="Lesson navigation">
         <a class="prev" href="../03-graphics/"><small>Previous</small>Graphics on the video</a>
@@ -214,7 +214,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays" target="_blank" rel="noopener">GitHub</a>
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/issues" target="_blank" rel="noopener">Report an issue</a>
       <a href="/about/">About &amp; contact</a>
-      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://mo3he.github.io/">All projects</a>
       <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
       <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
     </div>

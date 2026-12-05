@@ -23,7 +23,7 @@
   <nav>
     <a class="crumb" href="../">&larr; IoT</a>
     <div class="links">
-      <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
       <a href="/about/" class="opt">About &amp; contact</a>
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT" target="_blank" rel="noopener">GitHub</a>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
@@ -170,7 +170,7 @@ LDLIBS += $(PAHO)/lib/libpaho-mqtt3c.a -lpthread $(shell pkg-config --libs $(PKG
       cat &quot;$src/NOTICE&quot;; echo; cat &quot;$src/edl-v10&quot;; } &gt; LICENSE.full &amp;&amp; \
     mv LICENSE.full LICENSE</code></pre></div>
 <p>Paho is free to use, under the Eclipse Distribution License; its license must go along with it. The camera shows one license per app: the package&#39;s <code>LICENSE</code> file, under <strong>Apps</strong> -&gt; the app -&gt; <strong>About</strong>. So the build adds a &quot;third-party software&quot; part to it, after your own license: Paho&#39;s version, where its source is, its notice and its license, read from the source that was built. Your <code>app/LICENSE</code> stays as it is.</p>
-<p>To try these steps by hand, start a shell in the SDK image, as <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/01-hello/">Foundations lesson 1</a> shows, and run the commands after each <code>RUN</code> in order.</p>
+<p>To try these steps by hand, start a shell in the SDK image, as <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/01-hello/">Foundations lesson 1</a> shows, and run the commands after each <code>RUN</code> in order.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/blob/main/lessons/02-mqtt-client/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>.</p>
 <h3 id="1-create-a-client-and-connect"><a class="anchor" href="#1-create-a-client-and-connect" aria-hidden="true">#</a>1. Create a client and connect</h3>
@@ -200,7 +200,7 @@ will.retained  = 1;
 opts.will      = &amp;will;</code></pre></div>
 <p>The app gives the broker its <strong>last will</strong> when it connects. If the camera stops answering (power cut, network down), the broker notices within one and a half keep-alive intervals, 45 seconds here, and publishes the will for it. So <code>camera1/status</code> is always right: <code>online</code> when the app connects, <code>offline</code> when it stops cleanly or disappears.</p>
 <h3 id="4-pahos-thread-and-the-main-loop"><a class="anchor" href="#4-pahos-thread-and-the-main-loop" aria-hidden="true">#</a>4. Paho&#39;s thread and the main loop</h3>
-<p>Paho handles the network in its own thread, and calls <code>connection_lost()</code> from there. Like the axparameter callback in <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/02-parameters/">Foundations lesson 2</a>, it only hands the work to the main loop:</p>
+<p>Paho handles the network in its own thread, and calls <code>connection_lost()</code> from there. Like the axparameter callback in <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/02-parameters/">Foundations lesson 2</a>, it only hands the work to the main loop:</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>static void connection_lost(void* context, char* cause) {
     g_idle_add(on_lost, context);  // context: the client&#39;s generation
 }</code></pre></div>
@@ -214,7 +214,7 @@ opts.will      = &amp;will;</code></pre></div>
 <li><strong>Encrypted.</strong> Build Paho with <code>PAHO_WITH_SSL=TRUE</code>, link <code>libpaho-mqtt3cs.a</code> and the SDK&#39;s OpenSSL (<code>pkg-config</code> package <code>openssl</code>), and connect to <code>ssl://</code> on port 8883. You&#39;ll need a broker with a certificate.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how lessons/02-mqtt-client/app/main.c connects to the broker, what happens when the broker goes away, and where the offline status message comes from.</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 2 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
@@ -252,7 +252,7 @@ opts.will      = &amp;will;</code></pre></div>
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT" target="_blank" rel="noopener">GitHub</a>
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/issues" target="_blank" rel="noopener">Report an issue</a>
       <a href="/about/">About &amp; contact</a>
-      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://mo3he.github.io/">All projects</a>
       <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
       <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
     </div>

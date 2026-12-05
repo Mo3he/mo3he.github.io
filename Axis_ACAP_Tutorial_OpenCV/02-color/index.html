@@ -23,7 +23,7 @@
   <nav>
     <a class="crumb" href="../">&larr; OpenCV</a>
     <div class="links">
-      <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
       <a href="/about/" class="opt">About &amp; contact</a>
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV" target="_blank" rel="noopener">GitHub</a>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
@@ -113,9 +113,9 @@ Area #44543e, target #404f3b, difference 5 (tolerance 30): match</code></pre></d
 Area #6b6b6d, target #ff0000, difference 148 (tolerance 30): no match
 Event: the color no longer matches</code></pre></div>
 <p>Choose the color again on the page to go back.</p>
-<p>To see the event, make a rule in the camera: <strong>System -&gt; Events -&gt; Rules -&gt; Add a rule</strong>, with the condition <strong>Application -&gt; OpenCV 2 Color -&gt; Color matches</strong>, and an action such as <strong>Send notification</strong> or <strong>Overlay text</strong>, as in <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>.</p>
+<p>To see the event, make a rule in the camera: <strong>System -&gt; Events -&gt; Rules -&gt; Add a rule</strong>, with the condition <strong>Application -&gt; OpenCV 2 Color -&gt; Color matches</strong>, and an action such as <strong>Send notification</strong> or <strong>Overlay text</strong>, as in <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>.</p>
 <h2 id="how-the-settings-page-works"><a class="anchor" href="#how-the-settings-page-works" aria-hidden="true">#</a>How the settings page works</h2>
-<p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/blob/main/lessons/02-color/app/html/index.html" target="_blank" rel="noopener"><code>app/html/index.html</code></a>. In <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/04-web-ui/">Foundations lesson 4</a>, the app ran its own small web server for its page. This page needs none: it talks to the camera&#39;s <strong>own APIs</strong>, the same VAPIX requests <code>cam.sh</code> sends. You&#39;re logged in to the camera, so the page may use them.</p>
+<p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/blob/main/lessons/02-color/app/html/index.html" target="_blank" rel="noopener"><code>app/html/index.html</code></a>. In <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/04-web-ui/">Foundations lesson 4</a>, the app ran its own small web server for its page. This page needs none: it talks to the camera&#39;s <strong>own APIs</strong>, the same VAPIX requests <code>cam.sh</code> sends. You&#39;re logged in to the camera, so the page may use them.</p>
 <table>
 <thead>
 <tr>
@@ -173,7 +173,7 @@ if (steady &gt;= STEADY_SECONDS) {
 <h3 id="5-events-in-a-frame-loop"><a class="anchor" href="#5-events-in-a-frame-loop" aria-hidden="true">#</a>5. Events in a frame loop</h3>
 <div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>while (g_main_context_iteration(NULL, FALSE)) {
 }</code></pre></div>
-<p>The axevent library does its work in GLib&#39;s main loop, but this app runs its own loop, waiting for frames. So after each frame it lets GLib do whatever is waiting, such as finishing the event declaration. <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/04-act/">Computer vision lesson 4</a> uses the same trick.</p>
+<p>The axevent library does its work in GLib&#39;s main loop, but this app runs its own loop, waiting for frames. So after each frame it lets GLib do whatever is waiting, such as finishing the event declaration. <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_CV/04-act/">Computer vision lesson 4</a> uses the same trick.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>Several areas.</strong> Check two areas, each with its own color and event, such as two status lights.</li>
@@ -182,7 +182,7 @@ if (steady &gt;= STEADY_SECONDS) {
 <li><strong>Show it on the video.</strong> Put the color that was seen on the video with an overlay text rule.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how the settings page in lessons/02-color takes a color from the picture, and how the page and the app share the Area and Color settings.</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 3 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
@@ -224,7 +224,7 @@ if (steady &gt;= STEADY_SECONDS) {
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV" target="_blank" rel="noopener">GitHub</a>
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/issues" target="_blank" rel="noopener">Report an issue</a>
       <a href="/about/">About &amp; contact</a>
-      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://mo3he.github.io/">All projects</a>
       <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
       <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
     </div>

@@ -23,7 +23,7 @@
   <nav>
     <a class="crumb" href="../">&larr; OpenCV</a>
     <div class="links">
-      <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
       <a href="/about/" class="opt">About &amp; contact</a>
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV" target="_blank" rel="noopener">GitHub</a>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
@@ -76,7 +76,7 @@
 </tr>
 </tbody></table>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
-<p>This track builds on the <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/">ACAP Foundations</a>: do lessons 0 to 3 there first. They set up Docker or Podman, <code>camera.env</code> and <code>cam.sh</code>, and teach settings and events. The frames come from VDO, the camera&#39;s video API; <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/01-frames/">computer vision lesson 1</a> explains VDO in detail, but you don&#39;t need it for this track.</p>
+<p>This track builds on the <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/">ACAP Foundations</a>: do lessons 0 to 3 there first. They set up Docker or Podman, <code>camera.env</code> and <code>cam.sh</code>, and teach settings and events. The frames come from VDO, the camera&#39;s video API; <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_CV/01-frames/">computer vision lesson 1</a> explains VDO in detail, but you don&#39;t need it for this track.</p>
 <p>Open a terminal and load your camera settings, so <code>cam.sh</code> works:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code></pre></div>
 <p>Then get this track&#39;s code next to the Foundations, in <code>~/acap</code>, and build the lesson:</p>
@@ -106,7 +106,7 @@ ocv_hello[3878806]: brightness 126   center #666a6e (R 102 G 106 B 110)   edges 
 ocv_hello[3878806]: brightness 126   center #676a6f (R 103 G 106 B 111)   edges 16.6%   [7.9 ms]</code></pre></div>
 <p>Hold something colorful in front of the middle of the picture: the center color changes. Cover the lens: brightness and edges drop to almost 0. The time in brackets is how long OpenCV took for all three measurements: a few milliseconds on ARTPEC-8 and ARTPEC-9. On AXIS OS 11, VDO may give bigger frames than you asked for, such as 1440x1080, which takes longer.</p>
 <h2 id="how-the-build-works-adding-opencv"><a class="anchor" href="#how-the-build-works-adding-opencv" aria-hidden="true">#</a>How the build works: adding OpenCV</h2>
-<p>Open the <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/blob/main/lessons/01-opencv/Dockerfile" target="_blank" rel="noopener"><code>Dockerfile</code></a>. Like <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/02-mqtt-client/">IoT lesson 2</a>, it has two parts: the library, then the app as usual. If you&#39;ve done that lesson, this will look familiar.</p>
+<p>Open the <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/blob/main/lessons/01-opencv/Dockerfile" target="_blank" rel="noopener"><code>Dockerfile</code></a>. Like <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_IoT/02-mqtt-client/">IoT lesson 2</a>, it has two parts: the library, then the app as usual. If you&#39;ve done that lesson, this will look familiar.</p>
 <h3 id="1-get-the-source-and-check-it"><a class="anchor" href="#1-get-the-source-and-check-it" aria-hidden="true">#</a>1. Get the source, and check it</h3>
 <div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ARG OPENCV_VERSION=4.11.0
 ARG OPENCV_SHA256=9a7c11f924eff5f8d8070e297b322ee68b9227e003fd600d4b8122198091665f
@@ -200,7 +200,7 @@ double edge_percent = 100.0 * cv::countNonZero(edges) / (width * height);</code>
 <li><strong>Bigger.</strong> Ask for 1280x720 frames. How does the time in brackets change?</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how lessons/01-opencv/app/main.cpp turns a VDO frame into OpenCV images without copying it, and what cvtColorTwoPlane does.</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 3 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
@@ -239,7 +239,7 @@ double edge_percent = 100.0 * cv::countNonZero(edges) / (width * height);</code>
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV" target="_blank" rel="noopener">GitHub</a>
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/issues" target="_blank" rel="noopener">Report an issue</a>
       <a href="/about/">About &amp; contact</a>
-      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://mo3he.github.io/">All projects</a>
       <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
       <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
     </div>

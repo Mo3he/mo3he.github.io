@@ -23,7 +23,7 @@
   <nav>
     <a class="crumb" href="../">&larr; Overlays</a>
     <div class="links">
-      <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
       <a href="/about/" class="opt">About &amp; contact</a>
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays" target="_blank" rel="noopener">GitHub</a>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
@@ -154,7 +154,7 @@ cam.sh set ov_values Title &#39;Test room&#39;</code></pre></div>
 }</code></pre></div>
 <p>An <code>enum</code> lists the allowed values, separated by commas. Each is <code>value|Nice&nbsp;name</code>: the app sees the value, and the settings page shows the nice name. The camera rejects any other value.</p>
 <h3 id="2-apply-settings-the-moment-they-change"><a class="anchor" href="#2-apply-settings-the-moment-they-change" aria-hidden="true">#</a>2. Apply settings the moment they change</h3>
-<p>This is the pattern from <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/02-parameters/">Foundations lesson 2</a>: the callback only schedules the work, and <code>apply_settings()</code> runs on the main loop.</p>
+<p>This is the pattern from <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/02-parameters/">Foundations lesson 2</a>: the callback only schedules the work, and <code>apply_settings()</code> runs on the main loop.</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Corner moved = parse_corner(position);
 parse_color(color, app.color);
 ...
@@ -215,7 +215,7 @@ cairo_show_text(cr, app.values[i]);            // value, right-aligned</code></p
 <li><strong>Hide it.</strong> Add an <code>Enabled</code> setting (<code>bool:no,yes</code>) that draws nothing when off.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/02-values/app/main.c, why does the app create the overlay again when axo_adjust_overlay() fails?</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 3 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
@@ -259,7 +259,7 @@ cairo_show_text(cr, app.values[i]);            // value, right-aligned</code></p
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays" target="_blank" rel="noopener">GitHub</a>
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/issues" target="_blank" rel="noopener">Report an issue</a>
       <a href="/about/">About &amp; contact</a>
-      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://mo3he.github.io/">All projects</a>
       <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
       <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
     </div>

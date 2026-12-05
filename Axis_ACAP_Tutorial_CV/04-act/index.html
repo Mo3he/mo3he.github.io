@@ -23,7 +23,7 @@
   <nav>
     <a class="crumb" href="../">&larr; Computer Vision</a>
     <div class="links">
-      <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
       <a href="/about/" class="opt">About &amp; contact</a>
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV" target="_blank" rel="noopener">GitHub</a>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
@@ -54,7 +54,7 @@
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p>Lesson 3 logged what the model saw, many times a second. Nobody wants a recording or an alarm per frame. What people want is a simple state: <em>is there a person in view right now, yes or no?</em></p>
-<p>This app watches for one kind of object and sends a <strong>stateful event</strong>, <strong>Object present</strong>, that is on while it&#39;s in view. You met stateful events in <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>. Once the event exists, the camera&#39;s rule editor can do anything with it: record video, publish MQTT, call a webhook, show text on the video or switch an output.</p>
+<p>This app watches for one kind of object and sends a <strong>stateful event</strong>, <strong>Object present</strong>, that is on while it&#39;s in view. You met stateful events in <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>. Once the event exists, the camera&#39;s rule editor can do anything with it: record video, publish MQTT, call a webhook, show text on the video or switch an output.</p>
 <p>Detectors flicker: an object at 52% one frame may be at 48% the next, or hidden behind someone for a moment. So the app switches the event <strong>on at once</strong>, but <strong>off only after</strong> the object has been missing for <code>HoldSeconds</code>.</p>
 <figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="A timeline. Top: the frames in which the app sees a person, with a short gap while the person is hidden. Middle: the Object present event switches on as soon as the person appears, stays on through the gap, and switches off HoldSeconds after the person leaves. Bottom: a rule's action runs exactly while the event is on.">
   
@@ -172,7 +172,7 @@ cv_act[517433]: 1 potted plant in view (best 89%): event ON</code></pre></div>
 <li>Under <strong>Action</strong>, pick <strong>Use overlay text while the rule is active</strong> and type <code>Object&nbsp;in&nbsp;view</code>.</li>
 <li>Click <strong>Save</strong>, and look at the live view as the object comes and goes.</li>
 </ol>
-<p>The steps and screens are the same as in <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>, with this app&#39;s event as the condition. Try other actions too: <strong>Record video while the rule is active</strong> saves clips of exactly the moments the object was there, and <strong>Send MQTT publish message</strong> tells other systems, with the <code>object</code> and <code>count</code> fields included.</p>
+<p>The steps and screens are the same as in <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>, with this app&#39;s event as the condition. Try other actions too: <strong>Record video while the rule is active</strong> saves clips of exactly the moments the object was there, and <strong>Send MQTT publish message</strong> tells other systems, with the <code>object</code> and <code>count</code> fields included.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/04-act/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. The model, preprocessing and frame loop are lesson 3&#39;s. The new parts are marked <code>NEW</code>.</p>
 <h3 id="1-declare-the-event"><a class="anchor" href="#1-declare-the-event" aria-hidden="true">#</a>1. Declare the event</h3>
@@ -215,7 +215,7 @@ ax_event_handler_declare(events, set, FALSE, &amp;id, NULL, NULL, &amp;error);</
 <li><strong>How long was it there?</strong> When the event switches off, log how long it was on.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/04-act/app/main.c, how does HoldSeconds stop the event from flickering on and off when the object is hidden for a moment?</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 4 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
@@ -257,7 +257,7 @@ ax_event_handler_declare(events, set, FALSE, &amp;id, NULL, NULL, &amp;error);</
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV" target="_blank" rel="noopener">GitHub</a>
       <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/issues" target="_blank" rel="noopener">Report an issue</a>
       <a href="/about/">About &amp; contact</a>
-      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://mo3he.github.io/">All projects</a>
       <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
       <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
     </div>
