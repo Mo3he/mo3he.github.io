@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add OpenCV | OpenCV</title>
+  <meta name="description" content="Build the OpenCV library for the camera, link it into an app, and use it on live video frames. Everything after this builds on it.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_OpenCV/01-opencv/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_OpenCV/01-opencv/">
+  <meta property="og:title" content="Add OpenCV | OpenCV">
+  <meta property="og:description" content="Build the OpenCV library for the camera, link it into an app, and use it on live video frames. Everything after this builds on it.">
+  <meta property="og:image" content="https://axis.mohome.net/og-learn-acap">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="../">&larr; OpenCV</a>
+    <div class="links">
+      <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="lesson-hero">
+    <div class="kicker"><span class="k">OpenCV &middot; Lesson 1</span></div>
+    <h1>Add OpenCV</h1>
+    <p>Build the OpenCV library for the camera, link it into an app, and use it on live video frames. Everything after this builds on it.</p>
+    <div class="facts"><span>&#9201; 30 minutes</span><span>Needs: Foundations lessons 0 to 3</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/tree/main/lessons/01-opencv" target="_blank" rel="noopener">Code on GitHub</a></div>
+  </header>
+  </div></div>
+  <main class="wrap lesson">
+    <aside class="lesson-nav" aria-label="Lessons">
+      <a class="track-home" href=".././">OpenCV</a>
+      <ol><li class="current"><a href="../01-opencv/" aria-current="page"><span class="num">1</span>Add OpenCV</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-build-works-adding-opencv">How the build works: adding OpenCV</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-color/"><span class="num">2</span>Check a color</a></li><li><a href="../03-gauge/"><span class="num">3</span>Read a gauge</a></li><li><a href="../04-change/"><span class="num">4</span>Notice a change</a></li></ol>
+    </aside>
+    <article class="prose">
+<h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
+<ul>
+<li>How to build <strong>OpenCV</strong> for the camera, and link it into your app</li>
+<li>How to hand a video frame to OpenCV <strong>without copying</strong> it</li>
+<li>The first OpenCV tools: color conversion, averages and edges</li>
+<li>The little <strong>C++</strong> you need to use OpenCV</li>
+</ul>
+<h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
+<p><a href="https://opencv.org/" target="_blank" rel="noopener">OpenCV</a> is the most widely used library for computer vision. It has thousands of ready-made tools: color conversion, filters, edges, shapes, measurements. With it, a camera can check a warning light, read a dial or watch a shelf, all without an AI model, in a few milliseconds per frame on the camera&#39;s own processor.</p>
+<p>The SDK doesn&#39;t include OpenCV, so this lesson builds it. Then the app reads small video frames, five a second, and once a second logs what OpenCV measures:</p>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>brightness</strong></td>
+<td>The average of the gray picture: 0 is black, 255 is white</td>
+</tr>
+<tr>
+<td><strong>center</strong></td>
+<td>The average color of a small square in the middle of the picture</td>
+</tr>
+<tr>
+<td><strong>edges</strong></td>
+<td>How much of the picture is edges: the outlines of things</td>
+</tr>
+</tbody></table>
+<h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<p>This track builds on the <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/">ACAP Foundations</a>: do lessons 0 to 3 there first. They set up Docker or Podman, <code>camera.env</code> and <code>cam.sh</code>, and teach settings and events. The frames come from VDO, the camera&#39;s video API; <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/01-frames/">computer vision lesson 1</a> explains VDO in detail, but you don&#39;t need it for this track.</p>
+<p>Open a terminal and load your camera settings, so <code>cam.sh</code> works:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code></pre></div>
+<p>Then get this track&#39;s code next to the Foundations, in <code>~/acap</code>, and build the lesson:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap
+git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV.git
+cd Axis_ACAP_Tutorial_OpenCV/lessons/01-opencv
+./build.sh
+cam.sh install build/OpenCV_1_Hello_1_0_1_aarch64.eap
+cam.sh start ocv_hello
+cam.sh follow ocv_hello</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap
+git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV.git
+cd Axis_ACAP_Tutorial_OpenCV/lessons/01-opencv
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/OpenCV_1_Hello_1_0_1_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ocv_hello&quot;
+# cam.sh follow repeats this every 2 seconds and prints only new lines
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ocv_hello</code></pre></div>
+</div></div><p>The first build takes a few minutes longer than usual: it downloads and compiles OpenCV. Later builds, of every lesson in this track, reuse that step.</p>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ocv_hello[3878806]: OpenCV 4.11.0
+ocv_hello[3878806]: Frames: 640x360 NV12, row pitch 640
+ocv_hello[3878806]: brightness 126   center #666a6e (R 102 G 106 B 110)   edges 16.6%   [5.9 ms]
+ocv_hello[3878806]: brightness 126   center #676a6f (R 103 G 106 B 111)   edges 16.6%   [7.9 ms]</code></pre></div>
+<p>Hold something colorful in front of the middle of the picture: the center color changes. Cover the lens: brightness and edges drop to almost 0. The time in brackets is how long OpenCV took for all three measurements: a few milliseconds on ARTPEC-8 and ARTPEC-9. On AXIS OS 11, VDO may give bigger frames than you asked for, such as 1440x1080, which takes longer.</p>
+<h2 id="how-the-build-works-adding-opencv"><a class="anchor" href="#how-the-build-works-adding-opencv" aria-hidden="true">#</a>How the build works: adding OpenCV</h2>
+<p>Open the <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/blob/main/lessons/01-opencv/Dockerfile" target="_blank" rel="noopener"><code>Dockerfile</code></a>. Like <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/02-mqtt-client/">IoT lesson 2</a>, it has two parts: the library, then the app as usual. If you&#39;ve done that lesson, this will look familiar.</p>
+<h3 id="1-get-the-source-and-check-it"><a class="anchor" href="#1-get-the-source-and-check-it" aria-hidden="true">#</a>1. Get the source, and check it</h3>
+<div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ARG OPENCV_VERSION=4.11.0
+ARG OPENCV_SHA256=9a7c11f924eff5f8d8070e297b322ee68b9227e003fd600d4b8122198091665f
+RUN curl -fsSL -o opencv.tar.gz &quot;https://github.com/opencv/opencv/archive/${OPENCV_VERSION}.tar.gz&quot; &amp;&amp; \
+    echo &quot;${OPENCV_SHA256}  opencv.tar.gz&quot; | sha256sum -c - &amp;&amp; \
+    ...</code></pre></div>
+<p>A fixed version, and its <strong>checksum</strong>: <code>sha256sum&nbsp;-c</code> stops the build if the download isn&#39;t exactly the file it should be.</p>
+<h3 id="2-build-it-for-the-camera"><a class="anchor" href="#2-build-it-for-the-camera" aria-hidden="true">#</a>2. Build it for the camera</h3>
+<div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cmake -S &quot;opencv-${OPENCV_VERSION}&quot; -B opencv-build \
+    -D CMAKE_TOOLCHAIN_FILE=&quot;.../platforms/linux/$toolchain&quot; \
+    -D CMAKE_C_COMPILER=&quot;${CC%-gcc*}-gcc&quot; -D CMAKE_C_FLAGS=&quot;${CC#*-gcc}&quot; \
+    -D CMAKE_CXX_COMPILER=&quot;${CXX%-g++*}-g++&quot; -D CMAKE_CXX_FLAGS=&quot;${CXX#*-g++}&quot; \
+    -D CMAKE_INSTALL_PREFIX=&quot;$SDKTARGETSYSROOT/usr&quot; \
+    -D BUILD_LIST=core,imgproc -D BUILD_SHARED_LIBS=OFF -D OPENCV_GENERATE_PKGCONFIG=ON \
+    ...</code></pre></div>
+<ul>
+<li>The SDK&#39;s compiler builds OpenCV for the camera&#39;s processor (<strong>cross-compiling</strong>), and the <strong>toolchain file</strong>, which comes with OpenCV, tells it which processor: <code>aarch64</code> or <code>armv7hf</code>.</li>
+<li><code>BUILD_LIST=core,imgproc</code> builds only the two parts the lessons use: the image type and image processing. All of OpenCV takes much longer to build and is much bigger.</li>
+<li><code>BUILD_SHARED_LIBS=OFF</code> builds <strong>static</strong> libraries. They&#39;re copied into the app when it&#39;s linked, so the app is one file, and nothing extra goes onto the camera.</li>
+<li>The <code>WITH_...=OFF</code> lines leave out what a camera app doesn&#39;t need: reading image files, video files, windows, and so on.</li>
+<li>OpenCV is installed into the SDK&#39;s <strong>sysroot</strong>, the copy of the camera&#39;s files the compiler builds against, with a <code>pkg-config</code> file. So the app finds it just like the SDK&#39;s own libraries.</li>
+</ul>
+<h3 id="3-use-it"><a class="anchor" href="#3-use-it" aria-hidden="true">#</a>3. Use it</h3>
+<p>The app&#39;s <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/blob/main/lessons/01-opencv/app/Makefile" target="_blank" rel="noopener"><code>Makefile</code></a>:</p>
+<div class="code"><span class="lang">make</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>CXXFLAGS += -Wall -Wextra -Werror $(shell pkg-config --cflags opencv4 $(PKGS))
+LDLIBS += $(shell pkg-config --static --libs opencv4) $(shell pkg-config --libs $(PKGS))</code></pre></div>
+<p>OpenCV is a C++ library, so the app is C++ (<code>main.cpp</code>), built with the C++ compiler, <code>$CXX</code>. <code>pkg-config&nbsp;--static</code> lists everything a static OpenCV needs to link.</p>
+<h3 id="4-ship-its-license"><a class="anchor" href="#4-ship-its-license" aria-hidden="true">#</a>4. Ship its license</h3>
+<div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>RUN src=&quot;/opt/build/opencv-${OPENCV_VERSION}&quot; &amp;&amp; \
+    { cat LICENSE; \
+      printf &#39;\n\n==== Third-party software in this package ====\n\n&#39;; \
+      ...
+      cat &quot;$src/COPYRIGHT&quot;; echo; cat &quot;$src/LICENSE&quot;; \
+      ...
+      cat &quot;$src/3rdparty/zlib/LICENSE&quot;; } &gt; LICENSE.full &amp;&amp; \
+    mv LICENSE.full LICENSE</code></pre></div>
+<p>OpenCV is free to use under the Apache 2.0 license, which must go along with it, with OpenCV&#39;s copyright lines. OpenCV also built a small compression library, zlib, into the app, which has its own license.</p>
+<p>The camera shows one license per app: the package&#39;s <code>LICENSE</code> file, under <strong>Apps</strong> -&gt; the app -&gt; <strong>About</strong>. So the build adds a &quot;third-party software&quot; part to it, after your own license: what&#39;s included, where its source is, and the full license texts, read from the source that was built. Your <code>app/LICENSE</code> stays as it is. Do the same for every library or model you put in a package.</p>
+<h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
+<p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/blob/main/lessons/01-opencv/app/main.cpp" target="_blank" rel="noopener"><code>app/main.cpp</code></a>. Getting frames from VDO is the same as in C. Three C++ things are new:</p>
+<ul>
+<li>OpenCV&#39;s names start with <code>cv::</code>, such as <code>cv::Mat</code> and <code>cv::mean</code>.</li>
+<li><strong>Images free themselves.</strong> A <code>cv::Mat</code> releases its memory when it goes out of scope, at the closing <code>}</code> of its block. There&#39;s no <code>free()</code> to forget.</li>
+<li><code>cv::Scalar</code> holds up to four numbers, such as the blue, green and red of a color.</li>
+<li>C++ has its own <code>bool</code>, with <code>true</code> and <code>false</code>. The lessons use it, and <code>int</code> and <code>double</code>, like OpenCV does. They use GLib&#39;s types, such as <code>gchar</code> and <code>gboolean</code>, only where a GLib or ACAP function asks for them. The two booleans aren&#39;t the same: <code>gboolean</code> is a whole <code>int</code>, and C++&#39;s <code>bool</code> a single byte. So where axevent wants a pointer to a <code>gboolean</code>, in lesson 2, the app gives it one.</li>
+</ul>
+<h3 id="1-a-frame-as-an-opencv-image"><a class="anchor" href="#1-a-frame-as-an-opencv-image" aria-hidden="true">#</a>1. A frame as an OpenCV image</h3>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv::Mat gray(height, width, CV_8UC1, data, pitch);
+cv::Mat uv(height / 2, width / 2, CV_8UC2, data + (size_t)pitch * height, pitch);</code></pre></div>
+<p><code>cv::Mat</code> is OpenCV&#39;s image. Made from a pointer, it uses that memory as it is: <strong>nothing is copied</strong>. An NV12 frame is two parts, called <strong>planes</strong>, one after the other, each with the same <strong>row pitch</strong> (the bytes from the start of one row to the next):</p>
+<table>
+<thead>
+<tr>
+<th>Plane</th>
+<th>Size</th>
+<th>Holds</th>
+<th>Mat type</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Y</strong></td>
+<td>width x height</td>
+<td>Brightness, one byte per pixel: a gray picture</td>
+<td><code>CV_8UC1</code>: 8 bits, 1 channel</td>
+</tr>
+<tr>
+<td><strong>UV</strong></td>
+<td>half the width and height</td>
+<td>Color: a U and a V byte for each 2x2 block of pixels</td>
+<td><code>CV_8UC2</code>: 8 bits, 2 channels</td>
+</tr>
+</tbody></table>
+<p>So the Y plane alone is already a gray image, which is all many vision tasks need.</p>
+<h3 id="2-color"><a class="anchor" href="#2-color" aria-hidden="true">#</a>2. Color</h3>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv::Mat bgr;
+cv::cvtColorTwoPlane(gray, uv, bgr, cv::COLOR_YUV2BGR_NV12);</code></pre></div>
+<p><code>cvtColorTwoPlane</code> turns the two planes into a color image, with three bytes per pixel. OpenCV keeps the colors in the order <strong>blue, green, red</strong> (BGR), so <code>color[2]</code> is red.</p>
+<h3 id="3-measure"><a class="anchor" href="#3-measure" aria-hidden="true">#</a>3. Measure</h3>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>double brightness = cv::mean(gray)[0];
+cv::Rect middle(width / 2 - 20, height / 2 - 20, 40, 40);
+cv::Scalar color = cv::mean(bgr(middle));</code></pre></div>
+<p><code>cv::mean</code> averages every pixel. <code>bgr(middle)</code> is a <strong>view</strong> of a rectangle of the image, again without copying, so <code>cv::mean</code> only looks at that part.</p>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv::Canny(gray, edges, 50, 150);
+double edge_percent = 100.0 * cv::countNonZero(edges) / (width * height);</code></pre></div>
+<p><strong>Canny</strong> finds edges: it makes a new image that is white where the brightness changes sharply, and black elsewhere. <code>countNonZero</code> counts the white pixels. A blurry, dark or covered picture has few edges; a sharp, busy one has many.</p>
+<h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
+<ol>
+<li><strong>Every frame.</strong> Measure all five frames a second instead of one, and log only once a second. How long does it take per frame?</li>
+<li><strong>Sharper or not.</strong> Change Canny&#39;s two thresholds, <code>50</code> and <code>150</code>. Lower numbers find weaker edges. Point the camera at something plain, then something busy.</li>
+<li><strong>Gray is enough.</strong> Log the brightness of the middle square from <code>gray</code> too. Compare it with the color.</li>
+<li><strong>Bigger.</strong> Ask for 1280x720 frames. How does the time in brackets change?</li>
+</ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how lessons/01-opencv/app/main.cpp turns a VDO frame into OpenCV images without copying it, and what cvtColorTwoPlane does.</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 3 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/01-opencv, also log the average brightness of the middle square, measured on the gray image. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>It measures <code>gray(middle)</code>, a view of the gray image, without copying or converting anything new.</li>
+<li>The new number is close to the average of the center&#39;s red, green and blue.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The build fails with this error:
+&lt;paste the error lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot measured <code>gray(middle)</code> as asked, logged it next to the center color, and the build passed. It also renamed <em>center</em> to <em>middle</em> in the comment at the top of the file, which nobody asked for.</p>
+</div>
+<h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
+<details>
+<summary>The build fails while compiling OpenCV</summary><p>The download may have failed, or the checksum didn&#39;t match: check your internet connection and try again. If you changed <code>OPENCV_VERSION</code>, change <code>OPENCV_SHA256</code> to that version&#39;s checksum too.</p>
+</details><details>
+<summary><code>Could not create the VDO stream</code></summary><p>Check that the manifest asks for the <code>video</code> group: without it, the app isn&#39;t allowed to read video.</p>
+</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<p>Axis&#39;s own example code for the same thing, to compare with:</p>
+<ul>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/using-opencv" target="_blank" rel="noopener"><code>using-opencv</code></a>: building OpenCV and filtering frames with it.</li>
+</ul>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<p>The app sees colors. In <a href="../02-color/">lesson 2</a> it checks the color of an area you pick on its own settings page, and sends an event when it changes.</p>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <span></span>
+        <a class="next" href="../02-color/"><small>Next</small>Check a color</a>
+      </nav>
+    </article>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="../assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>

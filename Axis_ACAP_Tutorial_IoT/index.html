@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IoT and integrations on Axis cameras | Learn ACAP</title>
+  <meta name="description" content="Send camera data over MQTT, show it in Home Assistant, take commands back, and build your own REST API with a live dashboard. Every lesson is a small app in C, tested on real Axis cameras.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/">
+  <meta property="og:title" content="IoT and integrations on Axis cameras | Learn ACAP">
+  <meta property="og:description" content="Send camera data over MQTT, show it in Home Assistant, take commands back, and build your own REST API with a live dashboard. Every lesson is a small app in C, tested on real Axis cameras.">
+  <meta property="og:image" content="https://axis.mohome.net/og-learn-acap">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="assets/tutorial.css?v=c05c54e62e">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="https://axis.mohome.net/Axis_ACAP_Tutorials/">&larr; All tutorials</a>
+    <div class="links">
+      <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="hero">
+    <div class="kicker"><span class="k">Learn ACAP · IoT track</span></div>
+    <h1>Connect your camera to <span>everything else</span></h1>
+    <p>Send camera data over MQTT, show it in Home Assistant, take commands back, and build your own REST API with a live dashboard. Every lesson is a small app in C, tested on real Axis cameras.</p>
+    <p class="notice"><strong>Disclaimer:</strong> Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+    <div class="hero-buttons">
+      <a href="01-events-mqtt/" class="btn btn-primary">Start lesson 1: events over MQTT</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT" class="btn btn-outline" target="_blank" rel="noopener">Code on GitHub</a>
+    </div>
+  </header>
+  </div></div>
+  <main class="wrap landing">
+    <article class="prose wide">
+<h2 id="what-youll-build"><a class="anchor" href="#what-youll-build" aria-hidden="true">#</a>What you&#39;ll build</h2>
+<p>Five small apps that connect the camera to the rest of your systems:</p>
+<ol>
+<li><strong>Events over MQTT.</strong> The camera&#39;s own MQTT client publishes your app&#39;s events to a broker on your computer.</li>
+<li><strong>Your own MQTT client.</strong> Your app sends its own JSON messages, with a library you build for the camera.</li>
+<li><strong>Home Assistant.</strong> The camera and its sensors appear in Home Assistant by themselves.</li>
+<li><strong>Commands.</strong> A switch, a button and a number in Home Assistant control the camera.</li>
+<li><strong>REST API and live dashboard.</strong> The camera answers HTTP requests, and streams its readings to a page that updates live.</li>
+</ol>
+<p>Every app works with the same data, the camera&#39;s temperature, CPU load and memory, so you can compare the ways of sending it.</p>
+<h2 id="before-you-start"><a class="anchor" href="#before-you-start" aria-hidden="true">#</a>Before you start</h2>
+<p>Do <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/">Foundations lessons</a> 0 to 3 first (lesson 5, debugging, and lesson 6, coding with an AI assistant, are recommended too). This track uses the same computer setup, <code>build.sh</code>, <code>cam.sh</code> and <code>camera.env</code>, and builds on settings and events. Lesson 5 also builds on Foundations lesson 4, the web page.</p>
+<p>The broker and Home Assistant run in Docker or Podman on your computer, next to the build tools. If you already run them, you can use yours instead.</p>
+<p>Any Axis camera with AXIS OS 11.11 up to 13 works. If your camera only accepts HTTPS, as new AXIS OS 13 cameras do, use <code>https://</code> and <code>-k</code> in the <code>curl</code> commands, as <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/">Foundations lesson 0</a> explains.</p>
+<h2 id="mqtt-or-http"><a class="anchor" href="#mqtt-or-http" aria-hidden="true">#</a>MQTT or HTTP?</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>MQTT (lessons 1 to 4)</th>
+<th>REST API (lesson 5)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Who starts</td>
+<td>The camera connects to a broker, and publishes when it has news</td>
+<td>A client asks the camera</td>
+</tr>
+<tr>
+<td>Good for</td>
+<td>Many devices reporting to one place; home automation</td>
+<td>Scripts, other servers, a web page</td>
+</tr>
+<tr>
+<td>Needs</td>
+<td>A broker</td>
+<td>Nothing extra: the camera serves it</td>
+</tr>
+<tr>
+<td>Live updates</td>
+<td>Built in: subscribers get every message</td>
+<td>With a stream, Server-Sent Events</td>
+</tr>
+</tbody></table>
+
+    </article>
+    <section class="path" id="lessons">
+      <h2>Lessons</h2>
+      <ol class="lesson-cards">
+<li><a href="01-events-mqtt/"><span class="num">1</span><strong>Events over MQTT</strong><span>Send the camera&#39;s readings as events, and let the camera&#39;s own MQTT client publish them to a broker on your computer. No MQTT code in the app.</span><small>45 minutes</small></a></li>
+<li><a href="02-mqtt-client/"><span class="num">2</span><strong>Your own MQTT client</strong><span>Give the app its own MQTT client with the Eclipse Paho library, built from source in the Dockerfile, and publish exactly the topics and JSON you want.</span><small>45 minutes</small></a></li>
+<li><a href="03-home-assistant/"><span class="num">3</span><strong>Home Assistant</strong><span>Make the camera and its sensors appear in Home Assistant by themselves, with MQTT discovery, and build the messages with the Jansson JSON library.</span><small>45 minutes</small></a></li>
+<li><a href="04-commands/"><span class="num">4</span><strong>Commands from Home Assistant</strong><span>Control the camera from Home Assistant with a switch, a button and a number. The app subscribes to command topics and turns them into camera events and settings.</span><small>45 minutes</small></a></li>
+<li><a href="05-rest-api/"><span class="num">5</span><strong>REST API and live dashboard</strong><span>Serve your own REST API from the camera, stream readings live with Server-Sent Events, and build a dashboard page that updates by itself. No broker needed.</span><small>45 minutes</small></a></li>
+      </ol>
+    </section>
+    
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>

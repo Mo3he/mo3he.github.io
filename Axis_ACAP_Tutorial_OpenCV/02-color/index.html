@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Check a color | OpenCV</title>
+  <meta name="description" content="Pick an area and its color on the app&#39;s own settings page, and send an event when the color changes. A warning light, a colored part, a door left open.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_OpenCV/02-color/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_OpenCV/02-color/">
+  <meta property="og:title" content="Check a color | OpenCV">
+  <meta property="og:description" content="Pick an area and its color on the app&#39;s own settings page, and send an event when the color changes. A warning light, a colored part, a door left open.">
+  <meta property="og:image" content="https://axis.mohome.net/og-learn-acap">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="../">&larr; OpenCV</a>
+    <div class="links">
+      <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="lesson-hero">
+    <div class="kicker"><span class="k">OpenCV &middot; Lesson 2</span></div>
+    <h1>Check a color</h1>
+    <p>Pick an area and its color on the app&#39;s own settings page, and send an event when the color changes. A warning light, a colored part, a door left open.</p>
+    <div class="facts"><span>&#9201; 40 minutes</span><span>Needs: Lesson 1</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/tree/main/lessons/02-color" target="_blank" rel="noopener">Code on GitHub</a></div>
+  </header>
+  </div></div>
+  <main class="wrap lesson">
+    <aside class="lesson-nav" aria-label="Lessons">
+      <a class="track-home" href=".././">OpenCV</a>
+      <ol><li><a href="../01-opencv/"><span class="num">1</span>Add OpenCV</a></li><li class="current"><a href="../02-color/" aria-current="page"><span class="num">2</span>Check a color</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-settings-page-works">How the settings page works</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../03-gauge/"><span class="num">3</span>Read a gauge</a></li><li><a href="../04-change/"><span class="num">4</span>Notice a change</a></li></ol>
+    </aside>
+    <article class="prose">
+<h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
+<ul>
+<li>How to measure the <strong>average color</strong> of an area, and compare colors</li>
+<li>A <strong>settings page</strong> that shows the camera&#39;s picture, where you drag a box, using only the camera&#39;s own APIs</li>
+<li>How a page can read a <strong>color from the picture</strong>, and how an app <strong>saves a setting itself</strong></li>
+<li>How to keep an event <strong>steady</strong>, so it doesn&#39;t flicker on and off</li>
+</ul>
+<h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
+<p>Many checks come down to one question: is this area still the right color? A machine&#39;s status light is green, not red. A colored part is on the conveyor. A blue door is closed, so you see the door and not the room behind it.</p>
+<p>The app has a settings page with a picture from the camera. You drag a box over the area to check, and choose the color it should have: click a spot in the picture, or pick a color. Once a second the app compares the area&#39;s average color with it. While the color matches, a stateful event, <strong>Color matches</strong>, is on. Any camera rule can use it: record video, send a notification, switch an output.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Area</code></td>
+<td>The area: left, top, width and height, in percent of the picture</td>
+</tr>
+<tr>
+<td><code>Color</code></td>
+<td>The target color, such as <code>#404f3b</code>. Empty means: take the area&#39;s color now.</td>
+</tr>
+<tr>
+<td><code>Tolerance</code></td>
+<td>How far red, green and blue may each be from the target, 1 to 255</td>
+</tr>
+<tr>
+<td><code>Camera</code></td>
+<td>Which view to look at: <code>1</code>, or a view area such as <code>2</code></td>
+</tr>
+<tr>
+<td><code>FrameSize</code></td>
+<td>Set by the app: the size of its frames, so the page shows the same picture</td>
+</tr>
+</tbody></table>
+<h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<p>If you opened a new terminal, load <code>camera.env</code> first. Then stop lesson 1&#39;s app, and build, install and start this one:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop ocv_hello
+cd ~/acap/Axis_ACAP_Tutorial_OpenCV/lessons/02-color
+./build.sh
+cam.sh install build/OpenCV_2_Color_1_0_1_aarch64.eap
+cam.sh start ocv_color</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=ocv_hello&quot;
+cd ~/acap/Axis_ACAP_Tutorial_OpenCV/lessons/02-color
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/OpenCV_2_Color_1_0_1_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ocv_color&quot;</code></pre></div>
+</div></div><p>Then open the settings page: in the camera&#39;s web page, go to <strong>Apps</strong>, and click <strong>Open</strong> on <strong>OpenCV 2 Color</strong>. Or go straight to <code>http://&lt;camera address&gt;/local/ocv_color/index.html</code>.</p>
+<figure><img src="images/page.webp?v=a315a590df" alt="The settings page: the area over a plant&#39;s leaves, and their green as the target color" loading="lazy"></figure>
+<p>Drag a box over something with a clear color. Click a spot in it to take its color, or choose one with the color picker. Then press <strong>Save</strong>.</p>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<p>The page shows the app&#39;s latest log lines. In the picture above, the color was taken from one spot of the leaves; the whole area is a little different, but well within the tolerance:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Area #44543e, target #404f3b, difference 5 (tolerance 30): match
+Area #44543e, target #404f3b, difference 5 (tolerance 30): match</code></pre></div>
+<p>Now put something of another color in the area, or switch the light off, and after two seconds the event goes off. To try it without changing anything in front of the camera, give the app another target color instead:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set ocv_color Color &quot;#ff0000&quot;</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode &quot;root.ocv_color.Color=#ff0000&quot;</code></pre></div>
+</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Area #6b6b6d, target #ff0000, difference 148 (tolerance 30): no match
+Area #6b6b6d, target #ff0000, difference 148 (tolerance 30): no match
+Event: the color no longer matches</code></pre></div>
+<p>Choose the color again on the page to go back.</p>
+<p>To see the event, make a rule in the camera: <strong>System -&gt; Events -&gt; Rules -&gt; Add a rule</strong>, with the condition <strong>Application -&gt; OpenCV 2 Color -&gt; Color matches</strong>, and an action such as <strong>Send notification</strong> or <strong>Overlay text</strong>, as in <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>.</p>
+<h2 id="how-the-settings-page-works"><a class="anchor" href="#how-the-settings-page-works" aria-hidden="true">#</a>How the settings page works</h2>
+<p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/blob/main/lessons/02-color/app/html/index.html" target="_blank" rel="noopener"><code>app/html/index.html</code></a>. In <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/04-web-ui/">Foundations lesson 4</a>, the app ran its own small web server for its page. This page needs none: it talks to the camera&#39;s <strong>own APIs</strong>, the same VAPIX requests <code>cam.sh</code> sends. You&#39;re logged in to the camera, so the page may use them.</p>
+<table>
+<thead>
+<tr>
+<th>The page wants to</th>
+<th>It asks the camera for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Show a picture</td>
+<td><code>/axis-cgi/jpg/image.cgi?camera=1&amp;resolution=640x360</code></td>
+</tr>
+<tr>
+<td>Read the settings</td>
+<td><code>/axis-cgi/param.cgi?action=list&amp;group=root.ocv_color</code></td>
+</tr>
+<tr>
+<td>Save them</td>
+<td><code>/axis-cgi/param.cgi?action=update&amp;root.ocv_color.Area=...</code></td>
+</tr>
+<tr>
+<td>Show the app&#39;s log</td>
+<td><code>/axis-cgi/admin/systemlog.cgi?appname=ocv_color</code></td>
+</tr>
+</tbody></table>
+<p>The manifest makes it the app&#39;s page, with an <strong>Open</strong> button:</p>
+<div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>&quot;settingPage&quot;: &quot;index.html&quot;,</code></pre></div>
+<p>The page asks for the same view (<code>Camera</code>) and size (<code>FrameSize</code>) as the app&#39;s frames, so a box on the page covers the same part of the picture the app looks at. The app saves <code>FrameSize</code> when it starts: the camera may give it another size than it asked for, such as 1440x1080 on AXIS OS 11. The page saves the box in <strong>percent</strong> of the picture, so it&#39;s right at any size.</p>
+<p><strong>Taking a color.</strong> When you click without dragging, the page draws the picture on a hidden canvas, and averages the pixels around the spot with <code>getImageData</code>. A page may read a picture&#39;s pixels only when it comes from the same place as the page; here both come from the camera. The picture is a JPEG made by the camera from the same frames, so its colors are very close to what the app sees: in the example above, 5 apart.</p>
+<h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
+<p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/blob/main/lessons/02-color/app/main.cpp" target="_blank" rel="noopener"><code>app/main.cpp</code></a>. Frames come in as in lesson 1; settings and events work as in Foundations lessons 2 and 3.</p>
+<h3 id="1-only-the-area-in-color"><a class="anchor" href="#1-only-the-area-in-color" aria-hidden="true">#</a>1. Only the area, in color</h3>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv::Rect a(config.area.x &amp; ~1, config.area.y &amp; ~1, config.area.width &amp; ~1, config.area.height &amp; ~1);
+cv::cvtColorTwoPlane(gray(a), uv(cv::Rect(a.x / 2, a.y / 2, a.width / 2, a.height / 2)),
+                     area_bgr, cv::COLOR_YUV2BGR_NV12);
+cv::Scalar seen = cv::mean(area_bgr);</code></pre></div>
+<p>Only the area is turned into color, not the whole picture. Its UV part is the same rectangle at half the size. <code>&amp;&nbsp;~1</code> makes the numbers even, because each U, V pair covers 2x2 pixels.</p>
+<h3 id="2-settings-the-app-saves-itself"><a class="anchor" href="#2-settings-the-app-saves-itself" aria-hidden="true">#</a>2. Settings the app saves itself</h3>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ax_parameter_set(params, &quot;FrameSize&quot;, frame_size, TRUE, NULL);
+...
+if (!config.have_color) {
+    ax_parameter_set(params, &quot;Color&quot;, seen_hex, TRUE, &amp;perror);</code></pre></div>
+<p>An app can change its own settings with <code>ax_parameter_set</code>, and the camera keeps them. This app does it twice: at the start it saves the size of its frames, for the page. And when <code>Color</code> is empty, for example when you set it with <code>cam.sh set ocv_color Color &quot;&quot;</code>, it takes the area&#39;s current color as the target, and saves it.</p>
+<h3 id="3-compare"><a class="anchor" href="#3-compare" aria-hidden="true">#</a>3. Compare</h3>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>for (int i = 0; i &lt; 3; i++) {
+    difference = MAX(difference, (int)std::fabs(seen[i] - config.color[i]));
+}
+bool match = difference &lt;= config.tolerance;</code></pre></div>
+<p>The difference is the biggest of the three: blue, green and red. So a tolerance of 30 means each may be up to 30 away from the target. Light changes colors, more than you&#39;d think: in a room with daylight, you&#39;ll need a higher tolerance than under a fixed lamp.</p>
+<h3 id="4-keep-the-event-steady"><a class="anchor" href="#4-keep-the-event-steady" aria-hidden="true">#</a>4. Keep the event steady</h3>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>steady = match == matching ? 0 : steady + 1;
+if (steady &gt;= STEADY_SECONDS) {
+    matching = match;
+    send_event(events, event_id, matching, seen_hex);</code></pre></div>
+<p>The event only follows a new answer once it has lasted <code>STEADY_SECONDS</code>, two seconds. A hand waved past the area doesn&#39;t switch it off and on again. The event also carries the color that was seen, so a rule or another system can show it.</p>
+<h3 id="5-events-in-a-frame-loop"><a class="anchor" href="#5-events-in-a-frame-loop" aria-hidden="true">#</a>5. Events in a frame loop</h3>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>while (g_main_context_iteration(NULL, FALSE)) {
+}</code></pre></div>
+<p>The axevent library does its work in GLib&#39;s main loop, but this app runs its own loop, waiting for frames. So after each frame it lets GLib do whatever is waiting, such as finishing the event declaration. <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/04-act/">Computer vision lesson 4</a> uses the same trick.</p>
+<h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
+<ol>
+<li><strong>Several areas.</strong> Check two areas, each with its own color and event, such as two status lights.</li>
+<li><strong>Brightness only.</strong> Some checks don&#39;t need color: is the lamp on? Compare only the brightness of the area, from the gray image.</li>
+<li><strong>Hue instead.</strong> Turn the area into HSV with <code>cv::cvtColor(area_bgr, hsv, cv::COLOR_BGR2HSV)</code>, and compare only the <strong>hue</strong>, the color itself. It changes much less with the light than red, green and blue do.</li>
+<li><strong>Show it on the video.</strong> Put the color that was seen on the video with an overlay text rule.</li>
+</ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how the settings page in lessons/02-color takes a color from the picture, and how the page and the app share the Area and Color settings.</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 3 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/02-color/app/main.cpp, compare only the hue of the area with the hue of the target color, using OpenCV&#39;s HSV conversion. Keep the Tolerance setting, now in hue steps. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>OpenCV&#39;s hue goes from 0 to 179, and it wraps around: 2 and 178 are both red, only 4 apart.</li>
+<li>Gray, black and white have no real hue. A check of a gray area needs the brightness too.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The app says &quot;no match&quot; although the area hasn&#39;t changed:
+&lt;paste the app&#39;s log lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot compared the hues correctly, wrapping around at red, and limited <code>Tolerance</code> to 90. But it kept the default of 30, which now allows a wide range of hues, and it didn&#39;t update the settings page, which still says 1 to 255.</p>
+</div>
+<h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
+<details>
+<summary>The settings page shows no picture</summary><p>The page asks for a picture of the size in <code>FrameSize</code>, which the app saves when it starts. Open <code>http://&lt;camera address&gt;/axis-cgi/jpg/image.cgi?resolution=640x360</code> in the browser to see the camera&#39;s answer. If the camera doesn&#39;t offer that size, pick one it lists for <code>WIDTH</code> and <code>HEIGHT</code> in <code>main.cpp</code>, and build again.</p>
+</details><details>
+<summary>It never matches, or always matches</summary><p>Look at the log: the difference tells you how far off the color is. Raise <code>Tolerance</code> if the light changes a lot, lower it if two colors are close. Take the color again when the area looks right.</p>
+</details><details>
+<summary>The page says <em>Could not save</em></summary><p>Only administrators may change settings. Log in to the camera as an administrator.</p>
+</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<p>Axis&#39;s own example code for the same thing, to compare with:</p>
+<ul>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/using-opencv" target="_blank" rel="noopener"><code>using-opencv</code></a>: building OpenCV and filtering frames with it.</li>
+<li><a href="https://github.com/AxisCommunications/opc-ua-colorchecker-acap" target="_blank" rel="noopener"><code>opc-ua-colorchecker-acap</code></a>: a color checker that also shares its result over OPC UA.</li>
+</ul>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<p>A color is one number. In <a href="../03-gauge/">lesson 3</a> the app reads a whole dial gauge: it finds the needle, and turns its angle into a value.</p>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a class="prev" href="../01-opencv/"><small>Previous</small>Add OpenCV</a>
+        <a class="next" href="../03-gauge/"><small>Next</small>Read a gauge</a>
+      </nav>
+    </article>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="../assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>

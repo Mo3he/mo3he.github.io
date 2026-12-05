@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Read video frames | Computer Vision</title>
+  <meta name="description" content="Get raw video frames from the camera with the VDO API, look at the pixels, and measure brightness and motion. Every vision app starts here.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/01-frames/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/01-frames/">
+  <meta property="og:title" content="Read video frames | Computer Vision">
+  <meta property="og:description" content="Get raw video frames from the camera with the VDO API, look at the pixels, and measure brightness and motion. Every vision app starts here.">
+  <meta property="og:image" content="https://axis.mohome.net/og-learn-acap">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="../">&larr; Computer Vision</a>
+    <div class="links">
+      <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="lesson-hero">
+    <div class="kicker"><span class="k">Computer Vision &middot; Lesson 1</span></div>
+    <h1>Read video frames</h1>
+    <p>Get raw video frames from the camera with the VDO API, look at the pixels, and measure brightness and motion. Every vision app starts here.</p>
+    <div class="facts"><span>&#9201; 30 minutes</span><span>Needs: Foundations lessons 0 to 3</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/tree/main/lessons/01-frames" target="_blank" rel="noopener">Code on GitHub</a></div>
+  </header>
+  </div></div>
+  <main class="wrap lesson">
+    <aside class="lesson-nav" aria-label="Lessons">
+      <a class="track-home" href=".././">Computer Vision</a>
+      <ol><li class="current"><a href="../01-frames/" aria-current="page"><span class="num">1</span>Read video frames</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-classify/"><span class="num">2</span>Classify what the camera sees</a></li><li><a href="../03-detect/"><span class="num">3</span>Detect objects</a></li><li><a href="../04-act/"><span class="num">4</span>Act on what it sees</a></li><li><a href="../05-train/"><span class="num">5</span>Train your own detector</a></li></ol>
+    </aside>
+    <article class="prose">
+<h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
+<ul>
+<li>How an app gets video from the camera with <strong>VDO</strong>, the camera&#39;s video API</li>
+<li>What a <strong>YUV (NV12)</strong> frame looks like in memory, and why &quot;row pitch&quot; matters</li>
+<li>How to process every frame in a loop, and give each frame back when you&#39;re done</li>
+<li>A first, simple piece of computer vision: brightness and motion</li>
+</ul>
+<h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
+<p>The camera&#39;s image pipeline already does the hard work: it reads the sensor, fixes exposure and color, and can scale the picture to any size. VDO lets your app tap into that pipeline and ask for its own <strong>stream</strong>: a size, a format and a frame rate. It then hands you one frame at a time, as a block of memory.</p>
+<p>This app asks for a small 640x360 stream at 10 frames per second. Once a second it looks at the frame and logs two numbers:</p>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>brightness</strong></td>
+<td>The average pixel value: 0 is black, 255 is white.</td>
+</tr>
+<tr>
+<td><strong>motion</strong></td>
+<td>How much the picture changed since the last sample. Above 8, the app adds <code>&lt;--&nbsp;something&nbsp;moved</code>.</td>
+</tr>
+</tbody></table>
+<p>It&#39;s simple, but it&#39;s real image processing, running on the camera. Lesson 2 replaces the arithmetic with a neural network.</p>
+<h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<p>This track builds on the <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/">ACAP Foundations</a>: do lessons 0 to 3 there first (lesson 5, debugging, is recommended too). They set up Docker or Podman, <code>camera.env</code> and <code>cam.sh</code>, and teach settings and events.</p>
+<p>Open a terminal and load your camera settings, so <code>cam.sh</code> works:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code></pre></div>
+<p>Every <code>cam.sh</code> command prints the <code>curl</code> request it sends to the camera&#39;s VAPIX API; <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/01-hello/">Foundations lesson 1</a> lists them all.</p>
+<p>Then get this track&#39;s code next to the Foundations, in <code>~/acap</code>, and build the lesson:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap
+git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_CV.git
+cd Axis_ACAP_Tutorial_CV/lessons/01-frames
+./build.sh
+cam.sh install build/CV_1_Frames_1_0_0_aarch64.eap
+cam.sh start cv_frames
+cam.sh follow cv_frames</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap
+git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_CV.git
+cd Axis_ACAP_Tutorial_CV/lessons/01-frames
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/CV_1_Frames_1_0_0_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=cv_frames&quot;
+# cam.sh follow repeats this every 2 seconds and prints only new lines
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i cv_frames</code></pre></div>
+</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv_frames[3046166]: Stream: 640x360 NV12, row pitch 640 bytes
+cv_frames[3046166]: brightness 106.3 / 255   motion   0.0
+cv_frames[3046166]: brightness 132.4 / 255   motion  27.0   &lt;-- something moved
+cv_frames[3046166]: brightness 133.1 / 255   motion   0.8
+cv_frames[3046166]: brightness 133.0 / 255   motion   0.2</code></pre></div>
+<p>Wave your hand in front of the camera, or cover the lens, and watch both numbers jump. The first jump in this log is the camera adjusting its exposure right after the stream started: to the app, that looks like motion too.</p>
+<h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
+<h3 id="0-permission-to-read-video"><a class="anchor" href="#0-permission-to-read-video" aria-hidden="true">#</a>0. Permission to read video</h3>
+<p>Apps run as their own, unprivileged user, which can&#39;t read video until the manifest says so. <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/01-frames/app/manifest.json" target="_blank" rel="noopener"><code>app/manifest.json</code></a> adds that user to the camera&#39;s <code>video</code> group:</p>
+<div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>&quot;resources&quot;: {
+  &quot;linux&quot;: { &quot;user&quot;: { &quot;groups&quot;: [&quot;video&quot;] } }
+}</code></pre></div>
+<p>Every app in this track that reads frames has these lines.</p>
+<p>Now open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/01-frames/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>.</p>
+<h3 id="1-describe-the-stream-you-want"><a class="anchor" href="#1-describe-the-stream-you-want" aria-hidden="true">#</a>1. Describe the stream you want</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>vdo_map_set_uint32(settings, &quot;format&quot;, VDO_FORMAT_YUV);
+vdo_map_set_string(settings, &quot;subformat&quot;, &quot;NV12&quot;);
+vdo_map_set_pair32u(settings, &quot;resolution&quot;, resolution);
+vdo_map_set_double(settings, &quot;framerate&quot;, FPS);
+
+g_autoptr(VdoStream) stream = vdo_stream_new(settings, NULL, &amp;error);</code></pre></div>
+<p>A <code>VdoMap</code> is a list of settings. The camera scales the picture to the resolution you ask for, in hardware, so you never have to resize anything yourself.</p>
+<p>VDO may adjust your request, so read back what you actually got:</p>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>unsigned width  = vdo_map_get_uint32(info, &quot;width&quot;, WIDTH);
+unsigned height = vdo_map_get_uint32(info, &quot;height&quot;, HEIGHT);
+unsigned pitch  = vdo_map_get_uint32(info, &quot;pitch&quot;, width);</code></pre></div>
+<h3 id="2-what-an-nv12-frame-looks-like"><a class="anchor" href="#2-what-an-nv12-frame-looks-like" aria-hidden="true">#</a>2. What an NV12 frame looks like</h3>
+<p>NV12 is the format every Axis camera can deliver. It stores the picture in two parts, one after the other:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Size</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Y plane</strong></td>
+<td><code>pitch&nbsp;x&nbsp;height</code> bytes</td>
+<td>Brightness, one byte per pixel: a grayscale picture</td>
+</tr>
+<tr>
+<td><strong>UV plane</strong></td>
+<td><code>pitch&nbsp;x&nbsp;height&nbsp;/&nbsp;2</code> bytes</td>
+<td>Color: one U and one V byte, shared by each 2x2 block of pixels</td>
+</tr>
+</tbody></table>
+<p>This app only needs brightness, so it reads the Y plane and ignores the color.</p>
+<p>The <strong>pitch</strong> (or stride) is the number of bytes from the start of one row to the start of the next. It&#39;s often the same as the width, but the camera may pad rows to a convenient size, so always step through rows with the pitch:</p>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>const uint8_t* line = y + (size_t)row * pitch;</code></pre></div>
+<h3 id="3-the-frame-loop"><a class="anchor" href="#3-the-frame-loop" aria-hidden="true">#</a>3. The frame loop</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>while (running) {
+    g_autoptr(VdoBuffer) buffer = vdo_stream_get_buffer(stream, &amp;error);
+    ...
+    const uint8_t* y = vdo_buffer_get_data(buffer);
+    ...
+    vdo_stream_buffer_unref(stream, &amp;buffer, &amp;error);
+}</code></pre></div>
+<p><code>vdo_stream_get_buffer</code> waits for the next frame. When you&#39;re done with it, <code>vdo_stream_buffer_unref</code> gives it back, so VDO can fill it again. VDO only has a few buffers per stream: an app that forgets to give them back stops getting frames.</p>
+<div class="callout note"><strong>Note</strong><p>This app runs its own loop instead of a GLib main loop, unlike the Foundations lessons. That&#39;s normal for vision apps: their work is driven by frames arriving. Lesson 4 shows what to do when such an app also needs GLib, for example to send events.</p>
+</div>
+<h3 id="4-brightness-and-motion"><a class="anchor" href="#4-brightness-and-motion" aria-hidden="true">#</a>4. Brightness and motion</h3>
+<p><code>measure()</code> averages the Y plane over a grid of 32x18 blocks. Brightness is the average of all blocks; motion is how much the blocks changed since the last sample. Comparing blocks rather than single pixels means a bit of sensor noise doesn&#39;t count as motion.</p>
+<h3 id="5-when-the-camera-reconfigures-video"><a class="anchor" href="#5-when-the-camera-reconfigures-video" aria-hidden="true">#</a>5. When the camera reconfigures video</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>if (vdo_error_is_expected(&amp;error)) {
+    syslog(LOG_INFO, &quot;Video restarted (%s), exiting&quot;, error-&gt;message);
+    return EXIT_SUCCESS;
+}</code></pre></div>
+<p>When someone changes, for example, the image rotation, the camera restarts its video pipeline and every stream ends with an &quot;expected&quot; error. The app exits cleanly, and because its <code>runMode</code> is <code>respawn</code>, the camera starts it again with a fresh stream.</p>
+<h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
+<ol>
+<li><strong>Faster.</strong> Change <code>FPS</code> to <code>30</code> and measure every frame instead of once a second. Does the camera keep up? Compare the timestamps of the log lines, and watch the CPU load with the panel from <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/02-values/">Overlays lesson 2</a>.</li>
+<li><strong>Smaller.</strong> Ask for 320x180 instead. Do brightness and motion change? Why is smaller often fine for analytics?</li>
+<li><strong>Use color.</strong> Read the UV plane too and log the average color. NV12 stores it after the Y plane, at <code>y&nbsp;+&nbsp;pitch&nbsp;*&nbsp;height</code>.</li>
+<li><strong>A light meter.</strong> Turn brightness into a stateful event &quot;Dark&quot; with the code from Foundations lesson 3, so the camera can switch on a light. (You&#39;ll need lesson 4&#39;s trick to send events from a frame loop.)</li>
+</ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how lessons/01-frames/app/main.c computes brightness and motion from an NV12 frame. What is the pitch, and why isn&#39;t it always the same as the width?</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 3 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/01-frames, also read the UV plane of each NV12 frame and log the average U and V values next to the brightness. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>The UV plane starts at <code>y&nbsp;+&nbsp;pitch&nbsp;*&nbsp;height</code>, has half as many rows as the picture, and stores U and V in pairs. Each row is <code>pitch</code> bytes long, not <code>width</code>.</li>
+<li>A gray or white scene gives U and V close to 128. Values near 0 usually mean the code reads from the wrong place.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The app logs U and V values that don&#39;t change when I hold something red in front of the camera:
+&lt;paste the log lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot got the plane math right. On our camera, a mostly white room gave <code>U&nbsp;127.0&nbsp;V&nbsp;126.8</code>.</p>
+</div>
+<h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
+<details>
+<summary><code>Could not create the VDO stream</code></summary><p>The camera can&#39;t deliver the stream you asked for, for example a resolution larger than the sensor or a format it doesn&#39;t support. Check the size, and that the app&#39;s manifest asks for the <code>video</code> group: without it, the app isn&#39;t allowed to read video.</p>
+</details><details>
+<summary>The app stops logging after a few frames</summary><p>It&#39;s probably not giving frames back. Every <code>vdo_stream_get_buffer</code> needs a matching <code>vdo_stream_buffer_unref</code>.</p>
+</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<p>Axis&#39;s own example code for the same thing, to compare with:</p>
+<ul>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/vdostream" target="_blank" rel="noopener"><code>vdostream</code></a>: reading frames with VDO.</li>
+</ul>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<p>Your app can see. In <a href="../02-classify/">lesson 2</a> it learns what it&#39;s looking at, with a neural network on the camera&#39;s AI accelerator.</p>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <span></span>
+        <a class="next" href="../02-classify/"><small>Next</small>Classify what the camera sees</a>
+      </nav>
+    </article>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="../assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>

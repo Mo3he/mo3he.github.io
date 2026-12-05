@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Graphics on the video | Overlays</title>
+  <meta name="description" content="Draw a live graph, a gauge and a vector icon with Cairo paths. Shapes that scale to any stream and need no image files.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/03-graphics/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/03-graphics/">
+  <meta property="og:title" content="Graphics on the video | Overlays">
+  <meta property="og:description" content="Draw a live graph, a gauge and a vector icon with Cairo paths. Shapes that scale to any stream and need no image files.">
+  <meta property="og:image" content="https://axis.mohome.net/og-learn-acap">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="../">&larr; Overlays</a>
+    <div class="links">
+      <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="lesson-hero">
+    <div class="kicker"><span class="k">Overlays &middot; Lesson 3</span></div>
+    <h1>Graphics on the video</h1>
+    <p>Draw a live graph, a gauge and a vector icon with Cairo paths. Shapes that scale to any stream and need no image files.</p>
+    <div class="facts"><span>&#9201; 30 minutes</span><span>Needs: Lesson 2</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/03-graphics" target="_blank" rel="noopener">Code on GitHub</a></div>
+  </header>
+  </div></div>
+  <main class="wrap lesson">
+    <aside class="lesson-nav" aria-label="Lessons">
+      <a class="track-home" href=".././">Overlays</a>
+      <ol><li><a href="../01-clock/"><span class="num">1</span>A clock on the video</a></li><li><a href="../02-values/"><span class="num">2</span>Live values, your style</a></li><li class="current"><a href="../03-graphics/" aria-current="page"><span class="num">3</span>Graphics on the video</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#the-older-axoverlay-api">The older axoverlay API</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../04-boxes/"><span class="num">4</span>Draw what the detector sees</a></li></ol>
+    </aside>
+    <article class="prose">
+<h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
+<ul>
+<li>How Cairo draws with <strong>paths</strong>: lines, arcs, fills and strokes</li>
+<li>How to keep a short history of values and draw it as a <strong>graph</strong></li>
+<li>How to draw a <strong>gauge</strong> with arcs, and color it by value</li>
+<li>How to draw an <strong>icon</strong> from shapes instead of an image file</li>
+</ul>
+<h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
+<p>Text tells people a number; graphics show them at a glance whether it&#39;s normal. This app draws one panel in the bottom-right corner with three things in it:</p>
+<ul>
+<li>a line graph of the CPU load average over the last minute</li>
+<li>a thermometer icon</li>
+<li>a gauge for the chip temperature, green when cool and red when hot</li>
+</ul>
+<figure><img src="images/graphics.webp?v=c18a542f89" alt="A dark panel with a green line graph titled CPU load, last minute, a red and white thermometer, and a round gauge reading 53°" loading="lazy"><figcaption>The panel on the live video</figcaption></figure>
+<p>Everything in Cairo is drawn the same way:</p>
+<ol>
+<li><strong>Describe a path</strong>: <code>cairo_move_to()</code>, <code>cairo_line_to()</code>, <code>cairo_arc()</code>, <code>cairo_rectangle()</code>. Nothing is drawn yet.</li>
+<li><strong>Set how it looks</strong>: <code>cairo_set_source_rgb()</code> for the color, <code>cairo_set_line_width()</code> for the thickness.</li>
+<li><strong>Paint it</strong>: <code>cairo_stroke()</code> draws along the path, <code>cairo_fill()</code> fills it in.</li>
+</ol>
+<h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<p>Overlays from different apps stack on the same video, so stop the earlier lessons&#39; apps first:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop ov_clock
+cam.sh stop ov_values</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=ov_clock&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=ov_values&quot;</code></pre></div>
+</div></div><p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/03-graphics
+./build.sh
+cam.sh install build/Overlay_3_Graphics_1_1_1_aarch64.eap
+cam.sh start ov_graphics
+cam.sh logs ov_graphics</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/03-graphics
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_3_Graphics_1_1_1_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_graphics&quot;
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ov_graphics</code></pre></div>
+</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ov_graphics[3356141]: Graphics ready: CPU load 1.84, temperature 52.0 °C
+ov_graphics[3356141]: Stream 2076 (3840x2160): panel is 1305x432</code></pre></div>
+<p>Watch the panel in the live view for a minute. The graph moves left, one point per second. It shows the kernel&#39;s one-minute load average from <code>/proc/loadavg</code>, which changes in steps about every 5 seconds and rises over about a minute, so expect slow ramps, not spikes. To make it rise, start an app that keeps the main processor busy, such as the classifier from <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/02-classify/">computer vision lesson 2</a> set to run on the CPU (its &quot;Run it on the CPU&quot; exercise). On the DLPU, the classifier hardly changes the CPU load.</p>
+<h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
+<p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/blob/main/lessons/03-graphics/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>.</p>
+<h3 id="1-a-minute-of-history"><a class="anchor" href="#1-a-minute-of-history" aria-hidden="true">#</a>1. A minute of history</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>memmove(load_history, load_history + 1, (HISTORY - 1) * sizeof(double));
+load_history[HISTORY - 1] = read_number(&quot;/proc/loadavg&quot;);</code></pre></div>
+<p>Every second the oldest value moves out on the left, and the newest goes in on the right.</p>
+<h3 id="2-the-graph-one-path-stroked-and-filled"><a class="anchor" href="#2-the-graph-one-path-stroked-and-filled" aria-hidden="true">#</a>2. The graph: one path, stroked and filled</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cairo_move_to(cr, x, y + h - load_history[0] / top * h);
+for (int i = 1; i &lt; HISTORY; i++) {
+    cairo_line_to(cr, x + w * i / (HISTORY - 1), y + h - load_history[i] / top * h);
+}
+cairo_stroke_preserve(cr);   // draw the line, and keep the path
+cairo_line_to(cr, x + w, y + h);
+cairo_line_to(cr, x, y + h);
+cairo_close_path(cr);
+cairo_fill(cr);              // fill the area under it, see-through</code></pre></div>
+<p>Screen coordinates grow <strong>downwards</strong>, so a high value means a small <code>y</code>: <code>y&nbsp;+&nbsp;h&nbsp;-&nbsp;value&nbsp;*&nbsp;h</code>. <code>cairo_stroke_preserve()</code> draws the line but keeps the path, so the same path can be closed along the bottom and filled.</p>
+<h3 id="3-the-gauge-two-arcs"><a class="anchor" href="#3-the-gauge-two-arcs" aria-hidden="true">#</a>3. The gauge: two arcs</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cairo_arc(cr, cx, cy, radius, start, start + sweep);           // the gray track
+cairo_stroke(cr);
+cairo_set_source_rgb(cr, MIN(1, share * 2), MIN(1, 2 - share * 2), 0.2);
+cairo_arc(cr, cx, cy, radius, start, start + sweep * share);   // the colored part
+cairo_stroke(cr);</code></pre></div>
+<p>Angles are in radians, measured clockwise from 3 o&#39;clock. The gauge starts at <code>0.75&nbsp;*&nbsp;G_PI</code> (lower left) and sweeps three quarters of a circle. <code>share</code> is how far the temperature is between 20 and 80 °C; the color goes from green through yellow to red as it grows. <code>CAIRO_LINE_CAP_ROUND</code> gives the arcs round ends.</p>
+<h3 id="4-an-icon-made-of-shapes"><a class="anchor" href="#4-an-icon-made-of-shapes" aria-hidden="true">#</a>4. An icon made of shapes</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>rounded_box(cr, x - tube / 2, y, tube, h - bulb, tube / 2);   // the tube
+cairo_fill(cr);
+cairo_arc(cr, x, y + h - bulb, bulb, 0, 2 * G_PI);            // the bulb
+cairo_fill(cr);</code></pre></div>
+<p>A white tube and a white circle, then a smaller red tube and circle inside them. Drawn like this, the icon stays sharp at any size and needs no image file in the package.</p>
+<h2 id="the-older-axoverlay-api"><a class="anchor" href="#the-older-axoverlay-api" aria-hidden="true">#</a>The older axoverlay API</h2>
+<p>The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/03-graphics/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written with the deprecated <strong>axoverlay</strong> API, for comparison with code you may meet elsewhere. Build it with <code>./build.sh</code> in that folder; it installs as <code>Overlay_3_Graphics_legacy_1_0_1_aarch64.eap</code>. Install and start it the same way as <a href="../01-clock/#the-older-axoverlay-api">lesson 1&#39;s legacy clock</a>, with <code>ov_graphics</code> as the app name; lesson 1 also explains the differences.</p>
+<p><strong>On AXIS OS 11, use this version:</strong> AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with <code>undefined symbol: axo_get_aligned_size</code>. The legacy version works there; we tested it on an ARTPEC-8 camera with AXIS OS 11.11.</p>
+<h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
+<ol>
+<li><strong>A memory graph.</strong> Add a second line, in another color, for memory use from <code>/proc/meminfo</code>.</li>
+<li><strong>Scale labels.</strong> Write the graph&#39;s top value next to its top-left corner.</li>
+<li><strong>Your own icon.</strong> Draw a small lightning bolt next to the CPU graph with <code>cairo_move_to()</code> and a few <code>cairo_line_to()</code> calls.</li>
+<li><strong>Smoother.</strong> Use <code>cairo_curve_to()</code> instead of straight lines between points.</li>
+</ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/03-graphics/app/main.c, how does the app keep the last values for the graph, and how does it scale them to the panel?</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/03-graphics, add a second line to the graph, in another color, for memory use from /proc/meminfo. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>Memory use is <code>MemTotal&nbsp;-&nbsp;MemAvailable</code>, as a percentage of <code>MemTotal</code>.</li>
+<li>The two lines have different scales: memory in percent, CPU load scaled to its own maximum. Without a legend nobody can tell them apart. Ask for one, or a different title.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The memory line stays at 0. Here is what the app logs:
+&lt;paste the log lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot&#39;s version drew a blue memory line over the green CPU graph on an ARTPEC-8, with the title <code>CPU load / memory use (%)</code>, which suggests both are percentages.</p>
+</div>
+<h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
+<details>
+<summary><code>undefined symbol: axo_get_aligned_size</code></summary><p>The camera&#39;s Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11. Install the <a href="#the-older-axoverlay-api">legacy version</a> of the app instead, or upgrade the camera to AXIS OS 12.10 or newer.</p>
+</details><details>
+<summary>The graph is upside down</summary><p><code>y</code> grows downwards in Cairo. A value of 0 belongs at the bottom, <code>y&nbsp;+&nbsp;h</code>, not at the top.</p>
+</details><details>
+<summary>A shape picks up lines from the one before</summary><p>Paths continue until they are stroked or filled. Start a separate shape with <code>cairo_new_sub_path()</code> or <code>cairo_new_path()</code>, or stroke the first one before you begin the next.</p>
+</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<p>Axis&#39;s own example code for the same thing, to compare with:</p>
+<ul>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axoverlay2" target="_blank" rel="noopener"><code>axoverlay2</code></a>: drawing on the video with Axoverlay 2.</li>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axoverlay" target="_blank" rel="noopener"><code>axoverlay</code></a>: the same with the legacy axoverlay API.</li>
+</ul>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<p>In <a href="../04-boxes/">lesson 4</a> the overlay shows what an AI model sees: boxes around the objects it detects.</p>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a class="prev" href="../02-values/"><small>Previous</small>Live values, your style</a>
+        <a class="next" href="../04-boxes/"><small>Next</small>Draw what the detector sees</a>
+      </nav>
+    </article>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="../assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>

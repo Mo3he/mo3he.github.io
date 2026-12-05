@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+    <title>go2rtc - Offline preview</title>
+    <style>
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .info, .offline-control {
+            color: #545454;
+        }
+    </style>
+</head>
+<body>
+
+<script src="main.js"></script>
+
+<main>
+    <div class="controls">
+        <button type="button" disabled title="Live playback is unavailable in the preview">stream</button>
+        modes
+        <label><input type="checkbox" name="webrtc" checked>webrtc</label>
+        <label><input type="checkbox" name="mse" checked>mse</label>
+        <label><input type="checkbox" name="hls" checked>hls</label>
+        <label><input type="checkbox" name="mjpeg" checked>mjpeg</label>
+    </div>
+    <table>
+        <thead>
+        <tr>
+            <th><label><input id="selectall" type="checkbox">name</label></th>
+            <th>online</th>
+            <th>commands</th>
+        </tr>
+        </thead>
+        <tbody id="streams">
+        </tbody>
+    </table>
+    <div class="info"></div>
+</main>
+
+<script>
+    const tbody = document.getElementById('streams');
+    for (const [name, online] of [['sample-entry', 1], ['sample-overview', 0]]) {
+        const row = tbody.insertRow();
+        row.innerHTML =
+            `<td><label><input type="checkbox" name="${name}">${name}</label></td>` +
+            `<td>${online} / <span class="offline-control">info / probe / net</span></td>` +
+            '<td class="offline-control">stream links delete</td>';
+    }
+
+    document.getElementById('selectall').addEventListener('change', ev => {
+        document.querySelectorAll('#streams input').forEach(el => {
+            el.checked = ev.target.checked;
+        });
+    });
+
+    document.querySelector('.info').textContent = 'version: 1.10.0 / config: go2rtc.yaml (sample)';
+</script>
+
+</body>
+</html>

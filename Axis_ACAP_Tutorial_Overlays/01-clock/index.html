@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A clock on the video | Overlays</title>
+  <meta name="description" content="Draw your own text on the live video with Axoverlay 2 and Cairo, and keep it up to date. The basis of every overlay app.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/01-clock/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/01-clock/">
+  <meta property="og:title" content="A clock on the video | Overlays">
+  <meta property="og:description" content="Draw your own text on the live video with Axoverlay 2 and Cairo, and keep it up to date. The basis of every overlay app.">
+  <meta property="og:image" content="https://axis.mohome.net/og-learn-acap">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="../">&larr; Overlays</a>
+    <div class="links">
+      <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="lesson-hero">
+    <div class="kicker"><span class="k">Overlays &middot; Lesson 1</span></div>
+    <h1>A clock on the video</h1>
+    <p>Draw your own text on the live video with Axoverlay 2 and Cairo, and keep it up to date. The basis of every overlay app.</p>
+    <div class="facts"><span>&#9201; 30 minutes</span><span>Needs: Foundations lessons 0 to 3</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/01-clock" target="_blank" rel="noopener">Code on GitHub</a></div>
+  </header>
+  </div></div>
+  <main class="wrap lesson">
+    <aside class="lesson-nav" aria-label="Lessons">
+      <a class="track-home" href=".././">Overlays</a>
+      <ol><li class="current"><a href="../01-clock/" aria-current="page"><span class="num">1</span>A clock on the video</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#the-older-axoverlay-api">The older axoverlay API</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-values/"><span class="num">2</span>Live values, your style</a></li><li><a href="../03-graphics/"><span class="num">3</span>Graphics on the video</a></li><li><a href="../04-boxes/"><span class="num">4</span>Draw what the detector sees</a></li></ol>
+    </aside>
+    <article class="prose">
+<h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
+<ul>
+<li>What an <strong>overlay</strong> is, and how the camera blends it into every stream</li>
+<li>How <strong>Axoverlay 2</strong> gives your app an overlay for each video stream, and <strong>Cairo</strong> does the drawing</li>
+<li>How to size and place an overlay so it looks right in any stream</li>
+<li>How to redraw it when something changes</li>
+<li>How the older, deprecated <strong>axoverlay</strong> API differs, if you meet it in existing code</li>
+</ul>
+<h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
+<p>An <strong>overlay</strong> is a small, mostly transparent picture that the camera blends into the video. It appears in the live view, in recordings and in every stream, at every resolution. The camera already uses overlays for its own date and time text.</p>
+<p>Your app never touches the video itself. It works with two camera services:</p>
+<ul>
+<li><strong>VDO</strong>, the video system, tells the app whenever a video stream starts or stops: someone opens the live view, a recording starts, another app asks for video.</li>
+<li>The <strong>overlay service</strong> gives the app an overlay for each of those streams. Whenever the app wants to change the picture, it asks for a free buffer, draws into it and hands it back.</li>
+</ul>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Inside the camera: VDO tells your app when a stream starts; the app creates an overlay for it with the overlay service, and every second draws a new picture into one of its buffers and submits it; the service blends the picture into that stream.">
+  
+  <defs>
+    <marker id="hc1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="hc2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="860" height="276" rx="18"/>
+  <text class="k" x="32" y="40">AXIS CAMERA</text>
+
+  <rect class="box" x="30" y="70" width="110" height="190" rx="12"/>
+  <text class="t" x="85" y="112" text-anchor="middle">VDO</text>
+  <text class="s" x="85" y="136" text-anchor="middle">the video</text>
+  <text class="s" x="85" y="154" text-anchor="middle">system</text>
+
+  <rect class="box" x="230" y="70" width="160" height="190" rx="12"/>
+  <text class="t" x="310" y="112" text-anchor="middle">Your app</text>
+  <text class="s c" x="310" y="136" text-anchor="middle">ov_clock</text>
+  <text class="s" x="310" y="176" text-anchor="middle">draws the time</text>
+  <text class="s" x="310" y="194" text-anchor="middle">with Cairo</text>
+
+  <rect class="box" x="530" y="70" width="140" height="190" rx="12"/>
+  <text class="t" x="600" y="112" text-anchor="middle">Overlay</text>
+  <text class="t" x="600" y="132" text-anchor="middle">service</text>
+  <text class="s" x="600" y="160" text-anchor="middle">one overlay</text>
+  <text class="s" x="600" y="178" text-anchor="middle">per stream</text>
+
+  <rect class="box" x="740" y="70" width="110" height="190" rx="12"/>
+  <text class="t" x="795" y="112" text-anchor="middle">The</text>
+  <text class="t" x="795" y="132" text-anchor="middle">stream</text>
+  <text class="s" x="795" y="160" text-anchor="middle">live view,</text>
+  <text class="s" x="795" y="178" text-anchor="middle">recording</text>
+
+  <path class="route-api" d="M140 120 H228" marker-end="url(#hc2)"/>
+  <text class="s api-text" x="185" y="98" text-anchor="middle">1. a stream</text>
+  <text class="s api-text" x="185" y="114" text-anchor="middle">started</text>
+
+  <path class="route-page" d="M390 110 H528" marker-end="url(#hc1)"/>
+  <text class="s page-text" x="459" y="88" text-anchor="middle">2. create</text>
+  <text class="s page-text" x="459" y="104" text-anchor="middle">an overlay</text>
+
+  <path class="route-page" d="M390 210 H528" marker-end="url(#hc1)"/>
+  <text class="s page-text" x="459" y="232" text-anchor="middle">3. every second:</text>
+  <text class="s page-text" x="459" y="248" text-anchor="middle">draw, submit</text>
+
+  <path class="route-page" d="M670 165 H738" marker-end="url(#hc1)"/>
+  <text class="s page-text" x="704" y="150" text-anchor="middle">4. blend</text>
+</svg>
+</figure>
+<p><strong>Cairo</strong> is a 2D drawing library: you set a color, describe a shape (a rectangle, an arc, some text) and fill it. The app draws with Cairo, then copies the result into the overlay&#39;s buffer.</p>
+<figure><img src="images/clock.webp?v=ad24727409" alt="A see-through dark rounded box with the time 17:47:58 in white" loading="lazy"><figcaption>The clock on the live video</figcaption></figure>
+<h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<p>This track builds on the <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/">ACAP Foundations</a>: do lessons 0 to 3 there first (lesson 5, debugging, is recommended too). They set up Docker or Podman, <code>camera.env</code> and <code>cam.sh</code>, and teach settings and events.</p>
+<p>Open a terminal and load your camera settings, so <code>cam.sh</code> works:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code></pre></div>
+<p>Every <code>cam.sh</code> command prints the <code>curl</code> request it sends to the camera&#39;s VAPIX API; <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/01-hello/">Foundations lesson 1</a> lists them all.</p>
+<p>Then get this track&#39;s code next to the Foundations, in <code>~/acap</code>, and build the lesson:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap
+git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays.git
+cd Axis_ACAP_Tutorial_Overlays/lessons/01-clock
+./build.sh
+cam.sh install build/Overlay_1_Clock_1_1_1_aarch64.eap
+cam.sh start ov_clock
+cam.sh logs ov_clock</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap
+git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays.git
+cd Axis_ACAP_Tutorial_Overlays/lessons/01-clock
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_1_Clock_1_1_1_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_clock&quot;
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ov_clock</code></pre></div>
+</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ov_clock[3321114]: Clock ready: one overlay for each video stream
+ov_clock[3321114]: Stream 2076 (3840x2160): clock is 844x183
+ov_clock[3321114]: Stream 2091 (3840x2160): clock is 844x183</code></pre></div>
+<p>Open the camera&#39;s live view: the clock is in the top-right corner, ticking. A <code>Stream</code> line appears for every stream that starts, such as when you open the live view; the numbers are the stream&#39;s own ID and size. This ARTPEC-9 test camera streams in 4K, so the clock is 844 pixels wide.</p>
+<h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
+<p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/blob/main/lessons/01-clock/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>.</p>
+<h3 id="1-permission-to-draw-overlays"><a class="anchor" href="#1-permission-to-draw-overlays" aria-hidden="true">#</a>1. Permission to draw overlays</h3>
+<div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>&quot;resources&quot;: {
+  &quot;overlay&quot;: { &quot;enabled&quot;: true, &quot;required&quot;: true }
+}</code></pre></div>
+<p>This asks the camera for access to the overlay service. With <code>required:&nbsp;true</code>, installing fails on a device that has no overlays, such as a speaker.</p>
+<h3 id="2-connect-and-listen-for-streams"><a class="anchor" href="#2-connect-and-listen-for-streams" aria-hidden="true">#</a>2. Connect, and listen for streams</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>axo_start(NULL, &amp;axo_error);
+
+events = vdo_stream_get(0, &amp;error);              // stream 0: news about all streams
+vdo_map_set_string(filter, &quot;filter&quot;, &quot;overlay&quot;); // only streams that show overlays
+vdo_stream_attach(events, filter, &amp;error);
+fd = vdo_stream_get_event_fd(events, &amp;error);
+g_io_add_watch(channel, G_IO_IN | ..., on_stream_event, loop);</code></pre></div>
+<p><code>axo_start()</code> connects to the overlay service. Stream 0 is a special VDO stream that never carries video: it reports other streams starting and stopping. The filter skips streams that never show overlays, such as the small frames an AI app reads. <code>g_io_add_watch()</code> makes the GLib main loop call <code>on_stream_event()</code> whenever VDO has news.</p>
+<h3 id="3-one-overlay-per-stream"><a class="anchor" href="#3-one-overlay-per-stream" aria-hidden="true">#</a>3. One overlay per stream</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>unsigned width  = stream_w * WIDTH_FRACTION;    // 22% of the stream&#39;s width
+unsigned height = stream_h * HEIGHT_FRACTION;
+axo_get_aligned_size(AXO_FORMAT_ARGB32, width, height, &amp;full_w, &amp;full_h, &amp;error);
+
+axo_props_set_format(props, AXO_FORMAT_ARGB32);
+axo_props_set_size(props, full_w, full_h);
+axo_props_set_position(props, 1.0, -1.0);       // the stream&#39;s top-right corner
+axo_props_set_anchor_point(props, 1.0, 0.0);    // the overlay&#39;s own top-right corner
+axo_match_stream_id(match, stream_id);
+int id = axo_create_overlay(props, match, &amp;error);</code></pre></div>
+<ul>
+<li>The size is a fraction of <strong>this stream&#39;s</strong> size, so the clock looks the same in a small preview and in 4K. That holds for wide streams; on a tall, rotated stream (portrait or corridor format) the text is wider than the box.</li>
+<li>The overlay system needs widths and heights the hardware likes. <code>axo_get_aligned_size()</code> rounds them up; the app draws in the size it asked for, and the extra pixels stay transparent.</li>
+<li><code>ARGB32</code> gives every pixel a full color and its own transparency.</li>
+<li><strong>Position</strong> is measured from the stream&#39;s center: -1 is the left or top edge, 1 the right or bottom edge. The <strong>anchor point</strong> says which point of the overlay goes there, from 0 to 1 across it. So (1, -1) with anchor (1, 0) puts the overlay&#39;s top-right corner in the stream&#39;s top-right corner.</li>
+</ul>
+<p>When a stream stops, the app removes its overlay (<code>axo_remove_overlay()</code>).</p>
+<h3 id="4-draw-then-hand-it-over"><a class="anchor" href="#4-draw-then-hand-it-over" aria-hidden="true">#</a>4. Draw, then hand it over</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>axo_buffer* buffer = axo_get_buffer(overlay-&gt;id, NULL, &amp;error);
+cairo_t* cr = cairo_create(overlay-&gt;surface);
+draw_clock(cr, overlay-&gt;width, overlay-&gt;height);
+...
+memcpy(axo_buffer_get_data(buffer, NULL), cairo_image_surface_get_data(overlay-&gt;surface),
+       overlay-&gt;byte_size);
+axo_submit_buffer(buffer, NULL, &amp;error);</code></pre></div>
+<p>Each overlay has two buffers by default, so the app can draw the next picture while the video shows the last one. Overlay buffers are device memory, which the processor writes to slowly, so the app draws in an ordinary Cairo surface first and copies the result over in one go. If no buffer becomes free in time (<code>AXO_ERR_WAIT</code>), the app skips this update; the next one catches up. If the buffer it gets has no data or is too small, the app logs a warning and submits it anyway: submitting is how a buffer goes back to the overlay system.</p>
+<p>In <code>draw_clock()</code>, every size is a fraction of the overlay&#39;s width and height:</p>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
+cairo_set_source_rgba(cr, 0, 0, 0, 0);
+cairo_paint(cr);                       // clear to fully transparent
+...
+cairo_set_source_rgba(cr, 0, 0, 0, 0.55);
+cairo_fill(cr);                        // the dark box, 55% opaque
+...
+cairo_show_text(cr, text);             // the time, in white</code></pre></div>
+<p>The surface keeps what you drew last time, so each picture starts by painting it fully transparent.</p>
+<h3 id="5-redraw-when-the-time-changes"><a class="anchor" href="#5-redraw-when-the-time-changes" aria-hidden="true">#</a>5. Redraw when the time changes</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>g_timeout_add(200, tick, NULL);</code></pre></div>
+<p>Five times a second, <code>tick()</code> checks the clock, and only when the second has changed does it draw a new picture for every overlay. Checking often keeps the clock within a fifth of a second of the real time, while drawing only once a second keeps the work small.</p>
+<h3 id="6-fonts-need-somewhere-to-write"><a class="anchor" href="#6-fonts-need-somewhere-to-write" aria-hidden="true">#</a>6. Fonts need somewhere to write</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>setenv(&quot;XDG_CACHE_HOME&quot;, &quot;/usr/local/packages/&quot; APP_NAME &quot;/localdata&quot;, 1);</code></pre></div>
+<p>Cairo finds fonts with <strong>fontconfig</strong>, which keeps a cache. An app may only write in its own <code>localdata</code> folder, so the cache goes there.</p>
+<h2 id="the-older-axoverlay-api"><a class="anchor" href="#the-older-axoverlay-api" aria-hidden="true">#</a>The older axoverlay API</h2>
+<p>Before Axoverlay 2, apps used <strong>axoverlay</strong> (<code>axoverlay.h</code>). Axis has deprecated it since AXIS OS 12.11 and recommends Axoverlay 2 for new apps, but you&#39;ll still find it in older code and examples, and it still works. The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/01-clock/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s clock written with it, ready to build and compare.</p>
+<p><strong>On AXIS OS 11, use this version:</strong> AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with <code>undefined symbol: axo_get_aligned_size</code>. The legacy version works there; we tested it on an ARTPEC-8 camera with AXIS OS 11.11.</p>
+<p>Build it in the <code>legacy</code> folder:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd legacy
+./build.sh</code></pre></div>
+<p>Then install and start it:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh install build/Overlay_1_Clock_legacy_1_0_1_aarch64.eap
+cam.sh start ov_clock</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_1_Clock_legacy_1_0_1_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_clock&quot;</code></pre></div>
+</div></div><p>It has the same <code>appName</code>, so it replaces the Axoverlay 2 version on the camera. The main differences:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>axoverlay (legacy)</th>
+<th>Axoverlay 2</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Who decides when to draw</td>
+<td>The overlay service calls your render callback</td>
+<td>Your app: get a buffer, draw, submit</td>
+</tr>
+<tr>
+<td>Streams</td>
+<td>One overlay, scaled by the service to every stream</td>
+<td>One overlay per stream, made by your app when VDO reports the stream</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>For the camera&#39;s largest picture, in multiples of 16</td>
+<td>For each stream, rounded by <code>axo_get_aligned_size()</code></td>
+</tr>
+<tr>
+<td>Position</td>
+<td>Four fixed corners, or a custom position</td>
+<td>Position and anchor point, anywhere</td>
+</tr>
+<tr>
+<td>Manifest</td>
+<td>D-Bus access to <code>com.axis.Graphics2.*</code> and <code>com.axis.Overlay2.*</code></td>
+<td>The <code>overlay</code> resource</td>
+</tr>
+<tr>
+<td>Needs a GLib main loop</td>
+<td>Yes</td>
+<td>No; this lesson uses one for its timer</td>
+</tr>
+</tbody></table>
+<h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
+<ol>
+<li><strong>Add the date.</strong> Show <code>%Y-%m-%d</code> on a second, smaller line. Make the overlay taller to fit.</li>
+<li><strong>Another corner.</strong> Move the clock to the bottom-left: position (-1, 1), anchor point (0, 1).</li>
+<li><strong>Colors.</strong> Make the text green, or the box fully opaque. What happens with an alpha of 0?</li>
+<li><strong>A countdown.</strong> Show the seconds left until the next full hour.</li>
+</ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/01-clock/app/main.c, how does the app decide the size and position of the clock for each video stream? What happens when a new stream starts?</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/01-clock, show the date as YYYY-MM-DD on a second, smaller line under the time, and make the overlay taller to fit. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>Look at the video, not just the log: a wrong color or position builds and runs without an error.</li>
+<li>In cairo the color is a setting that stays until you change it. The text color must be set again after drawing the background. In our first test, the assistant drew the time in the background&#39;s dark color, so it was almost invisible.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The date appears, but the time has disappeared. Here is the drawing code you changed:
+&lt;paste the function&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> With the current <code>AGENTS.md</code>, Copilot first made the same color mistake, found it in its own review, and fixed it. The result showed the time in white with the date below it.</p>
+</div>
+<h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
+<details>
+<summary><code>Could not start Axoverlay 2</code></summary><p>Check that the manifest has the <code>overlay</code> resource above, and that the camera has AXIS OS 12.10 up to 13. On AXIS OS 11, use the <a href="#the-older-axoverlay-api">legacy version</a>.</p>
+</details><details>
+<summary><code>undefined symbol: axo_get_aligned_size</code></summary><p>The camera&#39;s Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11. Install the <a href="#the-older-axoverlay-api">legacy version</a> of the app instead, or upgrade the camera to AXIS OS 12.10 or newer.</p>
+</details><details>
+<summary><code>error while loading shared libraries: libaxoverlay2.so.2</code></summary><p>The camera has no overlay API: it only exists on cameras with an ARTPEC-7, ARTPEC-8 or ARTPEC-9 chip. <code>cam.sh&nbsp;info</code> shows your chip as <code>Soc</code>. The app can&#39;t run on this camera, but <a href="../04-boxes/">lesson 4</a> can: the Bounding Box API also works on Ambarella CV25 and CV75 cameras.</p>
+</details><details>
+<summary>No <code>Stream</code> lines in the log</summary><p>The app only draws on streams that are running. Open the live view, and a <code>Stream</code> line appears within a second.</p>
+</details><details>
+<summary>The clock isn't in a snapshot</summary><p>A snapshot taken when no stream is running starts a new stream just for the picture, and the snapshot is taken before your app has drawn on it. Look at the live view, or a recording, instead.</p>
+</details><details>
+<summary>The text is drawn as boxes, or the app is slow to start</summary><p>fontconfig couldn&#39;t write its cache. Check the <code>XDG_CACHE_HOME</code> line, and that it names your app&#39;s own folder.</p>
+</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<p>Axis&#39;s own example code for the same thing, to compare with:</p>
+<ul>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axoverlay2" target="_blank" rel="noopener"><code>axoverlay2</code></a>: drawing on the video with Axoverlay 2.</li>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axoverlay" target="_blank" rel="noopener"><code>axoverlay</code></a>: the same with the legacy axoverlay API.</li>
+</ul>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<p>In <a href="../02-values/">lesson 2</a> the overlay shows live readings from the camera, and its position and colors become settings.</p>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <span></span>
+        <a class="next" href="../02-values/"><small>Next</small>Live values, your style</a>
+      </nav>
+    </article>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="../assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>

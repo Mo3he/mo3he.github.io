@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live values, your style | Overlays</title>
+  <meta name="description" content="Show live readings from the camera in a styled panel, and let people choose its corner, colors and title in the camera&#39;s settings.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/02-values/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/02-values/">
+  <meta property="og:title" content="Live values, your style | Overlays">
+  <meta property="og:description" content="Show live readings from the camera in a styled panel, and let people choose its corner, colors and title in the camera&#39;s settings.">
+  <meta property="og:image" content="https://axis.mohome.net/og-learn-acap">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="../">&larr; Overlays</a>
+    <div class="links">
+      <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="lesson-hero">
+    <div class="kicker"><span class="k">Overlays &middot; Lesson 2</span></div>
+    <h1>Live values, your style</h1>
+    <p>Show live readings from the camera in a styled panel, and let people choose its corner, colors and title in the camera&#39;s settings.</p>
+    <div class="facts"><span>&#9201; 30 minutes</span><span>Needs: Lesson 1</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/02-values" target="_blank" rel="noopener">Code on GitHub</a></div>
+  </header>
+  </div></div>
+  <main class="wrap lesson">
+    <aside class="lesson-nav" aria-label="Lessons">
+      <a class="track-home" href=".././">Overlays</a>
+      <ol><li><a href="../01-clock/"><span class="num">1</span>A clock on the video</a></li><li class="current"><a href="../02-values/" aria-current="page"><span class="num">2</span>Live values, your style</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#the-older-axoverlay-api">The older axoverlay API</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../03-graphics/"><span class="num">3</span>Graphics on the video</a></li><li><a href="../04-boxes/"><span class="num">4</span>Draw what the detector sees</a></li></ol>
+    </aside>
+    <article class="prose">
+<h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
+<ul>
+<li>How to lay out several lines of text as a small table</li>
+<li>How to read values from Linux on the camera: temperature, load, memory, uptime</li>
+<li>How to make an overlay&#39;s look a <strong>setting</strong>, applied the moment it changes</li>
+<li>How to move an overlay after it&#39;s created, with <code>axo_adjust_overlay()</code></li>
+</ul>
+<h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
+<p>Lesson 1&#39;s clock was fixed: one corner, one color. This app shows a small panel of live readings, and four settings decide how it looks:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Title</code></td>
+<td><code>Camera</code></td>
+<td>The panel&#39;s heading</td>
+</tr>
+<tr>
+<td><code>Position</code></td>
+<td><code>bottomLeft</code></td>
+<td>Which corner: top left, top right, bottom left or bottom right</td>
+</tr>
+<tr>
+<td><code>TextColor</code></td>
+<td><code>#ffffff</code></td>
+<td>The text color, as a web color like <code>#ffcc00</code></td>
+</tr>
+<tr>
+<td><code>BackgroundOpacity</code></td>
+<td><code>60</code></td>
+<td>How solid the background is, from 0 (invisible) to 100</td>
+</tr>
+</tbody></table>
+<p>The readings come straight from Linux, the same files any Linux program reads:</p>
+<table>
+<thead>
+<tr>
+<th>Reading</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Temperature</td>
+<td><code>/sys/class/thermal/thermal_zone0/temp</code>, in thousandths of a degree</td>
+</tr>
+<tr>
+<td>CPU load</td>
+<td><code>/proc/loadavg</code>: how many programs on average want the processor</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td><code>/proc/meminfo</code>: <code>MemTotal</code> and <code>MemAvailable</code></td>
+</tr>
+<tr>
+<td>Uptime</td>
+<td><code>/proc/uptime</code>: seconds since the camera started</td>
+</tr>
+</tbody></table>
+<figure><img src="images/values.webp?v=981af2e3d6" alt="A see-through dark panel titled Camera with Temperature 53.0 °C, CPU load 2.84, Memory 87 % and Uptime 4d 09:50" loading="lazy"><figcaption>The panel on the live video</figcaption></figure>
+<h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<p>Overlays from different apps stack on the same video, so stop the earlier lessons&#39; apps first:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop ov_clock</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=ov_clock&quot;</code></pre></div>
+</div></div><p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/02-values
+./build.sh
+cam.sh install build/Overlay_2_Values_1_1_1_aarch64.eap
+cam.sh start ov_values
+cam.sh logs ov_values</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/02-values
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_2_Values_1_1_1_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_values&quot;
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ov_values</code></pre></div>
+</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ov_values[3353198]: Settings: Title=&#39;Camera&#39; Position=bottomLeft TextColor=#ffffff BackgroundOpacity=60
+ov_values[3353198]: Values: Temperature 52.0 °C, CPU load 2.04, Memory 84 %, Uptime 4d 07:37
+ov_values[3353198]: Stream 2076 (3840x2160): panel is 921x475</code></pre></div>
+<p>The panel is in the bottom-left corner of the live view, and updates every two seconds. Like the clock, the app makes one panel for each stream that starts. Now restyle it while it runs:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button><button type="button" role="tab" data-tab="web-page" aria-selected="false">Web page</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set ov_values Position topRight
+cam.sh set ov_values TextColor &#39;#ffcc00&#39;
+cam.sh set ov_values Title &#39;Test room&#39;</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode &quot;root.ov_values.Position=topRight&quot; \
+  --data-urlencode &quot;root.ov_values.TextColor=#ffcc00&quot; \
+  --data-urlencode &quot;root.ov_values.Title=Test room&quot;</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="web-page" hidden><p>Go to <strong>Apps</strong>, open the menu of <strong>Overlay 2 Values</strong> and choose <strong>Settings</strong>. <code>Position</code> is a list, because the manifest says it&#39;s an <code>enum</code>.</p>
+</div></div><p>The panel jumps to the top-right corner, in yellow, at once.</p>
+<div class="callout note"><strong>Note</strong><p>The camera&#39;s own date and time are in the top-left corner by default. Overlays from different apps stack, so pick a free corner.</p>
+</div>
+<h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
+<p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/blob/main/lessons/02-values/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. The overlay itself is set up exactly as in lesson 1.</p>
+<h3 id="1-a-setting-with-a-fixed-list-of-choices"><a class="anchor" href="#1-a-setting-with-a-fixed-list-of-choices" aria-hidden="true">#</a>1. A setting with a fixed list of choices</h3>
+<div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>{
+  &quot;name&quot;: &quot;Position&quot;,
+  &quot;default&quot;: &quot;bottomLeft&quot;,
+  &quot;type&quot;: &quot;enum:topLeft|Top left, topRight|Top right, bottomLeft|Bottom left, bottomRight|Bottom right&quot;
+}</code></pre></div>
+<p>An <code>enum</code> lists the allowed values, separated by commas. Each is <code>value|Nice&nbsp;name</code>: the app sees the value, and the settings page shows the nice name. The camera rejects any other value.</p>
+<h3 id="2-apply-settings-the-moment-they-change"><a class="anchor" href="#2-apply-settings-the-moment-they-change" aria-hidden="true">#</a>2. Apply settings the moment they change</h3>
+<p>This is the pattern from <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/02-parameters/">Foundations lesson 2</a>: the callback only schedules the work, and <code>apply_settings()</code> runs on the main loop.</p>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Corner moved = parse_corner(position);
+parse_color(color, app.color);
+...
+axo_props* props = axo_props_new();
+set_corner(props, moved);                       // a new position and anchor point
+axo_adjust_overlay(overlay-&gt;id, props, &amp;error); // for each stream&#39;s overlay
+...
+update_all();                                   // redraw with the new colors</code></pre></div>
+<p><code>axo_adjust_overlay()</code> changes an overlay&#39;s properties without creating it again, and without redrawing it. A blank <code>axo_props</code> object means &quot;change nothing&quot;; the app only sets the position and anchor point. The four corners are a small table in the code:</p>
+<table>
+<thead>
+<tr>
+<th>Corner</th>
+<th>Position (x, y)</th>
+<th>Anchor point (x, y)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>topLeft</code></td>
+<td>-1, -1</td>
+<td>0, 0</td>
+</tr>
+<tr>
+<td><code>topRight</code></td>
+<td>1, -1</td>
+<td>1, 0</td>
+</tr>
+<tr>
+<td><code>bottomLeft</code></td>
+<td>-1, 1</td>
+<td>0, 1</td>
+</tr>
+<tr>
+<td><code>bottomRight</code></td>
+<td>1, 1</td>
+<td>1, 1</td>
+</tr>
+</tbody></table>
+<h3 id="3-web-colors-to-cairo-colors"><a class="anchor" href="#3-web-colors-to-cairo-colors" aria-hidden="true">#</a>3. Web colors to Cairo colors</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>sscanf(text, &quot;#%02x%02x%02x&quot;, &amp;r, &amp;g, &amp;b);
+rgb[0] = r / 255.0;</code></pre></div>
+<p><code>#ffcc00</code> is three hexadecimal bytes: red, green and blue from 0 to 255. Cairo wants each from 0.0 to 1.0.</p>
+<h3 id="4-a-table-of-text"><a class="anchor" href="#4-a-table-of-text" aria-hidden="true">#</a>4. A table of text</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cairo_move_to(cr, m + pad, baseline);
+cairo_show_text(cr, app.labels[i]);            // label on the left
+cairo_text_extents(cr, app.values[i], &amp;e);
+cairo_move_to(cr, width - m - pad - e.x_advance, baseline);
+cairo_show_text(cr, app.values[i]);            // value, right-aligned</code></pre></div>
+<p><code>cairo_text_extents()</code> measures text before drawing it. <code>x_advance</code> is how far the text reaches, so starting it that far from the right edge lines all the values up on the right.</p>
+<h2 id="the-older-axoverlay-api"><a class="anchor" href="#the-older-axoverlay-api" aria-hidden="true">#</a>The older axoverlay API</h2>
+<p>The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/02-values/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written with the deprecated <strong>axoverlay</strong> API, for comparison with code you may meet elsewhere. Build it with <code>./build.sh</code> in that folder; it installs as <code>Overlay_2_Values_legacy_1_0_1_aarch64.eap</code>. Install and start it the same way as <a href="../01-clock/#the-older-axoverlay-api">lesson 1&#39;s legacy clock</a>, with <code>ov_values</code> as the app name; lesson 1 also explains the differences.</p>
+<p><strong>On AXIS OS 11, use this version:</strong> AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with <code>undefined symbol: axo_get_aligned_size</code>. The legacy version works there; we tested it on an ARTPEC-8 camera with AXIS OS 11.11.</p>
+<h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
+<ol>
+<li><strong>A fifth reading.</strong> Add the number of running processes (the fourth field of <code>/proc/loadavg</code>, such as <code>3/180</code>).</li>
+<li><strong>Font size as a setting.</strong> Add a <code>TextSize</code> setting and make the panels bigger or smaller. A new size means new buffers, so remove each overlay and create it again (<code>axo_adjust_overlay()</code> can&#39;t always resize).</li>
+<li><strong>Warn when hot.</strong> Draw the temperature in red above 60 °C.</li>
+<li><strong>Hide it.</strong> Add an <code>Enabled</code> setting (<code>bool:no,yes</code>) that draws nothing when off.</li>
+</ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/02-values/app/main.c, why does the app create the overlay again when axo_adjust_overlay() fails?</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 3 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/02-values, draw the temperature in red when it is above 60 °C. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>The red is tied to the temperature value, not to &quot;the first row&quot;. If you reorder the rows, it should still be the temperature that turns red.</li>
+<li>A camera rarely reaches 60 °C. To see the red, lower the limit to just below the current temperature for a test, then put it back.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The temperature never turns red, even with the limit at 20 °C. The log says:
+&lt;paste the log lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot also handled a temperature that can&#39;t be read: it then stays white.</p>
+</div>
+<h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
+<details>
+<summary><code>undefined symbol: axo_get_aligned_size</code></summary><p>The camera&#39;s Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11. Install the <a href="#the-older-axoverlay-api">legacy version</a> of the app instead, or upgrade the camera to AXIS OS 12.10 or newer.</p>
+</details><details>
+<summary><code>Error setting 'root.ov_values.Position'</code></summary><p>The value isn&#39;t in the <code>enum</code> list. Values are case-sensitive: <code>topRight</code>, not <code>TopRight</code>.</p>
+</details><details>
+<summary>A changed <code>enum</code> list doesn't show up</summary><p>The camera keeps a setting&#39;s definition when you upgrade an app. Remove the app, then install it again.</p>
+</details><details>
+<summary>The log says <code>TextColor '...' is not like #ffcc00</code></summary><p>The color must be <code>#</code> and exactly six hexadecimal digits. On the command line, put it in quotes: an unquoted <code>#</code> starts a comment in the shell.</p>
+</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<p>Axis&#39;s own example code for the same thing, to compare with:</p>
+<ul>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axoverlay2" target="_blank" rel="noopener"><code>axoverlay2</code></a>: drawing on the video with Axoverlay 2.</li>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axoverlay" target="_blank" rel="noopener"><code>axoverlay</code></a>: the same with the legacy axoverlay API.</li>
+</ul>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<p><a href="../03-graphics/">Lesson 3</a> goes beyond text: a graph, a gauge and an icon, all drawn with Cairo paths.</p>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a class="prev" href="../01-clock/"><small>Previous</small>A clock on the video</a>
+        <a class="next" href="../03-graphics/"><small>Next</small>Graphics on the video</a>
+      </nav>
+    </article>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="../assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Act on what it sees | Computer Vision</title>
+  <meta name="description" content="Turn detections into a camera event, on while a chosen object is in view, so the camera&#39;s own rules can record, publish MQTT, show text or switch a light.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/04-act/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/04-act/">
+  <meta property="og:title" content="Act on what it sees | Computer Vision">
+  <meta property="og:description" content="Turn detections into a camera event, on while a chosen object is in view, so the camera&#39;s own rules can record, publish MQTT, show text or switch a light.">
+  <meta property="og:image" content="https://axis.mohome.net/og-learn-acap">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="../">&larr; Computer Vision</a>
+    <div class="links">
+      <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="lesson-hero">
+    <div class="kicker"><span class="k">Computer Vision &middot; Lesson 4</span></div>
+    <h1>Act on what it sees</h1>
+    <p>Turn detections into a camera event, on while a chosen object is in view, so the camera&#39;s own rules can record, publish MQTT, show text or switch a light.</p>
+    <div class="facts"><span>&#9201; 30 minutes</span><span>Needs: Lesson 3</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/tree/main/lessons/04-act" target="_blank" rel="noopener">Code on GitHub</a></div>
+  </header>
+  </div></div>
+  <main class="wrap lesson">
+    <aside class="lesson-nav" aria-label="Lessons">
+      <a class="track-home" href=".././">Computer Vision</a>
+      <ol><li><a href="../01-frames/"><span class="num">1</span>Read video frames</a></li><li><a href="../02-classify/"><span class="num">2</span>Classify what the camera sees</a></li><li><a href="../03-detect/"><span class="num">3</span>Detect objects</a></li><li class="current"><a href="../04-act/" aria-current="page"><span class="num">4</span>Act on what it sees</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#settings">Settings</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#make-a-rule">Make a rule</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../05-train/"><span class="num">5</span>Train your own detector</a></li></ol>
+    </aside>
+    <article class="prose">
+<h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
+<ul>
+<li>How to turn many noisy detections into <strong>one clear signal</strong></li>
+<li>Why a detector needs a <strong>hold time</strong>, and how to choose one</li>
+<li>How to send a <strong>stateful event</strong> from a frame loop, and the GLib detail that makes it work</li>
+<li>How to connect that event to any action with a <strong>rule</strong>, without more code</li>
+</ul>
+<h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
+<p>Lesson 3 logged what the model saw, many times a second. Nobody wants a recording or an alarm per frame. What people want is a simple state: <em>is there a person in view right now, yes or no?</em></p>
+<p>This app watches for one kind of object and sends a <strong>stateful event</strong>, <strong>Object present</strong>, that is on while it&#39;s in view. You met stateful events in <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>. Once the event exists, the camera&#39;s rule editor can do anything with it: record video, publish MQTT, call a webhook, show text on the video or switch an output.</p>
+<p>Detectors flicker: an object at 52% one frame may be at 48% the next, or hidden behind someone for a moment. So the app switches the event <strong>on at once</strong>, but <strong>off only after</strong> the object has been missing for <code>HoldSeconds</code>.</p>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="A timeline. Top: the frames in which the app sees a person, with a short gap while the person is hidden. Middle: the Object present event switches on as soon as the person appears, stays on through the gap, and switches off HoldSeconds after the person leaves. Bottom: a rule's action runs exactly while the event is on.">
+  
+  <defs>
+    <marker id="ht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="860" height="318" rx="18"/>
+  <text class="k" x="32" y="40">TIME &#8594;</text>
+
+  <text class="t" x="32" y="98">Person seen</text>
+  <text class="s" x="32" y="117">each mark is a frame</text>
+  <rect class="box" x="234" y="88" width="9" height="24" rx="2"/><rect class="box" x="249" y="88" width="9" height="24" rx="2"/><rect class="box" x="264" y="88" width="9" height="24" rx="2"/><rect class="box" x="279" y="88" width="9" height="24" rx="2"/><rect class="box" x="294" y="88" width="9" height="24" rx="2"/><rect class="box" x="309" y="88" width="9" height="24" rx="2"/><rect class="box" x="324" y="88" width="9" height="24" rx="2"/><rect class="on" x="339" y="88" width="9" height="24" rx="2"/><rect class="on" x="354" y="88" width="9" height="24" rx="2"/><rect class="on" x="369" y="88" width="9" height="24" rx="2"/><rect class="on" x="384" y="88" width="9" height="24" rx="2"/><rect class="on" x="399" y="88" width="9" height="24" rx="2"/><rect class="on" x="414" y="88" width="9" height="24" rx="2"/><rect class="on" x="429" y="88" width="9" height="24" rx="2"/><rect class="on" x="444" y="88" width="9" height="24" rx="2"/><rect class="on" x="459" y="88" width="9" height="24" rx="2"/><rect class="on" x="474" y="88" width="9" height="24" rx="2"/><rect class="on" x="489" y="88" width="9" height="24" rx="2"/><rect class="box" x="504" y="88" width="9" height="24" rx="2"/><rect class="box" x="519" y="88" width="9" height="24" rx="2"/><rect class="box" x="534" y="88" width="9" height="24" rx="2"/><rect class="on" x="549" y="88" width="9" height="24" rx="2"/><rect class="on" x="564" y="88" width="9" height="24" rx="2"/><rect class="on" x="579" y="88" width="9" height="24" rx="2"/><rect class="on" x="594" y="88" width="9" height="24" rx="2"/><rect class="on" x="609" y="88" width="9" height="24" rx="2"/><rect class="on" x="624" y="88" width="9" height="24" rx="2"/><rect class="on" x="639" y="88" width="9" height="24" rx="2"/><rect class="box" x="654" y="88" width="9" height="24" rx="2"/><rect class="box" x="669" y="88" width="9" height="24" rx="2"/><rect class="box" x="684" y="88" width="9" height="24" rx="2"/><rect class="box" x="699" y="88" width="9" height="24" rx="2"/><rect class="box" x="714" y="88" width="9" height="24" rx="2"/><rect class="box" x="729" y="88" width="9" height="24" rx="2"/><rect class="box" x="744" y="88" width="9" height="24" rx="2"/><rect class="box" x="759" y="88" width="9" height="24" rx="2"/><rect class="box" x="774" y="88" width="9" height="24" rx="2"/><rect class="box" x="789" y="88" width="9" height="24" rx="2"/><rect class="box" x="804" y="88" width="9" height="24" rx="2"/><rect class="box" x="819" y="88" width="9" height="24" rx="2"/><rect class="box" x="834" y="88" width="9" height="24" rx="2"/>
+  <text class="s" x="337" y="136">walks in</text>
+  <text class="s" x="522" y="136" text-anchor="middle">hidden</text>
+  <text class="s" x="657" y="136">leaves</text>
+
+  <line class="guide" x1="330" y1="80" x2="330" y2="292"/>
+  <line class="guide" x1="650" y1="80" x2="650" y2="212"/>
+  <line class="guide" x1="770" y1="160" x2="770" y2="292"/>
+
+  <text class="t" x="32" y="182">Object present</text>
+  <text class="s" x="32" y="201">the app's event</text>
+  <line class="axis" x1="230" y1="205" x2="850" y2="205"/>
+  <path class="route-page" d="M230 205 H330 V168 H770 V205 H850"/>
+  <text class="s page-text" x="338" y="161">ON at once</text>
+  <text class="s page-text" x="522" y="161" text-anchor="middle">stays ON</text>
+  <text class="s page-text" x="778" y="197">OFF</text>
+  <path class="route-page" d="M653 226 H767" marker-start="url(#ht)" marker-end="url(#ht)" style="stroke-width:1.8"/>
+  <text class="s c" x="710" y="244" text-anchor="middle">HoldSeconds</text>
+
+  <text class="t" x="32" y="278">Your rule</text>
+  <text class="s" x="32" y="297">for example, record</text>
+  <rect class="on-soft" x="330" y="262" width="440" height="30" rx="8"/>
+  <text class="s page-text" x="550" y="282" text-anchor="middle">the action runs while the event is ON</text>
+</svg>
+</figure>
+<h2 id="settings"><a class="anchor" href="#settings" aria-hidden="true">#</a>Settings</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ObjectType</code></td>
+<td><code>person</code></td>
+<td>Which object to watch for: any name in <code>labels.txt</code>, such as <code>car</code>, <code>dog</code> or <code>bicycle</code></td>
+</tr>
+<tr>
+<td><code>MinConfidence</code></td>
+<td><code>50</code></td>
+<td>How sure, in percent, the model must be to count an object</td>
+</tr>
+<tr>
+<td><code>MinCount</code></td>
+<td><code>1</code></td>
+<td>How many of them must be in view, for &quot;three or more people&quot;</td>
+</tr>
+<tr>
+<td><code>HoldSeconds</code></td>
+<td><code>3</code></td>
+<td>How long the object must be gone before the event switches off</td>
+</tr>
+</tbody></table>
+<p>The app reads them once a second, so changes take effect at once.</p>
+<h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build and install the app, but don&#39;t start it yet:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/04-act
+./build.sh
+cam.sh install build/CV_4_Act_1_0_1_aarch64.eap</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/04-act
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/CV_4_Act_1_0_1_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;</code></pre></div>
+</div></div><p>Choose something your camera can see. Our ARTPEC-8 test camera looks at a plant; with the default, <code>person</code>, just walk into view later. Then start the app and watch its log:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set cv_act ObjectType &quot;potted plant&quot;
+cam.sh start cv_act
+cam.sh follow cv_act</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode &#39;root.cv_act.ObjectType=potted plant&#39;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=cv_act&quot;
+# cam.sh follow repeats this every 2 seconds and prints only new lines
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i cv_act</code></pre></div>
+</div></div><p>The settings exist as soon as the app is installed, so you can set them before its first start. Changes later take effect within a second, without a restart.</p>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv_act[517433]: Watching for potted plant (at least 1, 50% sure, held 3 s)
+cv_act[517433]: Using larod device axis-a8-dlpu-tflite
+cv_act[517433]: Loading model (the first load on a camera can take a minute)
+cv_act[517433]: Model loaded in 3211 ms
+cv_act[517433]: Model input 300x300 RGB
+cv_act[517433]: Frames: 300x300 NV12, row pitch 300
+cv_act[517433]: 1 potted plant in view (best 87%): event ON</code></pre></div>
+<p>Now make the plant &quot;disappear&quot; by asking for more certainty than the model has:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set cv_act MinConfidence 95</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode root.cv_act.MinConfidence=95</code></pre></div>
+</div></div><p>Wait about five seconds, until <code>cam.sh&nbsp;logs&nbsp;cv_act</code> (or the <code>systemlog.cgi</code> request from above) shows <code>event&nbsp;OFF</code>, then set it back:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set cv_act MinConfidence 50</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode root.cv_act.MinConfidence=50</code></pre></div>
+</div></div><p>The log shows both changes:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv_act[517433]: No potted plant for 3 s: event OFF
+cv_act[517433]: 1 potted plant in view (best 89%): event ON</code></pre></div>
+<p>With the default <code>person</code>, just walk in and out of view.</p>
+<h2 id="make-a-rule"><a class="anchor" href="#make-a-rule" aria-hidden="true">#</a>Make a rule</h2>
+<p>The overlay text action needs a text overlay that contains the <code>#D</code> code. If you didn&#39;t add one in Foundations lesson 3, go to <strong>Video -&gt; Overlays</strong>, add a <strong>Text</strong> overlay, and type <code>#D</code> in it.</p>
+<ol>
+<li>On the camera&#39;s web page, go to <strong>System -&gt; Events</strong> and open the <strong>Rules</strong> tab.</li>
+<li>Click <strong>Add a rule</strong> and name it <code>Object&nbsp;in&nbsp;view</code>.</li>
+<li>Under <strong>Condition</strong>, open <strong>Select a condition</strong> and pick <strong>Object present</strong> in the <strong>Application</strong> group. Leave <strong>Invert this condition</strong> off.</li>
+<li>Under <strong>Action</strong>, pick <strong>Use overlay text while the rule is active</strong> and type <code>Object&nbsp;in&nbsp;view</code>.</li>
+<li>Click <strong>Save</strong>, and look at the live view as the object comes and goes.</li>
+</ol>
+<p>The steps and screens are the same as in <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>, with this app&#39;s event as the condition. Try other actions too: <strong>Record video while the rule is active</strong> saves clips of exactly the moments the object was there, and <strong>Send MQTT publish message</strong> tells other systems, with the <code>object</code> and <code>count</code> fields included.</p>
+<h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
+<p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/04-act/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. The model, preprocessing and frame loop are lesson 3&#39;s. The new parts are marked <code>NEW</code>.</p>
+<h3 id="1-declare-the-event"><a class="anchor" href="#1-declare-the-event" aria-hidden="true">#</a>1. Declare the event</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ax_event_key_value_set_add_key_value(set, &quot;topic2&quot;, &quot;tnsaxis&quot;, &quot;ObjectPresent&quot;, ...);
+ax_event_key_value_set_add_key_value(set, &quot;active&quot;, NULL, &amp;off, AX_VALUE_TYPE_BOOL, NULL);
+ax_event_key_value_set_mark_as_data(set, &quot;active&quot;, NULL, NULL);
+ax_event_key_value_set_add_key_value(set, &quot;object&quot;, NULL, &quot;&quot;, AX_VALUE_TYPE_STRING, NULL);
+ax_event_key_value_set_add_key_value(set, &quot;count&quot;, NULL, &amp;zero, AX_VALUE_TYPE_INT, NULL);
+...
+ax_event_handler_declare(events, set, FALSE, &amp;id, NULL, NULL, &amp;error);</code></pre></div>
+<p><code>FALSE</code> makes it stateful, and <code>active</code> is its state. <code>object</code> and <code>count</code> are extra data that rules and MQTT messages can use.</p>
+<h3 id="2-count-matching-objects"><a class="anchor" href="#2-count-matching-objects" aria-hidden="true">#</a>2. Count matching objects</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>for (size_t i = 0; i &lt; count; i++) {
+    size_t cls = (size_t)out[OUT_CLASSES][i];
+    if (cls &lt; num_labels &amp;&amp; g_strcmp0(labels[cls], config.object) == 0 &amp;&amp;
+        out[OUT_SCORES][i] &gt;= config.min_confidence) {
+        matching++;
+    }
+}</code></pre></div>
+<h3 id="3-on-at-once-off-after-the-hold-time"><a class="anchor" href="#3-on-at-once-off-after-the-hold-time" aria-hidden="true">#</a>3. On at once, off after the hold time</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>if (matching &gt;= config.min_count) {
+    last_seen_ms = now;
+    if (!present) { present = TRUE; send_event(..., TRUE, ...); }
+} else if (present &amp;&amp; now - last_seen_ms &gt; config.hold_seconds * 1000.0) {
+    present = FALSE;
+    send_event(..., FALSE, ...);
+}</code></pre></div>
+<p>The app only sends an event when the state <strong>changes</strong>, not every frame.</p>
+<h3 id="4-let-glib-do-its-work"><a class="anchor" href="#4-let-glib-do-its-work" aria-hidden="true">#</a>4. Let GLib do its work</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>while (g_main_context_iteration(NULL, FALSE)) {
+}</code></pre></div>
+<p>The event library does its work, including finishing the declaration, through GLib&#39;s <strong>main loop</strong>. The Foundations apps ran that loop, <code>g_main_loop_run()</code>, so it just happened. This app spends its time in its own frame loop instead, so after each frame it lets GLib handle anything that&#39;s waiting. Without these two lines the declaration never completes, the event never appears in the rule editor, and there is no error message to tell you why.</p>
+<div class="callout tip"><strong>Tip</strong><p>Any app with its own loop, not just this one, needs this if it uses events, parameter callbacks or other GLib-based APIs.</p>
+</div>
+<h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
+<ol>
+<li><strong>A crowd alarm.</strong> Set <code>ObjectType</code> to <code>person</code> and <code>MinCount</code> to <code>3</code>. Make a rule that records video while the event is on.</li>
+<li><strong>Only in one part of the picture.</strong> Count an object only if the middle of its box is in the left half. Add the side as a setting.</li>
+<li><strong>Several objects.</strong> Let <code>ObjectType</code> take a list such as <code>cat,dog</code>, and count both.</li>
+<li><strong>How long was it there?</strong> When the event switches off, log how long it was on.</li>
+</ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/04-act/app/main.c, how does HoldSeconds stop the event from flickering on and off when the object is hidden for a moment?</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 4 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/04-act, when the event switches off, log how long it was on, in seconds. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>The time includes <code>HoldSeconds</code>, because the event stays on that long after the object leaves. Decide whether that&#39;s what you want to log.</li>
+<li>If the app stops while the event is on, the time is logged then too.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The logged time is always 0 seconds:
+&lt;paste the log lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot&#39;s change was small and correct. With <code>ObjectType</code> set to <code>couch</code> and then to <code>giraffe</code>, it logged <code>No giraffe for 3 s: event OFF after 43.5 s</code>.</p>
+</div>
+<h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
+<details>
+<summary>The event isn't in the rule editor</summary><p>Make sure the app is running and has logged <code>Model&nbsp;loaded</code>: the declaration disappears when the app stops. Reload the rule editor page. If you changed the frame loop, check that <code>g_main_context_iteration</code> is still called.</p>
+</details><details>
+<summary>The event switches on and off all the time</summary><p>The object is near <code>MinConfidence</code>. Raise <code>HoldSeconds</code>, or lower <code>MinConfidence</code> a little.</p>
+</details><details>
+<summary>It never switches on</summary><p>Check the spelling of <code>ObjectType</code> against <code>labels.txt</code>: it must match exactly, such as <code>potted&nbsp;plant</code>, <code>cell&nbsp;phone</code> or <code>traffic&nbsp;light</code>. Then try lesson 3&#39;s app to see what the model finds, and how sure it is.</p>
+</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<p>Axis&#39;s own example code for the same thing, to compare with:</p>
+<ul>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/object-detection" target="_blank" rel="noopener"><code>object-detection</code></a>: an SSD MobileNet object detector.</li>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axevent" target="_blank" rel="noopener"><code>axevent</code></a>: sending events.</li>
+</ul>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<p>The model only knows COCO&#39;s 80 objects. In <a href="../05-train/">lesson 5</a> you train your own detector, for the things that matter to you, and run it on the camera.</p>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a class="prev" href="../03-detect/"><small>Previous</small>Detect objects</a>
+        <a class="next" href="../05-train/"><small>Next</small>Train your own detector</a>
+      </nav>
+    </article>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="../assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>

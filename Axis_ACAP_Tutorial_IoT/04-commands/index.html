@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Commands from Home Assistant | IoT</title>
+  <meta name="description" content="Control the camera from Home Assistant with a switch, a button and a number. The app subscribes to command topics and turns them into camera events and settings.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/04-commands/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/04-commands/">
+  <meta property="og:title" content="Commands from Home Assistant | IoT">
+  <meta property="og:description" content="Control the camera from Home Assistant with a switch, a button and a number. The app subscribes to command topics and turns them into camera events and settings.">
+  <meta property="og:image" content="https://axis.mohome.net/og-learn-acap">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="../">&larr; IoT</a>
+    <div class="links">
+      <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="lesson-hero">
+    <div class="kicker"><span class="k">IoT &middot; Lesson 4</span></div>
+    <h1>Commands from Home Assistant</h1>
+    <p>Control the camera from Home Assistant with a switch, a button and a number. The app subscribes to command topics and turns them into camera events and settings.</p>
+    <div class="facts"><span>&#9201; 45 minutes</span><span>Needs: Lesson 3</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/tree/main/lessons/04-commands" target="_blank" rel="noopener">Code on GitHub</a></div>
+  </header>
+  </div></div>
+  <main class="wrap lesson">
+    <aside class="lesson-nav" aria-label="Lessons">
+      <a class="track-home" href=".././">IoT</a>
+      <ol><li><a href="../01-events-mqtt/"><span class="num">1</span>Events over MQTT</a></li><li><a href="../02-mqtt-client/"><span class="num">2</span>Your own MQTT client</a></li><li><a href="../03-home-assistant/"><span class="num">3</span>Home Assistant</a></li><li class="current"><a href="../04-commands/" aria-current="page"><span class="num">4</span>Commands from Home Assistant</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#make-a-rule-show-the-alarm-on-the-video">Make a rule: show the alarm on the video</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../05-rest-api/"><span class="num">5</span>REST API and live dashboard</a></li></ol>
+    </aside>
+    <article class="prose">
+<h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
+<ul>
+<li>How to <strong>subscribe</strong> to MQTT topics, and handle messages from Paho&#39;s thread safely</li>
+<li>How Home Assistant <strong>switches</strong>, <strong>buttons</strong> and <strong>numbers</strong> talk to a device: command topics and state topics</li>
+<li>How an app turns commands into <strong>camera events</strong>, which camera rules can act on</li>
+<li>How an app changes its <strong>own settings</strong>, so they&#39;re kept after a restart</li>
+</ul>
+<h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
+<p>So far the camera only talked. Now it listens too. The app adds three controls to the discovery message of lesson 3:</p>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>In Home Assistant</th>
+<th>Command topic</th>
+<th>The app</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Alarm</strong></td>
+<td>A switch</td>
+<td><code>camera1/set/alarm</code>: <code>ON</code> or <code>OFF</code></td>
+<td>Turns the camera event <strong>Alarm</strong> on or off</td>
+</tr>
+<tr>
+<td><strong>Trigger</strong></td>
+<td>A button</td>
+<td><code>camera1/set/trigger</code>: <code>PRESS</code></td>
+<td>Sends the camera event <strong>Trigger</strong> once</td>
+</tr>
+<tr>
+<td><strong>Interval</strong></td>
+<td>A number, 1 to 3600 s</td>
+<td><code>camera1/set/interval</code>: such as <code>30</code></td>
+<td>Changes its <code>IntervalSeconds</code> setting</td>
+</tr>
+</tbody></table>
+<p>When you use a control, Home Assistant publishes to its <strong>command topic</strong>. The app subscribes to all of them at once, <code>camera1/set/#</code>, acts, and publishes the new state on a <strong>state topic</strong>, such as <code>camera1/alarm</code>, so Home Assistant shows what the camera really did.</p>
+<p><strong>Alarm</strong> and <strong>Trigger</strong> are ordinary camera events, like those of <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>. Camera rules can act on them: show text on the video, record, switch on a light or a siren connected to the camera. So Home Assistant can control anything the camera can do, through one small app.</p>
+<div class="callout warning"><strong>Warning</strong><p>Anyone who can publish to <code>camera1/set/</code> on the broker can now trigger the camera&#39;s events. Keep the broker&#39;s login private, and on a shared broker, use its access control (for Mosquitto, an <code>acl_file</code>) so only Home Assistant may publish there.</p>
+</div>
+<h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<p>If you opened a new terminal, load <code>camera.env</code> first. Then stop lesson 3&#39;s app, move to this lesson&#39;s folder, and build, install and start the app:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop iot_ha
+cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/04-commands
+./build.sh
+cam.sh install build/IoT_4_Commands_1_0_2_aarch64.eap
+cam.sh start iot_control
+cam.sh set iot_control Username camera
+cam.sh set iot_control Password camera-pass
+cam.sh set iot_control BrokerHost 192.168.1.20</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=iot_ha&quot;
+cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/04-commands
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_4_Commands_1_0_2_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=iot_control&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode root.iot_control.Username=camera \
+  --data-urlencode root.iot_control.Password=camera-pass \
+  --data-urlencode root.iot_control.BrokerHost=192.168.1.20</code></pre></div>
+</div></div><p>As in lesson 2, the first settings can take a minute or two to arrive after an install. The device in Home Assistant stays the same, because its ID is still the camera&#39;s network address. It gets three new entities: <strong>Alarm</strong>, <strong>Trigger</strong> and <strong>Interval</strong>.</p>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<p>In Home Assistant, open the <strong>Axis camera</strong> device. It has a new <strong>Controls</strong> card:</p>
+<figure><img src="images/controls.webp?v=a6f6e1d80c" alt="The Axis camera device in Home Assistant, with Controls: an Alarm switch, an Interval box of 10 seconds and a Trigger button with Press, next to the Sensors" loading="lazy"><figcaption>The camera&#39;s controls in Home Assistant</figcaption></figure>
+<p>Turn on <strong>Alarm</strong>, press <strong>Trigger</strong>, set <strong>Interval</strong> to <code>15</code>, and turn <strong>Alarm</strong> off again. The app&#39;s log:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>iot_control[3483823]: Connected to tcp://192.168.1.20:1883
+iot_control[3483823]: Listening for commands on camera1/set/#
+iot_control[3483823]: Command: alarm ON
+iot_control[3483823]: Alarm is now ON
+iot_control[3483823]: Command: trigger PRESS
+iot_control[3483823]: Trigger sent
+iot_control[3483823]: Command: interval 15
+iot_control[3483823]: Settings: BrokerHost=&#39;192.168.1.20&#39; BrokerPort=1883 Username=&#39;camera&#39; DeviceName=&#39;Axis camera&#39; TopicPrefix=&#39;camera1&#39; IntervalSeconds=15
+iot_control[3483823]: Command: alarm OFF
+iot_control[3483823]: Alarm is now OFF</code></pre></div>
+<p>To watch the messages too, subscribe to the command and state topics in your second terminal:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>docker exec mosquitto mosquitto_sub -u camera -P camera-pass \
+  -t &#39;camera1/set/#&#39; -t camera1/alarm -t camera1/interval -v</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>camera1/set/alarm ON
+camera1/alarm ON
+camera1/set/trigger PRESS
+camera1/set/interval 15
+camera1/interval 15
+camera1/set/alarm OFF
+camera1/alarm OFF</code></pre></div>
+<p>Each command (<code>set/...</code>) is followed by the app&#39;s answer on the state topic. The new interval is kept: <code>cam.sh params iot_control</code> shows <code>IntervalSeconds=15</code>, also after a restart.</p>
+<h2 id="make-a-rule-show-the-alarm-on-the-video"><a class="anchor" href="#make-a-rule-show-the-alarm-on-the-video" aria-hidden="true">#</a>Make a rule: show the alarm on the video</h2>
+<p>The overlay text action fills in a text overlay that contains the <code>#D</code> code. If you didn&#39;t add one in Foundations lesson 3, go to <strong>Video -&gt; Overlays</strong>, add a <strong>Text</strong> overlay, and type <code>#D</code> in it.</p>
+<ol>
+<li>On the camera&#39;s web page, go to <strong>System -&gt; Events</strong> and open the <strong>Rules</strong> tab.</li>
+<li>Click <strong>Add a rule</strong> and name it <code>Home&nbsp;Assistant&nbsp;alarm</code>.</li>
+<li>Under <strong>Condition</strong>, pick <strong>Alarm</strong> in the <strong>Application</strong> group.</li>
+<li>Under <strong>Action</strong>, pick <strong>Use overlay text while the rule is active</strong>. Choose the video channel and type <code>ALARM</code>.</li>
+<li>Click <strong>Save</strong>.</li>
+</ol>
+<p>Turn <strong>Alarm</strong> on in Home Assistant, and <code>ALARM</code> appears on the video until you turn it off. Any action works the same way: try <strong>Record video while the rule is active</strong>, or, on a camera with a status LED, <strong>Flash status LED while the rule is active</strong>. For <strong>Trigger</strong>, a stateless event, pick an action that runs once, such as <strong>Record video</strong> or <strong>Flash status LED</strong>.</p>
+<h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
+<p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/blob/main/lessons/04-commands/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. It&#39;s lesson 3&#39;s app, with events from Foundations lesson 3, and three new parts.</p>
+<h3 id="1-controls-in-the-discovery-message"><a class="anchor" href="#1-controls-in-the-discovery-message" aria-hidden="true">#</a>1. Controls in the discovery message</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>static json_t* control(const char* platform, const char* key, const char* name,
+                       gboolean has_state) {
+    ...
+    json_t* component = json_pack(&quot;{s:s, s:s, s:s, s:s}&quot;, &quot;platform&quot;, platform, &quot;name&quot;, name,
+                                  &quot;unique_id&quot;, unique_id, &quot;command_topic&quot;, command);
+    if (has_state) {
+        json_object_set_new(component, &quot;state_topic&quot;, json_string(state));
+    }</code></pre></div>
+<p>A control has a <code>command_topic</code>, where Home Assistant publishes what you want, and usually a <code>state_topic</code>, where the device says what it did. A button has no state. The number also gets <code>min</code>, <code>max</code>, a unit, and <code>&quot;mode&quot;:&nbsp;&quot;box&quot;</code>, a text box instead of a slider.</p>
+<p>Lesson 3&#39;s message had one <code>state_topic</code> for every sensor. A control with its own <code>state_topic</code> uses that instead.</p>
+<h3 id="2-subscribe-and-hand-messages-to-the-main-loop"><a class="anchor" href="#2-subscribe-and-hand-messages-to-the-main-loop" aria-hidden="true">#</a>2. Subscribe, and hand messages to the main loop</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>MQTTClient_subscribe(app.client, commands, 1);   // camera1/set/#, QoS 1</code></pre></div>
+<p><code>#</code> matches everything below <code>camera1/set/</code>, so one subscription covers all three controls, and any you add. The app subscribes each time it connects: with <code>cleansession</code>, the broker forgets subscriptions when a client disconnects.</p>
+<p>Paho calls <code>message_arrived()</code> on its own thread, for every message:</p>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>static int message_arrived(void* context, char* topic, int length, MQTTClient_message* message) {
+    ...
+        Command* cmd = g_new0(Command, 1);
+        cmd-&gt;command = g_strdup(topic + strlen(start));                       // &quot;alarm&quot;
+        cmd-&gt;value   = g_strndup(message-&gt;payload, message-&gt;payloadlen);      // &quot;ON&quot;
+        g_idle_add(handle_command, cmd);
+    ...
+    MQTTClient_freeMessage(&amp;message);
+    MQTTClient_free(topic);
+    return 1;
+}</code></pre></div>
+<p>It copies what it needs, and hands it to the main loop. The message isn&#39;t a C string: <code>g_strndup()</code> copies exactly <code>payloadlen</code> bytes and adds the ending zero. Returning <code>1</code> tells Paho the message is handled, and must be freed with Paho&#39;s own functions.</p>
+<h3 id="3-act-on-a-command"><a class="anchor" href="#3-act-on-a-command" aria-hidden="true">#</a>3. Act on a command</h3>
+<p><code>handle_command()</code> runs on the main loop, where it&#39;s safe to send events and change settings:</p>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>if (g_strcmp0(cmd-&gt;command, &quot;alarm&quot;) == 0) {
+    gboolean on = g_ascii_strcasecmp(cmd-&gt;value, &quot;ON&quot;) == 0;
+    if (on != app.alarm) {
+        app.alarm = on;
+        send_alarm();
+    }
+    publish(&quot;alarm&quot;, on ? &quot;ON&quot; : &quot;OFF&quot;, TRUE);
+}</code></pre></div>
+<p>The state is published even when nothing changed, so Home Assistant always ends up showing the camera&#39;s real state.</p>
+<p>For the interval, the app changes its own setting:</p>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>if (ax_parameter_set(app.params, &quot;IntervalSeconds&quot;, text, TRUE, &amp;error)) {
+    apply_settings(NULL);
+}</code></pre></div>
+<p>The camera saves it, so it&#39;s kept after a restart, and shows it in the app&#39;s settings. An app isn&#39;t told about changes it makes itself, so it calls <code>apply_settings()</code> directly, which also publishes the new state.</p>
+<h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
+<ol>
+<li><strong>Check the values.</strong> Send <code>camera1/set/interval</code> a word instead of a number with <code>mosquitto_pub</code>. What happens? Make the app ignore values that aren&#39;t numbers.</li>
+<li><strong>A light.</strong> Add a second switch, <strong>Light</strong>, with its own event, and a rule with the action <strong>Use lights while the rule is active</strong>, on a camera with IR or white light.</li>
+<li><strong>The camera&#39;s own subscriptions.</strong> Under <strong>System -&gt; MQTT -&gt; MQTT subscriptions</strong>, the camera can also turn MQTT messages into events, without an app. Compare it with this lesson: when is an app worth it?</li>
+<li><strong>Remember the alarm.</strong> The alarm is off after a restart. Keep it in a setting, like the interval, so it survives.</li>
+</ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Follow a press of the Alarm switch in Home Assistant through lessons/04-commands/app/main.c until the camera&#39;s event changes. Which thread runs each step?</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/04-commands, make the app ignore a message on the interval command topic that isn&#39;t a whole number, and log a warning instead. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>An MQTT message isn&#39;t a C string: it has a length and no closing zero. The check uses that length.</li>
+<li>Test it the way the exercise says, with <code>mosquitto_pub</code> and a word instead of a number, then with a number.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Sending 15 to camera1/set/interval is now rejected too:
+&lt;paste the mosquitto_pub command and the app&#39;s log&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> With <code>abc</code> the app logged <code>Ignoring interval command: value is not a whole number</code>; with <code>15</code> it changed the interval.</p>
+</div>
+<h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
+<details>
+<summary>The controls appear, but nothing happens when you use them</summary><p>Check the log for <code>Listening for commands on camera1/set/#</code>. Watch <code>camera1/set/#</code> with <code>mosquitto_sub</code>: if Home Assistant&#39;s commands don&#39;t arrive there, check its MQTT integration.</p>
+</details><details>
+<summary>The switch flips back by itself</summary><p>Home Assistant shows what the app publishes on the state topic. If the app isn&#39;t connected, no state comes back, and the switch returns to its last known state.</p>
+</details><details>
+<summary>The rule doesn't react</summary><p>Check that the rule&#39;s condition is <strong>Alarm</strong> from <strong>IoT 4 Commands</strong>, and for overlay text, that a text overlay with <code>#D</code> exists.</p>
+</details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<p>MQTT needs a broker. In <a href="../05-rest-api/">lesson 5</a> the app serves its own <strong>REST API</strong>, and a web page that updates live, straight from the camera.</p>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a class="prev" href="../03-home-assistant/"><small>Previous</small>Home Assistant</a>
+        <a class="next" href="../05-rest-api/"><small>Next</small>REST API and live dashboard</a>
+      </nav>
+    </article>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="../assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>

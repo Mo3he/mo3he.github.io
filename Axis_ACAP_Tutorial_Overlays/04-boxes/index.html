@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Draw what the detector sees | Overlays</title>
+  <meta name="description" content="Run an object detector on the AI accelerator and draw a box around everything it finds, on the live video, with the Bounding Box API.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/04-boxes/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/04-boxes/">
+  <meta property="og:title" content="Draw what the detector sees | Overlays">
+  <meta property="og:description" content="Run an object detector on the AI accelerator and draw a box around everything it finds, on the live video, with the Bounding Box API.">
+  <meta property="og:image" content="https://axis.mohome.net/og-learn-acap">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="../">&larr; Overlays</a>
+    <div class="links">
+      <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="lesson-hero">
+    <div class="kicker"><span class="k">Overlays &middot; Lesson 4</span></div>
+    <h1>Draw what the detector sees</h1>
+    <p>Run an object detector on the AI accelerator and draw a box around everything it finds, on the live video, with the Bounding Box API.</p>
+    <div class="facts"><span>&#9201; 30 minutes</span><span>Needs: Lesson 3, and lesson 3 of the computer vision track</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/04-boxes" target="_blank" rel="noopener">Code on GitHub</a></div>
+  </header>
+  </div></div>
+  <main class="wrap lesson">
+    <aside class="lesson-nav" aria-label="Lessons">
+      <a class="track-home" href=".././">Overlays</a>
+      <ol><li><a href="../01-clock/"><span class="num">1</span>A clock on the video</a></li><li><a href="../02-values/"><span class="num">2</span>Live values, your style</a></li><li><a href="../03-graphics/"><span class="num">3</span>Graphics on the video</a></li><li class="current"><a href="../04-boxes/" aria-current="page"><span class="num">4</span>Draw what the detector sees</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#a-legacy-version-for-axis-os-11">A legacy version, for AXIS OS 11</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li></ol>
+    </aside>
+    <article class="prose">
+<h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
+<ul>
+<li>How the <strong>Bounding Box API</strong> draws boxes on the live video, in step with it</li>
+<li>How to give the detector the <strong>whole</strong> picture, so its boxes line up with the video</li>
+<li>Why boxes belong in <code>bbox</code>, and text and graphics in Axoverlay 2</li>
+</ul>
+<h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
+<p>The <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/03-detect/">computer vision track</a> built a detector that logs what it finds. This app runs the same detector and draws a box around each object, on the video, many times a second. On ARTPEC-8 and ARTPEC-9 cameras the detector runs on the AI accelerator; on others, such as ARTPEC-7 or Ambarella CV25 and CV75 cameras, it runs on the main processor, much more slowly, so the boxes update less often.</p>
+<figure><img src="images/boxes.webp?v=fdda740625" alt="A yellow box drawn around a potted plant in the live video of an office" loading="lazy"><figcaption>The detector&#39;s box around the plant, drawn by the camera on the live video</figcaption></figure>
+<p>You could draw boxes with Axoverlay 2, like lessons 1 to 3. But the camera has a simpler API made for exactly this: <strong>bbox</strong>. You give it rectangles in fractions of the picture, and the camera draws them in every stream, at every resolution, with no Cairo and no overlay per stream. bbox also works on more cameras: besides ARTPEC-7, -8 and -9, it runs on Ambarella CV25 and CV75 chips, which have no Axoverlay.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Axoverlay 2 (lessons 1 to 3)</th>
+<th>bbox (this lesson)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Draws</td>
+<td>Anything: text, shapes, graphs</td>
+<td>Rectangles, lines and simple shapes</td>
+</tr>
+<tr>
+<td>How</td>
+<td>Per stream: get a buffer, draw with Cairo, submit</td>
+<td>A list of shapes you commit</td>
+</tr>
+<tr>
+<td>Coordinates</td>
+<td>Pixels in your overlay</td>
+<td>Fractions of the picture, 0.0 to 1.0</td>
+</tr>
+<tr>
+<td>Best for</td>
+<td>Labels, panels, dashboards</td>
+<td>Boxes that follow moving objects</td>
+</tr>
+</tbody></table>
+<h3 id="the-whole-picture"><a class="anchor" href="#the-whole-picture" aria-hidden="true">#</a>The whole picture</h3>
+<p>In the computer vision track, the detector asked for square 300x300 frames, so the camera cropped the middle of its wide view and the model never saw the edges. Boxes from that model are fractions of the square, not of the video.</p>
+<p>This app asks for small <strong>wide</strong> frames instead, 512x288, the same 16:9 shape as the video. larod then squeezes each frame into the model&#39;s 300x300 square. Objects look a little narrower to the model, but it sees everything, and its box coordinates are fractions of the whole picture: exactly what bbox wants.</p>
+<h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/04-boxes
+./build.sh
+cam.sh install build/Overlay_4_Boxes_1_0_1_aarch64.eap
+cam.sh start ov_boxes
+cam.sh follow ov_boxes</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/04-boxes
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_4_Boxes_1_0_1_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_boxes&quot;
+# cam.sh follow repeats this every 2 seconds and prints only new lines
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ov_boxes</code></pre></div>
+</div></div><p>The build downloads the detector model, as in the computer vision track.</p>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ov_boxes[558385]: Using larod device axis-a8-dlpu-tflite
+ov_boxes[558385]: Loading model (the first load on a camera can take a minute)
+ov_boxes[558385]: Model loaded in 3202 ms
+ov_boxes[558385]: Model input 300x300 RGB
+ov_boxes[558385]: Frames: 512x288 NV12, row pitch 512
+ov_boxes[558385]: [110.9 ms] 1 object: potted plant 72% at x 0.27-0.47 y 0.14-0.90</code></pre></div>
+<p>Open the live view: every object above <code>MinConfidence</code> has a box, people in green and everything else in yellow. Walk through the picture and your box follows you. The log line shows the same objects once a second.</p>
+<h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
+<p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/blob/main/lessons/04-boxes/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. The detector is the computer vision track&#39;s, so only the new parts are marked <code>NEW</code>.</p>
+<h3 id="1-permission"><a class="anchor" href="#1-permission" aria-hidden="true">#</a>1. Permission</h3>
+<div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>&quot;resources&quot;: { &quot;linux&quot;: { &quot;user&quot;: { &quot;groups&quot;: [&quot;video&quot;] } } }</code></pre></div>
+<p>bbox, like VDO, needs the app to be in the <code>video</code> group. It needs no D-Bus permissions or <code>overlay</code> resource.</p>
+<h3 id="2-set-up-once"><a class="anchor" href="#2-set-up-once" aria-hidden="true">#</a>2. Set up once</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>bbox_t* boxes = bbox_view_new(1);          // video channel 1
+bbox_coordinates_frame_normalized(boxes);  // (0, 0) top-left, (1, 1) bottom-right
+bbox_style_outline(boxes);
+bbox_thickness_medium(boxes);
+const bbox_color_t green  = bbox_color_from_rgb(0x4a, 0xde, 0x80);
+const bbox_color_t yellow = bbox_color_from_rgb(0xfa, 0xcc, 0x15);</code></pre></div>
+<p>Making a color is slow, so the app makes its two colors once. Switching between them later, with <code>bbox_color()</code>, is fast.</p>
+<h3 id="3-draw-every-frame"><a class="anchor" href="#3-draw-every-frame" aria-hidden="true">#</a>3. Draw every frame</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>bbox_clear(boxes);                                        // forget the last frame&#39;s boxes
+for (...) {
+    bbox_color(boxes, cls == 0 ? green : yellow);         // class 0 is &quot;person&quot;
+    bbox_rectangle(boxes, box[1], box[0], box[3], box[2]); // x1, y1, x2, y2
+}
+bbox_commit(boxes, 0);                                    // show them, all at once</code></pre></div>
+<p>The detector returns boxes as top, left, bottom, right; bbox wants left, top, right, bottom, hence the shuffled indexes. Nothing shows until <code>bbox_commit()</code>, so the boxes for one frame always appear together.</p>
+<h3 id="4-frames-in-the-videos-shape"><a class="anchor" href="#4-frames-in-the-videos-shape" aria-hidden="true">#</a>4. Frames in the video&#39;s shape</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>VdoPair32u resolution = {.w = 512, .h = 288};
+...
+larodModel* pp = create_preprocessing(conn, frame_w, frame_h, frame_pitch, model_w, model_h, ...);</code></pre></div>
+<p>The preprocessing is the computer vision track&#39;s, but its input and output sizes now differ, so larod scales as well as converting the colors.</p>
+<h3 id="5-clean-up"><a class="anchor" href="#5-clean-up" aria-hidden="true">#</a>5. Clean up</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>bbox_clear(boxes);
+bbox_commit(boxes, 0);
+bbox_destroy(boxes);</code></pre></div>
+<p>When the app stops, it removes its boxes, so none are left frozen on the video.</p>
+<h2 id="a-legacy-version-for-axis-os-11"><a class="anchor" href="#a-legacy-version-for-axis-os-11" aria-hidden="true">#</a>A legacy version, for AXIS OS 11</h2>
+<p>On AXIS OS 11.11 the camera has bbox, but apps can&#39;t use it: the app stops with <code>Could not start the Bounding Box API: Resource temporarily unavailable</code>. The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/04-boxes/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written for those cameras. It runs the same detector and draws the same boxes, with the older <strong>axoverlay</strong> API and Cairo, like the legacy versions of lessons 1 to 3. It needs an ARTPEC-7, -8 or -9 chip. We tested it on an ARTPEC-8 camera with AXIS OS 11.11, and with AXIS OS 12.11.</p>
+<p>Build it in the <code>legacy</code> folder, then install and start it:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/04-boxes/legacy
+./build.sh
+cam.sh install build/Overlay_4_Boxes_legacy_1_0_1_aarch64.eap
+cam.sh start ov_boxes</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/04-boxes/legacy
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_4_Boxes_legacy_1_0_1_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_boxes&quot;</code></pre></div>
+</div></div><p>It has the same <code>appName</code>, so it replaces the bbox version on the camera. What changes in the code:</p>
+<ul>
+<li><strong>One overlay over the whole picture.</strong> The app creates it once with <code>axoverlay_create_overlay()</code>, sized for the camera&#39;s largest picture. The camera scales it to every stream.</li>
+<li><strong>Drawing is a callback.</strong> After each frame the app stores the boxes and calls <code>axoverlay_redraw()</code>. The camera then calls the app&#39;s render function, which draws an outline for each box with Cairo.</li>
+<li><strong>Draw in the overlay&#39;s size.</strong> axoverlay has already scaled the Cairo context to the stream, so the render function multiplies the box fractions by the overlay&#39;s own width and height, not the stream&#39;s.</li>
+<li><strong>GLib runs in the frame loop.</strong> axoverlay works through GLib, so after each frame the loop runs <code>g_main_context_iteration()</code>, as in <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/04-act/">computer vision lesson 4</a>.</li>
+<li><strong>The manifest</strong> asks for D-Bus access to <code>com.axis.Graphics2.*</code> and <code>com.axis.Overlay2.*</code>, as in the other legacy lessons.</li>
+</ul>
+<h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
+<ol>
+<li><strong>Labels.</strong> Add an Axoverlay 2 overlay per stream, as in lesson 1, that writes each object&#39;s name next to its box. bbox uses fractions of the picture; multiply by the overlay&#39;s width and height to get pixels. A full-picture overlay at 4K is about 33 MB per buffer, so keep it small: for example, a strip along the top with the names.</li>
+<li><strong>Only people.</strong> Draw boxes only for <code>person</code>, and use <code>bbox_style_corners()</code> for a different look.</li>
+<li><strong>Thicker when sure.</strong> Draw objects above 80% with <code>bbox_thickness_thick()</code>.</li>
+<li><strong>Your own model.</strong> Swap in the YOLOv5 model and output parsing from <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/05-train/">computer vision lesson 5</a>.</li>
+</ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how lessons/04-boxes/app/main.c turns detections into bbox rectangles. Which coordinates does bbox expect, and when is the drawing actually shown?</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 2 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/04-boxes, draw boxes only for people, with the corners style from bbox. Check the bbox functions in .sdk/aarch64/include/bbox.h before you use them. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>The style and color are set before <code>bbox_rectangle()</code>. They apply to the boxes added after them.</li>
+<li>The app still logs every object it finds. Filtering what you draw doesn&#39;t need to change what you log.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>No boxes appear on the video, but the log shows people:
+&lt;paste the log lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot checked <code>bbox.h</code> as asked and added error checks to every bbox call. Our test camera only saw a plant, so it rightly drew nothing.</p>
+</div>
+<h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
+<details>
+<summary><code>Could not start the Bounding Box API</code></summary><p>Check that the manifest puts the app in the <code>video</code> group. If the message ends with <code>Resource temporarily unavailable</code> and the camera has AXIS OS 11, use the <a href="#a-legacy-version-for-axis-os-11">legacy version</a>.</p>
+</details><details>
+<summary>The boxes are shifted or too narrow</summary><p>The frames and the video have different shapes. If your camera&#39;s video is 4:3, ask VDO for 4:3 frames, such as 512x384, so the model sees the same picture as the video.</p>
+</details><details>
+<summary>The boxes lag behind moving objects</summary><p>Each frame takes as long as the detector, about 110 ms on ARTPEC-8 and less on ARTPEC-9. Boxes are drawn when a result is ready, so they trail fast movement a little. A smaller model, or stopping other AI apps that share the accelerator, helps.</p>
+</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<p>Axis&#39;s own example code for the same thing, to compare with:</p>
+<ul>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/bounding-box" target="_blank" rel="noopener"><code>bounding-box</code></a>: drawing boxes with bbox.</li>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/object-detection" target="_blank" rel="noopener"><code>object-detection</code></a>: the SSD MobileNet detector the boxes come from.</li>
+</ul>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<p>That&#39;s the Overlays track. The <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/">IoT track</a> sends what your apps see and measure to other systems, such as MQTT and Home Assistant, and the <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/">computer vision track</a> goes deeper into the detector behind this lesson.</p>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a class="prev" href="../03-graphics/"><small>Previous</small>Graphics on the video</a>
+        <span></span>
+      </nav>
+    </article>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="../assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>

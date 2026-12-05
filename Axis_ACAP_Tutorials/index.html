@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learn ACAP: build your own apps for Axis cameras</title>
+  <meta name="description" content="Hands-on tutorials for ACAP, the platform for apps that run on Axis devices. Start from zero, build real apps in C and C++, and run them on your own camera. Works on Windows, Linux and macOS, with Docker or Podman.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorials/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorials/">
+  <meta property="og:title" content="Learn ACAP: build your own apps for Axis cameras">
+  <meta property="og:description" content="Hands-on tutorials for ACAP, the platform for apps that run on Axis devices. Start from zero, build real apps in C and C++, and run them on your own camera. Works on Windows, Linux and macOS, with Docker or Podman.">
+  <meta property="og:image" content="https://axis.mohome.net/og-learn-acap">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="assets/tutorial.css?v=c05c54e62e">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="https://axis.mohome.net/#learn">&larr; All projects</a>
+    <div class="links">
+      
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="hero">
+    <div class="kicker"><span class="k">Learn ACAP · Free tutorials</span></div>
+    <h1>Build your own apps for <span>Axis cameras</span></h1>
+    <p>Hands-on tutorials for ACAP, the platform for apps that run on Axis devices. Start from zero, build real apps in C and C++, and run them on your own camera. Works on Windows, Linux and macOS, with Docker or Podman.</p>
+    <p class="notice"><strong>Disclaimer:</strong> Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+    <div class="hero-buttons">
+      <a href="00-setup/" class="btn btn-primary">Start here: set up your computer</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials" class="btn btn-outline" target="_blank" rel="noopener">Code on GitHub</a>
+    </div>
+  </header>
+  </div></div>
+  <main class="wrap landing">
+    <article class="prose wide">
+<h2 id="what-is-acap"><a class="anchor" href="#what-is-acap" aria-hidden="true">#</a>What is ACAP?</h2>
+<p><strong>ACAP</strong> (AXIS Camera Application Platform) lets you write your own programs that run on Axis cameras, door stations, speakers and other Axis devices. Your app sits next to the camera&#39;s own software. It can read the video, run AI models on the built-in accelerator, react to events, talk to other systems over the network, and serve its own web page, all without a separate computer.</p>
+<p>Some things people build with ACAP:</p>
+<ul>
+<li>Count people or vehicles and send the numbers to a dashboard</li>
+<li>Detect a specific object with your own AI model and trigger a recording</li>
+<li>Send camera events to MQTT, Home Assistant or a building management system</li>
+<li>Draw live data, like temperatures or queue lengths, on the video</li>
+<li>Connect the camera to a VPN so it can be reached from anywhere</li>
+</ul>
+<h2 id="how-these-tutorials-work"><a class="anchor" href="#how-these-tutorials-work" aria-hidden="true">#</a>How these tutorials work</h2>
+<p>The tutorials are <strong>hands-on</strong>. Every lesson is a small, complete app that you build on your computer and install on a real camera. You read the code, change it, and see what happens.</p>
+<ol>
+<li><strong>Foundations</strong> (this page). The skills every ACAP needs: setting up your computer, building and installing, settings, events, a web page, debugging, and working with an AI assistant. About an afternoon in total.</li>
+<li><strong>Tracks.</strong> Once you know the foundations, pick a topic and go deeper. Each track is its own set of lessons in its own repository.</li>
+</ol>
+<p>Most lesson pages have the same parts: <em>what you&#39;ll learn</em>, <em>build and run</em>, <em>what you should see</em>, <em>how the code works</em>, <em>try it yourself</em> (small exercises), <em>build it with AI</em> (prompts for an AI assistant, tested on a camera), and <em>if something goes wrong</em>.</p>
+<h2 id="what-you-need"><a class="anchor" href="#what-you-need" aria-hidden="true">#</a>What you need</h2>
+<table>
+<thead>
+<tr>
+<th>You need</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>An Axis device</td>
+<td>A camera with an <strong>ARTPEC-7, -8 or -9</strong> chip and <strong>AXIS OS 11.11 up to 13</strong>.<br>Cameras with an Ambarella CV25 or CV75 chip don&#39;t work with every lesson.<br><code>cam.sh&nbsp;info</code> (lesson 0) shows your camera&#39;s chip.</td>
+</tr>
+<tr>
+<td>Administrator access</td>
+<td>An admin account on the device, and permission to install apps.</td>
+</tr>
+<tr>
+<td>A computer</td>
+<td>Windows 10 or 11, Linux, or macOS (Intel or Apple silicon), with about 10 GB of free disk space.</td>
+</tr>
+<tr>
+<td>Docker or Podman</td>
+<td>Both work. Lesson 0 shows how to install either one.</td>
+</tr>
+<tr>
+<td>Some C</td>
+<td>You don&#39;t need to be an expert. If you can read a <code>for</code> loop and a function call, you can follow along. Every lesson explains its code. The OpenCV track uses a little C++, which its first lesson explains.</td>
+</tr>
+</tbody></table>
+<div class="callout important"><strong>Important</strong><p><strong>AXIS OS 13 and newer only install signed apps.</strong> The apps you build yourself are not signed, so on AXIS OS 13 you need to turn on <strong>Developer Mode</strong> first. It&#39;s free and takes a few minutes. <a href="00-setup/#4-allow-your-own-apps-on-the-camera">Lesson 0</a> shows how. On AXIS OS 11 and 12 you just switch on &quot;Allow unsigned apps&quot;.</p>
+</div>
+<h2 id="dont-want-to-build-yet"><a class="anchor" href="#dont-want-to-build-yet" aria-hidden="true">#</a>Don&#39;t want to build yet?</h2>
+<p>Every lesson is also published as a <strong>signed, ready-to-install package</strong> on the <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/releases" target="_blank" rel="noopener">releases page</a>. Install one from the camera&#39;s web interface (<strong>Apps -&gt; Add app</strong>) to see what the lesson does before you build it yourself. Signed packages install on AXIS OS 12 and 13 without Developer Mode. Before you install your own build of the same lesson, remove the signed one (<strong>Apps</strong> -&gt; the app&#39;s menu -&gt; <strong>Delete</strong>): the two have different vendor IDs, and the camera won&#39;t replace one with the other (<code>Error:&nbsp;27</code>).</p>
+<h2 id="getting-help"><a class="anchor" href="#getting-help" aria-hidden="true">#</a>Getting help</h2>
+<ul>
+<li>Each lesson ends with <strong>If something goes wrong</strong>, covering the problems people hit most often.</li>
+<li>Stuck anyway? <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/issues" target="_blank" rel="noopener">Open an issue</a> with the lesson number, your camera model and AXIS OS version, and the app log.</li>
+<li>The official <a href="https://developer.axis.com/acap/" target="_blank" rel="noopener">ACAP documentation</a> and <a href="https://github.com/AxisCommunications/acap-native-sdk-examples" target="_blank" rel="noopener">example apps</a> go deeper on every API used here.</li>
+</ul>
+
+    </article>
+    <section class="path" id="lessons">
+      <h2>Foundations: everyone starts here</h2>
+      <ol class="lesson-cards">
+<li><a href="00-setup/"><span class="num">0</span><strong>Set up your computer and camera</strong><span>Install Docker or Podman, get the code, allow your own apps on the camera, and check that everything talks to each other.</span><small>30 to 60 minutes</small></a></li>
+<li><a href="01-hello/"><span class="num">1</span><strong>Your first app</strong><span>Build a tiny app, install it on the camera, start it, and read what it says in the app log. It also lists the camera&#39;s AI devices.</span><small>20 minutes</small></a></li>
+<li><a href="02-parameters/"><span class="num">2</span><strong>Settings with parameters</strong><span>Give your app settings that people can change in the camera&#39;s web page, and react to changes while the app runs.</span><small>30 minutes</small></a></li>
+<li><a href="03-events/"><span class="num">3</span><strong>Events the camera can act on</strong><span>Send your own events, then use the camera&#39;s built-in rules to react to them, with no extra code. Learn the difference between stateful and stateless events.</span><small>40 minutes</small></a></li>
+<li><a href="04-web-ui/"><span class="num">4</span><strong>A web page for your app</strong><span>Serve your own web page from the camera, and give it a small API that runs inside your app, safely behind the camera&#39;s login.</span><small>40 minutes</small></a></li>
+<li><a href="05-debugging/"><span class="num">5</span><strong>Debugging</strong><span>Learn to read an app&#39;s log like a detective. Switch on real bugs (a crash, an error exit, a hang), see what each looks like, and track them down.</span><small>40 minutes</small></a></li>
+<li><a href="06-ai/"><span class="num">6</span><strong>Code with an AI assistant</strong><span>Set up VS Code with GitHub Copilot for ACAP. Give it the real SDK headers and the project&#39;s rules, build and install from the editor, and change an app together, safely.</span><small>45 to 60 minutes</small></a></li>
+      </ol>
+    </section>
+    <section class="path" id="tracks"><h2>Then pick a track</h2><ul class="track-cards"><li><a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/"><strong>Computer vision</strong><span>Read video frames, run AI models on the camera&#39;s accelerator, detect objects, act on what you see, and train your own detector.</span><small>5 lessons</small></a></li>
+<li><a href="https://axis.mohome.net/Axis_ACAP_Tutorial_OpenCV/"><strong>OpenCV</strong><span>Computer vision without AI: check a color, read a dial gauge, and notice when an area changes, with OpenCV on the camera.</span><small>4 lessons</small></a></li>
+<li><a href="https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/"><strong>Overlays and video</strong><span>Draw text, live readings, graphics and the boxes from an object detector on the live video.</span><small>4 lessons</small></a></li>
+<li><a href="https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/"><strong>IoT and integrations</strong><span>Send camera data to MQTT and Home Assistant, take commands back, and build a REST API with a live dashboard.</span><small>5 lessons</small></a></li>
+<li class="soon"><div><strong>Scene metadata</strong><span>Use what the camera&#39;s own analytics see: objects, their class and position, from the Device Data Hub, without running a model yourself.</span><small>Coming soon</small></div></li>
+<li class="soon"><div><strong>GPU image processing</strong><span>Filter and transform video frames on the camera&#39;s GPU with OpenCL, after the OpenCV track.</span><small>Coming soon</small></div></li>
+<li class="soon"><div><strong>Storage and recordings</strong><span>Keep files on the SD card or a network share, and find and read the camera&#39;s own recordings from your app.</span><small>Coming soon</small></div></li>
+<li class="soon"><div><strong>Web apps</strong><span>Build full settings pages and dashboards for your app, with a web server behind the camera&#39;s login and a modern front end.</span><small>Coming soon</small></div></li>
+<li class="soon"><div><strong>Cloud</strong><span>Send events, readings and pictures to AWS, Azure and Google Cloud, and get commands back.</span><small>Coming soon</small></div></li>
+<li class="soon"><div><strong>Industrial: OPC UA and Modbus</strong><span>Share camera readings and events with PLCs and factory systems, with an OPC UA server and Modbus.</span><small>Coming soon</small></div></li>
+<li class="soon"><div><strong>Inputs, outputs and serial</strong><span>Read buttons and sensors on the camera&#39;s inputs, switch relays on its outputs, and talk to RS-485 devices over the serial port.</span><small>Coming soon</small></div></li>
+<li class="soon"><div><strong>Audio</strong><span>Capture and play sound with PipeWire, on cameras with a microphone or speaker: levels, alerts and announcements.</span><small>Coming soon</small></div></li>
+<li class="soon"><div><strong>PTZ</strong><span>Move pan, tilt and zoom cameras from your app: presets, smooth moves, and following what you detect.</span><small>Coming soon</small></div></li>
+<li class="soon"><div><strong>Security</strong><span>Encrypted connections with TLS, certificates, calling the camera&#39;s own APIs safely, and signed video.</span><small>Coming soon</small></div></li>
+<li class="soon"><div><strong>Beyond C: scripts, Go, Rust and ready-made programs</strong><span>Write apps as shell scripts, in Go or in Rust, and package existing programs, such as a VPN or a video server, as ACAPs.</span><small>Coming soon</small></div></li>
+<li class="soon"><div><strong>From lesson to product</strong><span>Turn an app into a product: versions, signing it with Axis, license keys, updates, and sharing it with others.</span><small>Coming soon</small></div></li></ul></section>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>

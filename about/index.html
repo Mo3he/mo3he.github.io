@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Who builds these Axis camera apps, and how to get in touch.">
   <title>About and contact | Weston (Moshe)</title>
+  <meta property="og:title" content="About and contact | Weston (Moshe)">
+  <meta property="og:description" content="Who builds these Axis camera apps, and how to get in touch.">
+  <meta property="og:image" content="https://axis.mohome.net/og-hub.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="What else can an Axis device do? Open-source apps for Axis devices">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://axis.mohome.net/og-hub.jpg">
   <script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
   <style>
     :root { color-scheme: light dark; --bg:#f4f6fa; --panel:#fff; --ink:#152033; --muted:#4f5d70; --line:#d5dce6; --accent:#1553c7; --c:var(--accent); --shot:#e9edf3; font:100%/1.55 system-ui,sans-serif; }
@@ -33,6 +42,15 @@
     nav a:hover { background:rgba(255,255,255,.25); }
     nav b { opacity:.7; font-weight:600; margin-left:.35rem; }
     section { padding-top:3rem; scroll-margin-top:1rem; }
+    #learn { --c:#15803d; }
+    @media (prefers-color-scheme:dark) { :root:not([data-theme=light]) #learn { --c:#4ade80; } }
+    :root[data-theme=dark] #learn { --c:#4ade80; }
+    .learn-card { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:1.25rem 2rem; padding:clamp(1.25rem,3vw,2rem); border:1px solid var(--line); border-top:4px solid var(--c); border-radius:1rem; background:var(--panel); }
+    .learn-card > div:first-child { flex:1 1 32rem; }
+    .learn-card h3 { font-size:1.4rem; margin:.35rem 0 .5rem; }
+    .learn-card p { color:var(--muted); margin:0 0 .75rem; max-width:65ch; }
+    .learn-card ul { display:block; padding-left:1.1rem; color:var(--muted); }
+    .learn-card li { list-style:disc; }
     #video { --c:#e0436b; } #events { --c:#d9821e; } #metrics { --c:#0b9b8a; } #access { --c:#5b5bf0; } #recipes { --c:#7b4dff; } #tools { --c:#1a3361; }
     @media (prefers-color-scheme:dark) { :root:not([data-theme=light]) #video { --c:#ff7d9c; } :root:not([data-theme=light]) #events { --c:#ffb35c; } :root:not([data-theme=light]) #metrics { --c:#45d6c3; } :root:not([data-theme=light]) #access { --c:#9d9dff; } :root:not([data-theme=light]) #recipes { --c:#b59bff; } :root:not([data-theme=light]) #tools { --c:#ffc733; } }
     :root[data-theme=dark] #video { --c:#ff7d9c; } :root[data-theme=dark] #events { --c:#ffb35c; } :root[data-theme=dark] #metrics { --c:#45d6c3; } :root[data-theme=dark] #access { --c:#9d9dff; } :root[data-theme=dark] #recipes { --c:#b59bff; } :root[data-theme=dark] #tools { --c:#ffc733; }
@@ -125,7 +143,6 @@
         </ul>
         <h2>More from me</h2>
         <ul>
-          <li><a href="https://youtube.com/@MoMakesThings">MoMakesThings on YouTube</a></li>
           <li><a href="https://github.com/Mo3he#readme">My GitHub profile</a>, including projects away from the cameras: iOS apps, ESPHome tools and EV dashboards</li>
         </ul>
         <h2>Help me out</h2>
@@ -138,7 +155,7 @@
       </aside>
     </div>
   </main>
-  <div class="wrap"><footer><span>Independent projects, not official Axis products.</span><a href="/">Back to the project hub</a></footer></div>
+  <div class="wrap"><footer><span>&copy; Weston Blieden &middot; Independent projects, not official Axis products.</span><a href="/">Back to the project hub</a></footer></div>
   <script>
     (() => {
       const root = document.documentElement, btn = document.getElementById('themeToggle'), dark = matchMedia('(prefers-color-scheme: dark)');

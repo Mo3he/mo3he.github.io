@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detect objects | Computer Vision</title>
+  <meta name="description" content="Find every object in view, what it is and where it is, with a detector on the AI accelerator. Use larod&#39;s preprocessing to turn camera frames into model input.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/03-detect/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/03-detect/">
+  <meta property="og:title" content="Detect objects | Computer Vision">
+  <meta property="og:description" content="Find every object in view, what it is and where it is, with a detector on the AI accelerator. Use larod&#39;s preprocessing to turn camera frames into model input.">
+  <meta property="og:image" content="https://axis.mohome.net/og-learn-acap">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="../">&larr; Computer Vision</a>
+    <div class="links">
+      <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="lesson-hero">
+    <div class="kicker"><span class="k">Computer Vision &middot; Lesson 3</span></div>
+    <h1>Detect objects</h1>
+    <p>Find every object in view, what it is and where it is, with a detector on the AI accelerator. Use larod&#39;s preprocessing to turn camera frames into model input.</p>
+    <div class="facts"><span>&#9201; 45 minutes</span><span>Needs: Lesson 2</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/tree/main/lessons/03-detect" target="_blank" rel="noopener">Code on GitHub</a></div>
+  </header>
+  </div></div>
+  <main class="wrap lesson">
+    <aside class="lesson-nav" aria-label="Lessons">
+      <a class="track-home" href=".././">Computer Vision</a>
+      <ol><li><a href="../01-frames/"><span class="num">1</span>Read video frames</a></li><li><a href="../02-classify/"><span class="num">2</span>Classify what the camera sees</a></li><li class="current"><a href="../03-detect/" aria-current="page"><span class="num">3</span>Detect objects</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../04-act/"><span class="num">4</span>Act on what it sees</a></li><li><a href="../05-train/"><span class="num">5</span>Train your own detector</a></li></ol>
+    </aside>
+    <article class="prose">
+<h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
+<ul>
+<li>The difference between <strong>classification</strong> and <strong>object detection</strong></li>
+<li>How to read a detector&#39;s output: boxes, classes, scores and a count</li>
+<li>How to let <strong>larod&#39;s preprocessing</strong> convert and scale frames for you</li>
+<li>How to tune a detector with a confidence threshold, while it runs</li>
+</ul>
+<h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
+<p>Lesson 2&#39;s classifier answered one question about the whole picture: <em>what is this?</em> A <strong>detector</strong> answers <em>what is where?</em> It returns a list of objects, each with:</p>
+<ul>
+<li>a <strong>class</strong>: what it is, such as <code>person</code>, <code>car</code> or <code>dog</code></li>
+<li>a <strong>score</strong>: how sure the model is, from 0 to 1</li>
+<li>a <strong>box</strong>: where it is in the picture</li>
+</ul>
+<p>This lesson uses <strong>SSD MobileNet v2</strong>, trained on the <strong>COCO</strong> dataset: 80 kinds of everyday objects, including people, vehicles, animals and furniture.</p>
+<figure><img src="images/detections.webp?v=cc60fef6fb" alt="A camera snapshot with two detections drawn on it: a potted plant at 89% and a vase at 50%, each with its box." loading="lazy"><figcaption>What the app saw on the ARTPEC-8 test camera, drawn on a snapshot. The model only sees the middle square.</figcaption></figure>
+<h3 id="four-lists-not-one"><a class="anchor" href="#four-lists-not-one" aria-hidden="true">#</a>Four lists, not one</h3>
+<p>Most detectors need a lot of post-processing to turn raw numbers into boxes. This model includes that step in its last layer, so it returns four ready-made lists:</p>
+<table>
+<thead>
+<tr>
+<th>Output</th>
+<th>Shape</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>boxes</td>
+<td><code>[1,&nbsp;10,&nbsp;4]</code></td>
+<td>For each object: top, left, bottom, right, from 0.0 to 1.0</td>
+</tr>
+<tr>
+<td>classes</td>
+<td><code>[1,&nbsp;10]</code></td>
+<td>For each object: its class number, which is the line in <code>labels.txt</code></td>
+</tr>
+<tr>
+<td>scores</td>
+<td><code>[1,&nbsp;10]</code></td>
+<td>For each object: how sure the model is</td>
+</tr>
+<tr>
+<td>count</td>
+<td><code>[1]</code></td>
+<td>How many of the 10 entries are valid</td>
+</tr>
+</tbody></table>
+<p>Box coordinates are fractions of the model&#39;s picture: <code>left&nbsp;0.25</code> means a quarter of the way across, whatever the resolution.</p>
+<h3 id="preprocessing-by-larod"><a class="anchor" href="#preprocessing-by-larod" aria-hidden="true">#</a>Preprocessing by larod</h3>
+<p>In lesson 2 the app converted YUV to RGB itself, pixel by pixel. larod can do that for you as a <strong>preprocessing model</strong>: instead of a neural network, you &quot;load&quot; a description of the conversion you want, and run it like any other model. It can convert formats, scale and crop, and on some cameras it uses dedicated hardware.</p>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 260" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="The NV12 frame is copied into the preprocessing input tensor. The preprocessing job writes RGB into a tensor that is also the detector's input tensor. The detector job writes four output tensors.">
+  
+  <defs>
+    <marker id="hj" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="20" width="860" height="225" rx="18"/>
+  <text class="k" x="32" y="48">ONE FRAME, TWO LAROD JOBS</text>
+
+  <rect class="box" x="30" y="80" width="150" height="120" rx="12"/>
+  <text class="t" x="105" y="113" text-anchor="middle">NV12 frame</text>
+  <text class="s" x="105" y="137" text-anchor="middle">from VDO,</text>
+  <text class="s" x="105" y="155" text-anchor="middle">copied into</text>
+  <text class="s c" x="105" y="180" text-anchor="middle">pp_inputs</text>
+
+  <rect class="box" x="225" y="80" width="170" height="120" rx="12"/>
+  <text class="t" x="310" y="113" text-anchor="middle">Preprocessing</text>
+  <text class="s" x="310" y="137" text-anchor="middle">NV12 to RGB</text>
+  <text class="s" x="310" y="155" text-anchor="middle">(and scaling)</text>
+  <text class="s c" x="310" y="180" text-anchor="middle">pp_job on cpu-proc</text>
+
+  <rect class="box" x="440" y="80" width="150" height="120" rx="12" style="stroke:#15803d;stroke-width:2"/>
+  <text class="t" x="515" y="113" text-anchor="middle">RGB tensor</text>
+  <text class="s" x="515" y="137" text-anchor="middle">output of one job,</text>
+  <text class="s" x="515" y="155" text-anchor="middle">input of the next</text>
+  <text class="s c" x="515" y="180" text-anchor="middle">pp_outputs</text>
+
+  <rect class="box" x="635" y="80" width="215" height="120" rx="12"/>
+  <text class="t" x="742" y="113" text-anchor="middle">Detector</text>
+  <text class="s" x="742" y="137" text-anchor="middle">SSD MobileNet v2</text>
+  <text class="s" x="742" y="155" text-anchor="middle">on the DLPU</text>
+  <text class="s c" x="742" y="180" text-anchor="middle">4 output tensors</text>
+
+  <path class="route-page" d="M180 140 H223" marker-end="url(#hj)"/>
+  <path class="route-page" d="M395 140 H438" marker-end="url(#hj)"/>
+  <path class="route-page" d="M590 140 H633" marker-end="url(#hj)"/>
+  <text class="s page-text" x="416" y="228" text-anchor="middle">writes</text>
+  <text class="s page-text" x="611" y="228" text-anchor="middle">reads</text>
+</svg>
+</figure>
+<p>The trick is in the tensors: the preprocessing <strong>output</strong> tensor is the model&#39;s <strong>input</strong> tensor. The RGB picture is written once, straight where the model reads it.</p>
+<h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/03-detect
+./build.sh
+cam.sh install build/CV_3_Detect_1_0_1_aarch64.eap
+cam.sh start cv_detect
+cam.sh follow cv_detect</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/03-detect
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/CV_3_Detect_1_0_1_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=cv_detect&quot;
+# cam.sh follow repeats this every 2 seconds and prints only new lines
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i cv_detect</code></pre></div>
+</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<p>On the ARTPEC-9 test camera, looking into a living room:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv_detect[3208114]: Model loaded in 1143 ms
+cv_detect[3208114]: Model input 300x300 RGB
+cv_detect[3208114]: Frames: 300x300 NV12, row pitch 300
+cv_detect[3208114]: [12.1 ms] 2 objects: couch 56% at x 0.12-0.67 y 0.28-0.58; book 50% at x 0.76-0.87 y 0.50-0.57
+cv_detect[3208114]: [12.2 ms] 3 objects: couch 67% at x 0.12-0.68 y 0.27-0.59; book 50% at x 0.65-0.68 y 0.16-0.21; book 50% at x 0.76-0.87 y 0.50-0.57</code></pre></div>
+<p>And on the ARTPEC-8 test camera, pointed at a plant:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv_detect[509924]: [111.0 ms] 2 objects: potted plant 89% at x 0.10-0.45 y 0.14-0.89; vase 50% at x 0.23-0.35 y 0.75-0.89</code></pre></div>
+<p>The time includes preprocessing and inference. The ARTPEC-8 is slower here, partly because AXIS Object Analytics was sharing its DLPU (see lesson 2).</p>
+<p>Walk into view and you appear as <code>person</code>. Change how sure the model must be:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set cv_detect MinConfidence 30</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode root.cv_detect.MinConfidence=30</code></pre></div>
+</div></div><p>Lower values show more objects, including more mistakes. Higher values show fewer, more certain ones.</p>
+<h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
+<p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/03-detect/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. Loading the model and the frame loop are the same as in lesson 2.</p>
+<h3 id="1-yuv-frames-at-the-models-size"><a class="anchor" href="#1-yuv-frames-at-the-models-size" aria-hidden="true">#</a>1. YUV frames at the model&#39;s size</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>vdo_map_set_uint32(settings, &quot;format&quot;, VDO_FORMAT_YUV);
+vdo_map_set_string(settings, &quot;subformat&quot;, &quot;NV12&quot;);
+vdo_map_set_pair32u(settings, &quot;resolution&quot;, resolution);   // 300x300</code></pre></div>
+<p>The model wants a square picture. When you ask for a square size, the camera keeps the shape of things and <strong>crops</strong> the middle of its wide view, so the model doesn&#39;t see the left and right edges. Box coordinates are fractions of that square, not of the full view. Drawing the boxes on a 16:9 snapshot means mapping them back: on a 1920x1080 snapshot, the square is the middle 1080x1080, so <code>x</code> becomes <code>420&nbsp;+&nbsp;x&nbsp;*&nbsp;1080</code> pixels.</p>
+<h3 id="2-the-preprocessing-model"><a class="anchor" href="#2-the-preprocessing-model" aria-hidden="true">#</a>2. The preprocessing model</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>larodMapSetStr(map, &quot;image.input.format&quot;, &quot;nv12&quot;, &amp;error);
+larodMapSetIntArr2(map, &quot;image.input.size&quot;, in_w, in_h, &amp;error);
+larodMapSetInt(map, &quot;image.input.row-pitch&quot;, in_pitch, &amp;error);
+larodMapSetStr(map, &quot;image.output.format&quot;, &quot;rgb-interleaved&quot;, &amp;error);
+larodMapSetIntArr2(map, &quot;image.output.size&quot;, out_w, out_h, &amp;error);
+larodMapSetInt(map, &quot;image.output.row-pitch&quot;, out_pitch, &amp;error);
+
+const larodDevice* cpu = larodGetDevice(conn, &quot;cpu-proc&quot;, 0, &amp;error);
+larodModel* pp = larodLoadModel(conn, -1, cpu, LAROD_ACCESS_PRIVATE, &quot;&quot;, map, &amp;error);</code></pre></div>
+<p>A <code>larodMap</code> describes the conversion. <code>-1</code> instead of a file means &quot;no model file, just these settings&quot;. <code>cpu-proc</code> is available on every camera. If the input and output sizes differed, the same job would also scale the picture.</p>
+<h3 id="3-two-jobs-chained-by-their-tensors"><a class="anchor" href="#3-two-jobs-chained-by-their-tensors" aria-hidden="true">#</a>3. Two jobs, chained by their tensors</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>larodJobRequest* pp_job = larodCreateJobRequest(pp, pp_inputs, ..., pp_outputs, ..., NULL, &amp;error);
+larodJobRequest* job    = larodCreateJobRequest(model, pp_outputs, ..., outputs, ..., NULL, &amp;error);</code></pre></div>
+<p>For each frame, the app copies the NV12 bytes into <code>pp_inputs</code>, runs <code>pp_job</code>, then runs <code>job</code>.</p>
+<h3 id="4-reading-the-four-lists"><a class="anchor" href="#4-reading-the-four-lists" aria-hidden="true">#</a>4. Reading the four lists</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>size_t count = MIN((size_t)out[OUT_COUNT][0], max_detections);
+for (size_t i = 0; i &lt; count; i++) {
+    float score       = out[OUT_SCORES][i];
+    size_t cls        = (size_t)out[OUT_CLASSES][i];
+    const float* box  = &amp;out[OUT_BOXES][i * 4];   // top, left, bottom, right
+    ...
+}</code></pre></div>
+<p>Unlike lesson 2&#39;s model, this one returns ordinary floating-point numbers: its last layer turns the quantized values back into real scores and coordinates.</p>
+<p><code>MinConfidence</code> is a parameter (<a href="https://axis.mohome.net/Axis_ACAP_Tutorials/02-parameters/">Foundations lesson 2</a>). The app reads it once a second, so a change takes effect without a restart.</p>
+<h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
+<ol>
+<li><strong>Count people.</strong> Log only <code>person</code> detections, and how many there are.</li>
+<li><strong>Left or right.</strong> Use the box to say whether each object is in the left or right half of the picture.</li>
+<li><strong>Ignore small things.</strong> Skip objects whose box is smaller than 5% of the picture. Box area is <code>(right - left) * (bottom - top)</code>.</li>
+<li><strong>Let the hardware do it.</strong> On an ARTPEC-9, change <code>cpu-proc</code> to <code>a9-gpu-proc</code>; on ARTPEC-8, to <code>axis-a8-gpu-proc</code>. Does the time change?</li>
+</ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how lessons/03-detect/app/main.c turns the model&#39;s four output tensors into a list of objects with labels and boxes.</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/03-detect, log only the person detections, and how many people there are in each frame. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>The app still logs once a second. &quot;In each frame&quot; is about counting, not logging, but in both of our test runs the assistant removed the once-a-second limit, and the app logged ten lines a second. Ask it to keep the limit.</li>
+<li>The timing in milliseconds is still in the log line, so you can compare the speed with the original.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>After the change the log fills up with lines like these. Keep logging once a second:
+&lt;paste a few log lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot&#39;s person filter was right, but the app logged every frame on the camera, as described above.</p>
+</div>
+<h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
+<details>
+<summary><code>Expected 4 model outputs</code></summary><p>The app expects a detector with the four-list output described above. Models without built-in post-processing, such as YOLOv5, return one large tensor instead; lesson 5 shows how to read that.</p>
+</details><details>
+<summary><code>Could not create the preprocessing</code></summary><p>The conversion is described wrongly: often the input row pitch is smaller than the width, or the size isn&#39;t even. NV12 needs an even width and height.</p>
+</details><details>
+<summary>Nothing is detected</summary><p>Lower <code>MinConfidence</code>, and check what the camera sees: the model only knows COCO&#39;s 80 classes, and small, distant objects are hard for a 300x300 picture.</p>
+</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<p>Axis&#39;s own example code for the same thing, to compare with:</p>
+<ul>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/object-detection" target="_blank" rel="noopener"><code>object-detection</code></a>: an SSD MobileNet object detector.</li>
+</ul>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<p>The app knows what&#39;s in view. In <a href="../04-act/">lesson 4</a> it does something about it: it sends an event the camera&#39;s rules can act on.</p>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a class="prev" href="../02-classify/"><small>Previous</small>Classify what the camera sees</a>
+        <a class="next" href="../04-act/"><small>Next</small>Act on what it sees</a>
+      </nav>
+    </article>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="../assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>

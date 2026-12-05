@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Assistant | IoT</title>
+  <meta name="description" content="Make the camera and its sensors appear in Home Assistant by themselves, with MQTT discovery, and build the messages with the Jansson JSON library.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/03-home-assistant/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/03-home-assistant/">
+  <meta property="og:title" content="Home Assistant | IoT">
+  <meta property="og:description" content="Make the camera and its sensors appear in Home Assistant by themselves, with MQTT discovery, and build the messages with the Jansson JSON library.">
+  <meta property="og:image" content="https://axis.mohome.net/og-learn-acap">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="../">&larr; IoT</a>
+    <div class="links">
+      <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="lesson-hero">
+    <div class="kicker"><span class="k">IoT &middot; Lesson 3</span></div>
+    <h1>Home Assistant</h1>
+    <p>Make the camera and its sensors appear in Home Assistant by themselves, with MQTT discovery, and build the messages with the Jansson JSON library.</p>
+    <div class="facts"><span>&#9201; 45 minutes</span><span>Needs: Lesson 2</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/tree/main/lessons/03-home-assistant" target="_blank" rel="noopener">Code on GitHub</a></div>
+  </header>
+  </div></div>
+  <main class="wrap lesson">
+    <aside class="lesson-nav" aria-label="Lessons">
+      <a class="track-home" href=".././">IoT</a>
+      <ol><li><a href="../01-events-mqtt/"><span class="num">1</span>Events over MQTT</a></li><li><a href="../02-mqtt-client/"><span class="num">2</span>Your own MQTT client</a></li><li class="current"><a href="../03-home-assistant/" aria-current="page"><span class="num">3</span>Home Assistant</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#run-home-assistant">Run Home Assistant</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../04-commands/"><span class="num">4</span>Commands from Home Assistant</a></li><li><a href="../05-rest-api/"><span class="num">5</span>REST API and live dashboard</a></li></ol>
+    </aside>
+    <article class="prose">
+<h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
+<ul>
+<li>How <strong>MQTT discovery</strong> lets a device describe itself, so it appears in Home Assistant without any setup there</li>
+<li>How to build JSON in C with <strong>Jansson</strong>, which is part of AXIS OS</li>
+<li>How Home Assistant shows a device as <strong>available</strong> or <strong>unavailable</strong>, from the status topic of lesson 2</li>
+</ul>
+<h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
+<p><a href="https://www.home-assistant.io/" target="_blank" rel="noopener">Home Assistant</a> is a popular open-source home automation system. It talks MQTT, and it listens for <strong>discovery messages</strong>: a device publishes one retained message under <code>homeassistant/</code>, which says &quot;I am this device, I have these sensors, and here is where their values are&quot;. Home Assistant creates the device and its sensors from it.</p>
+<p>The app is lesson 2&#39;s, with one new message. When it connects, it publishes:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>homeassistant/device/accc8e012345/config</code></pre></div>
+<p><code>accc8e012345</code> stands for the camera&#39;s network (MAC) address, which never changes, so Home Assistant recognizes the camera after a restart. The message describes three sensors, and tells Home Assistant to take their values from <code>camera1/readings</code>, and whether the camera is online from <code>camera1/status</code>.</p>
+<h2 id="run-home-assistant"><a class="anchor" href="#run-home-assistant" aria-hidden="true">#</a>Run Home Assistant</h2>
+<p>If you already use Home Assistant with an MQTT broker, skip to the next step, and use that broker. It must be recent enough to take one discovery message for a whole device; this lesson was tested with Home Assistant 2026.11.</p>
+<p>Otherwise, run Home Assistant next to your broker, in a container:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>mkdir -p ~/acap/homeassistant
+docker run -d --name homeassistant -p 8123:8123 -v ~/acap/homeassistant:/config \
+  -e TZ=Europe/Stockholm ghcr.io/home-assistant/home-assistant:stable</code></pre></div>
+<ul>
+<li><code>-p&nbsp;8123:8123</code> makes its web page reachable on port 8123 of your computer.</li>
+<li><code>-v</code> keeps its settings in <code>~/acap/homeassistant</code>, so they survive a restart.</li>
+<li><code>TZ</code> is your time zone, such as <code>America/New_York</code>.</li>
+</ul>
+<p>The image takes about 4 GB of disk space. When it runs, open <code>http://localhost:8123</code> in your browser, create an account, and follow the setup. Then connect it to the broker:</p>
+<ol>
+<li>Go to <strong>Settings -&gt; Devices &amp; services</strong>, click <strong>Add integration</strong>, and choose <strong>MQTT</strong>.</li>
+<li>As <strong>Broker</strong>, enter your computer&#39;s address from lesson 1 (not <code>localhost</code>: inside its container, that&#39;s the container itself). <strong>Port</strong> <code>1883</code>, <strong>Username</strong> <code>camera</code>, <strong>Password</strong> <code>camera-pass</code>, then <strong>Submit</strong>.</li>
+</ol>
+<h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<p>If you opened a new terminal, load <code>camera.env</code> first. Then stop lesson 2&#39;s app, move to this lesson&#39;s folder, and build, install and start the app:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop iot_mqtt
+cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/03-home-assistant
+./build.sh
+cam.sh install build/IoT_3_Home_Assistant_1_0_2_aarch64.eap
+cam.sh start iot_ha
+cam.sh set iot_ha Username camera
+cam.sh set iot_ha Password camera-pass
+cam.sh set iot_ha BrokerHost 192.168.1.20</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=iot_mqtt&quot;
+cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/03-home-assistant
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_3_Home_Assistant_1_0_2_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=iot_ha&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode root.iot_ha.Username=camera \
+  --data-urlencode root.iot_ha.Password=camera-pass \
+  --data-urlencode root.iot_ha.BrokerHost=192.168.1.20</code></pre></div>
+</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<p>As in lesson 2, the first settings can take a minute or two to arrive after an install. The app&#39;s log:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>iot_ha[3479263]: Settings: BrokerHost=&#39;192.168.1.20&#39; BrokerPort=1883 Username=&#39;camera&#39; DeviceName=&#39;Axis camera&#39; TopicPrefix=&#39;camera1&#39; IntervalSeconds=10
+iot_ha[3479263]: Connected to tcp://192.168.1.20:1883
+iot_ha[3479263]: Published discovery for &#39;Axis camera&#39; to homeassistant/device/accc8e012345/config
+iot_ha[3479263]: Published camera1/readings {&quot;temperature&quot;:52.0,&quot;cpu_load&quot;:1.0,&quot;memory&quot;:86}
+iot_ha[3479263]: Published camera1/readings {&quot;temperature&quot;:53.0,&quot;cpu_load&quot;:1.15,&quot;memory&quot;:86}</code></pre></div>
+<p>In Home Assistant, go to <strong>Settings -&gt; Devices &amp; services -&gt; MQTT</strong>: there&#39;s a new device, <strong>Axis camera</strong>, made by Axis Communications, with three sensors: <strong>Temperature</strong>, <strong>CPU load</strong> and <strong>Memory</strong>. Open it, and the values update every ten seconds. Click a sensor to see its history as a graph.</p>
+<figure><img src="images/home-assistant.webp?v=6033f036c1" alt="The Axis camera device in Home Assistant: Device info by Axis Communications, through MQTT, and Sensors with CPU load 1.4, Memory 87 % and Temperature 52.0 °C" loading="lazy"><figcaption>The camera in Home Assistant</figcaption></figure>
+<p>Stop the app (<code>cam.sh&nbsp;stop&nbsp;iot_ha</code>): within a few seconds, the sensors show <strong>Unavailable</strong>. Start it again, and they come back.</p>
+<h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
+<p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/blob/main/lessons/03-home-assistant/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. Everything about MQTT is lesson 2&#39;s; this lesson adds JSON, and the discovery message.</p>
+<h3 id="1-json-with-jansson"><a class="anchor" href="#1-json-with-jansson" aria-hidden="true">#</a>1. JSON with Jansson</h3>
+<p><a href="https://jansson.readthedocs.io/" target="_blank" rel="noopener">Jansson</a> is a C library for JSON, and part of AXIS OS: add <code>jansson</code> to <code>PKGS</code> in the <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/blob/main/lessons/03-home-assistant/app/Makefile" target="_blank" rel="noopener"><code>Makefile</code></a>, and include <code>jansson.h</code>. The readings are now built with it:</p>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>json_t* readings = json_pack(&quot;{s:f, s:f, s:i}&quot;, &quot;temperature&quot;, read_temperature(), &quot;cpu_load&quot;,
+                             read_cpu_load(), &quot;memory&quot;, read_memory());
+char* json = json_dumps(readings, JSON_COMPACT | JSON_REAL_PRECISION(4));
+...
+free(json);
+json_decref(readings);</code></pre></div>
+<ul>
+<li><code>json_pack()</code> builds JSON from a format, like <code>printf</code>: <code>{</code> and <code>}</code> are an object, <code>s</code> a string (here, each key), <code>f</code> a number with decimals, <code>i</code> a whole number, <code>[</code> and <code>]</code> an array, and <code>o</code> a value you already built.</li>
+<li><code>json_dumps()</code> turns it into text. <code>JSON_REAL_PRECISION(4)</code> rounds the numbers to four digits, so <code>1.4</code> isn&#39;t written as <code>1.3999999999999999</code>.</li>
+<li>Free what you get: <code>free()</code> for the text, <code>json_decref()</code> for the JSON value.</li>
+</ul>
+<p>Building JSON with a library instead of <code>printf</code> means quotes and special characters in names are always escaped correctly.</p>
+<h3 id="2-one-sensor"><a class="anchor" href="#2-one-sensor" aria-hidden="true">#</a>2. One sensor</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>static json_t* sensor(const char* key, const char* name, const char* unit) {
+    ...
+    json_t* component = json_pack(&quot;{s:s, s:s, s:s, s:s, s:s}&quot;, &quot;platform&quot;, &quot;sensor&quot;,
+                                  &quot;name&quot;, name, &quot;unique_id&quot;, unique_id,
+                                  &quot;state_class&quot;, &quot;measurement&quot;, &quot;value_template&quot;, value);</code></pre></div>
+<p>Each sensor has:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Here</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>platform</code></td>
+<td><code>sensor</code></td>
+<td>The kind of entity: a sensor shows a value</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><code>Temperature</code></td>
+<td>What Home Assistant calls it</td>
+</tr>
+<tr>
+<td><code>unique_id</code></td>
+<td><code>accc8e012345_temperature</code></td>
+<td>Never changes, so Home Assistant keeps its history and your changes to it</td>
+</tr>
+<tr>
+<td><code>state_class</code></td>
+<td><code>measurement</code></td>
+<td>A value that goes up and down, so Home Assistant keeps statistics and draws graphs</td>
+</tr>
+<tr>
+<td><code>value_template</code></td>
+<td><code>{{ value_json.temperature }}</code></td>
+<td>Which field of the readings JSON is its value</td>
+</tr>
+<tr>
+<td><code>unit_of_measurement</code></td>
+<td><code>°C</code></td>
+<td>The unit to show</td>
+</tr>
+</tbody></table>
+<p>The temperature also gets <code>&quot;device_class&quot;: &quot;temperature&quot;</code>, so Home Assistant shows it with a thermometer, and can convert it to °F.</p>
+<h3 id="3-the-discovery-message"><a class="anchor" href="#3-the-discovery-message" aria-hidden="true">#</a>3. The discovery message</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>json_t* config = json_pack(
+    &quot;{s:{s:[s], s:s, s:s}, s:{s:s, s:s}, s:s, s:s, s:i, s:{s:o, s:o, s:o}}&quot;,
+    &quot;device&quot;, &quot;identifiers&quot;, identifier, &quot;name&quot;, app.device_name, &quot;manufacturer&quot;, &quot;Axis Communications&quot;,
+    &quot;origin&quot;, &quot;name&quot;, APP_NAME, &quot;sw_version&quot;, APP_VERSION,
+    &quot;state_topic&quot;, state, &quot;availability_topic&quot;, status, &quot;qos&quot;, 1,
+    &quot;components&quot;, &quot;temperature&quot;, temperature, &quot;cpu_load&quot;, sensor(...), &quot;memory&quot;, sensor(...));</code></pre></div>
+<p>The result, formatted:</p>
+<div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>{
+  &quot;device&quot;: { &quot;identifiers&quot;: [&quot;axis_accc8e012345&quot;], &quot;name&quot;: &quot;Axis camera&quot;, &quot;manufacturer&quot;: &quot;Axis Communications&quot; },
+  &quot;origin&quot;: { &quot;name&quot;: &quot;iot_ha&quot;, &quot;sw_version&quot;: &quot;1.0.1&quot; },
+  &quot;state_topic&quot;: &quot;camera1/readings&quot;,
+  &quot;availability_topic&quot;: &quot;camera1/status&quot;,
+  &quot;qos&quot;: 1,
+  &quot;components&quot;: {
+    &quot;temperature&quot;: { &quot;platform&quot;: &quot;sensor&quot;, &quot;name&quot;: &quot;Temperature&quot;, &quot;unique_id&quot;: &quot;accc8e012345_temperature&quot;, &quot;...&quot;: &quot;...&quot; },
+    &quot;cpu_load&quot;: { &quot;...&quot;: &quot;...&quot; },
+    &quot;memory&quot;: { &quot;...&quot;: &quot;...&quot; }
+  }
+}</code></pre></div>
+<ul>
+<li><code>device</code> groups the sensors into one device in Home Assistant.</li>
+<li><code>origin</code> says which software made the message, which Home Assistant asks for.</li>
+<li><code>state_topic</code> and <code>availability_topic</code> apply to every sensor: the values come from <code>camera1/readings</code>, and <code>online</code> or <code>offline</code> on <code>camera1/status</code> decides whether they are available.</li>
+</ul>
+<p>It&#39;s published <strong>retained</strong>, so the broker gives it to Home Assistant whenever Home Assistant restarts.</p>
+<p>To see the message yourself, subscribe to it: <code>docker exec mosquitto mosquitto_sub -u camera -P camera-pass -t &#39;homeassistant/#&#39; -v</code>.</p>
+<h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
+<ol>
+<li><strong>Rename it.</strong> Set <code>DeviceName</code> to <code>Front&nbsp;door</code>. What changes in Home Assistant, and what stays?</li>
+<li><strong>Uptime.</strong> Add the uptime, in seconds, to the readings, and a fourth sensor with <code>&quot;device_class&quot;: &quot;duration&quot;</code> and <code>&quot;unit_of_measurement&quot;: &quot;s&quot;</code>.</li>
+<li><strong>A second camera.</strong> Install the app on another camera, with <code>TopicPrefix</code> <code>camera2</code>. It appears as its own device, because its network address differs.</li>
+<li><strong>Remove it.</strong> Publish an empty retained message to the discovery topic: <code>docker exec mosquitto mosquitto_pub -u camera -P camera-pass -r -t homeassistant/device/&lt;id&gt;/config -n</code>. The device disappears from Home Assistant.</li>
+</ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>What does lessons/03-home-assistant/app/main.c publish so that Home Assistant creates the device and its sensors by itself?</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 2 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/03-home-assistant, add the camera&#39;s uptime in seconds to the readings, and a fourth Home Assistant sensor for it with device_class duration and unit s. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>The discovery message is built with Jansson, like the rest, and the new sensor&#39;s <code>value_template</code> reads the field the readings message really contains.</li>
+<li>If the uptime can&#39;t be read, the other readings are still sent. In our tests the assistant skipped the whole message instead.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Home Assistant shows the Uptime sensor as Unavailable. Here is the readings message from mosquitto_sub:
+&lt;paste the message&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> The discovery message got the new sensor with <code>&quot;device_class&quot;:&quot;duration&quot;</code>, and the readings included the uptime.</p>
+</div>
+<h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
+<details>
+<summary>No device appears in Home Assistant</summary><p>Check that the MQTT integration in Home Assistant is connected to the same broker as the app, and that the app&#39;s log says <code>Published&nbsp;discovery</code>. Subscribe to <code>homeassistant/#</code> with <code>mosquitto_sub</code> to see whether the message reached the broker.</p>
+</details><details>
+<summary>Home Assistant can't connect to the broker</summary><p>Check the address, port, user name and password in the MQTT integration. If your computer&#39;s address doesn&#39;t work from inside the Home Assistant container, try <code>host.docker.internal</code> (Docker Desktop) or <code>host.containers.internal</code> (Podman) as the broker: both mean &quot;the computer this container runs on&quot;.</p>
+</details><details>
+<summary>The sensors show <b>Unavailable</b></summary><p><code>camera1/status</code> isn&#39;t <code>online</code>: the app isn&#39;t connected. Check its log.</p>
+</details><details>
+<summary>The sensors show <b>Unknown</b></summary><p>No readings have arrived yet: wait for the next one. If it stays, check that <code>TopicPrefix</code> hasn&#39;t changed since the discovery message was sent; restarting the app sends it again.</p>
+</details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<p>Home Assistant can see the camera; in <a href="../04-commands/">lesson 4</a> it starts telling the camera what to do.</p>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a class="prev" href="../02-mqtt-client/"><small>Previous</small>Your own MQTT client</a>
+        <a class="next" href="../04-commands/"><small>Next</small>Commands from Home Assistant</a>
+      </nav>
+    </article>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="../assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>

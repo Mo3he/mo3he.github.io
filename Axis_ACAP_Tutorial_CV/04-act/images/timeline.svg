@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="A timeline. Top: the frames in which the app sees a person, with a short gap while the person is hidden. Middle: the Object present event switches on as soon as the person appears, stays on through the gap, and switches off HoldSeconds after the person leaves. Bottom: a rule's action runs exactly while the event is on.">
+  <style>
+    .frame { fill: #eef1f6; stroke: #c9cfd8; stroke-width: 1.5; }
+    .box { fill: #ffffff; stroke: #c9cfd8; stroke-width: 1.5; }
+    .t { fill: #1a1d27; font-weight: 700; font-size: 16px; }
+    .s { fill: #5f6577; font-size: 13.5px; }
+    .k { fill: #5f6577; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+    .c { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    .route-page { stroke: #15803d; fill: none; stroke-width: 2.5; }
+    .page-text { fill: #15803d; font-weight: 600; }
+    .head-page { fill: #15803d; }
+    .on { fill: #15803d; }
+    .on-soft { fill: #15803d; fill-opacity: .14; stroke: #15803d; stroke-width: 1.5; }
+    .guide { stroke: #5f6577; stroke-width: 1.2; stroke-dasharray: 4 4; fill: none; }
+    .axis { stroke: #c9cfd8; stroke-width: 1.5; }
+  </style>
+  <defs>
+    <marker id="ht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="860" height="318" rx="18"/>
+  <text class="k" x="32" y="40">TIME &#8594;</text>
+
+  <text class="t" x="32" y="98">Person seen</text>
+  <text class="s" x="32" y="117">each mark is a frame</text>
+  <rect class="box" x="234" y="88" width="9" height="24" rx="2"/><rect class="box" x="249" y="88" width="9" height="24" rx="2"/><rect class="box" x="264" y="88" width="9" height="24" rx="2"/><rect class="box" x="279" y="88" width="9" height="24" rx="2"/><rect class="box" x="294" y="88" width="9" height="24" rx="2"/><rect class="box" x="309" y="88" width="9" height="24" rx="2"/><rect class="box" x="324" y="88" width="9" height="24" rx="2"/><rect class="on" x="339" y="88" width="9" height="24" rx="2"/><rect class="on" x="354" y="88" width="9" height="24" rx="2"/><rect class="on" x="369" y="88" width="9" height="24" rx="2"/><rect class="on" x="384" y="88" width="9" height="24" rx="2"/><rect class="on" x="399" y="88" width="9" height="24" rx="2"/><rect class="on" x="414" y="88" width="9" height="24" rx="2"/><rect class="on" x="429" y="88" width="9" height="24" rx="2"/><rect class="on" x="444" y="88" width="9" height="24" rx="2"/><rect class="on" x="459" y="88" width="9" height="24" rx="2"/><rect class="on" x="474" y="88" width="9" height="24" rx="2"/><rect class="on" x="489" y="88" width="9" height="24" rx="2"/><rect class="box" x="504" y="88" width="9" height="24" rx="2"/><rect class="box" x="519" y="88" width="9" height="24" rx="2"/><rect class="box" x="534" y="88" width="9" height="24" rx="2"/><rect class="on" x="549" y="88" width="9" height="24" rx="2"/><rect class="on" x="564" y="88" width="9" height="24" rx="2"/><rect class="on" x="579" y="88" width="9" height="24" rx="2"/><rect class="on" x="594" y="88" width="9" height="24" rx="2"/><rect class="on" x="609" y="88" width="9" height="24" rx="2"/><rect class="on" x="624" y="88" width="9" height="24" rx="2"/><rect class="on" x="639" y="88" width="9" height="24" rx="2"/><rect class="box" x="654" y="88" width="9" height="24" rx="2"/><rect class="box" x="669" y="88" width="9" height="24" rx="2"/><rect class="box" x="684" y="88" width="9" height="24" rx="2"/><rect class="box" x="699" y="88" width="9" height="24" rx="2"/><rect class="box" x="714" y="88" width="9" height="24" rx="2"/><rect class="box" x="729" y="88" width="9" height="24" rx="2"/><rect class="box" x="744" y="88" width="9" height="24" rx="2"/><rect class="box" x="759" y="88" width="9" height="24" rx="2"/><rect class="box" x="774" y="88" width="9" height="24" rx="2"/><rect class="box" x="789" y="88" width="9" height="24" rx="2"/><rect class="box" x="804" y="88" width="9" height="24" rx="2"/><rect class="box" x="819" y="88" width="9" height="24" rx="2"/><rect class="box" x="834" y="88" width="9" height="24" rx="2"/>
+  <text class="s" x="337" y="136">walks in</text>
+  <text class="s" x="522" y="136" text-anchor="middle">hidden</text>
+  <text class="s" x="657" y="136">leaves</text>
+
+  <line class="guide" x1="330" y1="80" x2="330" y2="292"/>
+  <line class="guide" x1="650" y1="80" x2="650" y2="212"/>
+  <line class="guide" x1="770" y1="160" x2="770" y2="292"/>
+
+  <text class="t" x="32" y="182">Object present</text>
+  <text class="s" x="32" y="201">the app's event</text>
+  <line class="axis" x1="230" y1="205" x2="850" y2="205"/>
+  <path class="route-page" d="M230 205 H330 V168 H770 V205 H850"/>
+  <text class="s page-text" x="338" y="161">ON at once</text>
+  <text class="s page-text" x="522" y="161" text-anchor="middle">stays ON</text>
+  <text class="s page-text" x="778" y="197">OFF</text>
+  <path class="route-page" d="M653 226 H767" marker-start="url(#ht)" marker-end="url(#ht)" style="stroke-width:1.8"/>
+  <text class="s c" x="710" y="244" text-anchor="middle">HoldSeconds</text>
+
+  <text class="t" x="32" y="278">Your rule</text>
+  <text class="s" x="32" y="297">for example, record</text>
+  <rect class="on-soft" x="330" y="262" width="440" height="30" rx="8"/>
+  <text class="s page-text" x="550" y="282" text-anchor="middle">the action runs while the event is ON</text>
+</svg>

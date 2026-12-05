@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Inside the camera, your app sends Reading and Hot events to the camera's MQTT client. The client publishes them over the network to the Mosquitto broker on your computer, which passes them on to mosquitto_sub, subscribed to every topic.">
+  <style>
+    .frame { fill: #eef1f6; stroke: #c9cfd8; stroke-width: 1.5; }
+    .box { fill: #ffffff; stroke: #c9cfd8; stroke-width: 1.5; }
+    .t { fill: #1a1d27; font-weight: 700; font-size: 16px; }
+    .s { fill: #5f6577; font-size: 13.5px; }
+    .k { fill: #5f6577; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+    .c { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    .route-page { stroke: #15803d; fill: none; stroke-width: 2.5; }
+    .route-api { stroke: #2563eb; fill: none; stroke-width: 2.5; }
+    .page-text { fill: #15803d; font-weight: 600; }
+    .api-text { fill: #2563eb; font-weight: 600; }
+    .head-page { fill: #15803d; }
+    .head-api { fill: #2563eb; }
+  </style>
+  <defs>
+    <marker id="hi1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="hi2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="420" height="276" rx="18"/>
+  <text class="k" x="32" y="40">AXIS CAMERA</text>
+
+  <rect class="box" x="30" y="70" width="140" height="190" rx="12"/>
+  <text class="t" x="100" y="112" text-anchor="middle">Your app</text>
+  <text class="s c" x="100" y="136" text-anchor="middle">iot_events</text>
+  <text class="s" x="100" y="176" text-anchor="middle">reads the</text>
+  <text class="s" x="100" y="194" text-anchor="middle">temperature,</text>
+  <text class="s" x="100" y="212" text-anchor="middle">load, memory</text>
+
+  <rect class="box" x="270" y="70" width="140" height="190" rx="12"/>
+  <text class="t" x="340" y="112" text-anchor="middle">MQTT</text>
+  <text class="t" x="340" y="132" text-anchor="middle">client</text>
+  <text class="s" x="340" y="168" text-anchor="middle">built into</text>
+  <text class="s" x="340" y="186" text-anchor="middle">AXIS OS</text>
+
+  <rect class="frame" x="450" y="12" width="420" height="276" rx="18"/>
+  <text class="k" x="472" y="40">YOUR COMPUTER</text>
+
+  <rect class="box" x="490" y="70" width="130" height="190" rx="12"/>
+  <text class="t" x="555" y="112" text-anchor="middle">Broker</text>
+  <text class="s" x="555" y="136" text-anchor="middle">Mosquitto,</text>
+  <text class="s" x="555" y="154" text-anchor="middle">in a container</text>
+  <text class="s c" x="555" y="194" text-anchor="middle">port 1883</text>
+
+  <rect class="box" x="720" y="70" width="135" height="190" rx="12"/>
+  <text class="t" x="787" y="112" text-anchor="middle">Subscriber</text>
+  <text class="s c" x="787" y="136" text-anchor="middle">mosquitto_sub</text>
+  <text class="s" x="787" y="176" text-anchor="middle">prints every</text>
+  <text class="s" x="787" y="194" text-anchor="middle">message</text>
+
+  <path class="route-api" d="M170 165 H268" marker-end="url(#hi2)"/>
+  <text class="s api-text" x="219" y="142" text-anchor="middle">1. events</text>
+  <text class="s api-text c" x="219" y="190" text-anchor="middle">Reading</text>
+  <text class="s api-text c" x="219" y="206" text-anchor="middle">Hot</text>
+
+  <path class="route-page" d="M410 165 H488" marker-end="url(#hi1)"/>
+  <text class="s page-text" x="449" y="142" text-anchor="middle">2. publish</text>
+  <text class="s page-text" x="449" y="190" text-anchor="middle">over the</text>
+  <text class="s page-text" x="449" y="206" text-anchor="middle">network</text>
+
+  <path class="route-page" d="M620 165 H718" marker-end="url(#hi1)"/>
+  <text class="s page-text" x="670" y="142" text-anchor="middle">3. pass on</text>
+</svg>

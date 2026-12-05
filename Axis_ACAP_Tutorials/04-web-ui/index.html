@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A web page for your app | ACAP Foundations</title>
+  <meta name="description" content="Serve your own web page from the camera, and give it a small API that runs inside your app, safely behind the camera&#39;s login.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorials/04-web-ui/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorials/04-web-ui/">
+  <meta property="og:title" content="A web page for your app | ACAP Foundations">
+  <meta property="og:description" content="Serve your own web page from the camera, and give it a small API that runs inside your app, safely behind the camera&#39;s login.">
+  <meta property="og:image" content="https://axis.mohome.net/og-learn-acap">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="../">&larr; ACAP Foundations</a>
+    <div class="links">
+      
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="lesson-hero">
+    <div class="kicker"><span class="k">ACAP Foundations &middot; Lesson 4</span></div>
+    <h1>A web page for your app</h1>
+    <p>Serve your own web page from the camera, and give it a small API that runs inside your app, safely behind the camera&#39;s login.</p>
+    <div class="facts"><span>&#9201; 40 minutes</span><span>Needs: Lesson 2</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/tree/main/lessons/04-web-ui" target="_blank" rel="noopener">Code on GitHub</a></div>
+  </header>
+  </div></div>
+  <main class="wrap lesson">
+    <aside class="lesson-nav" aria-label="Lessons">
+      <a class="track-home" href=".././">ACAP Foundations</a>
+      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li class="current"><a href="../04-web-ui/" aria-current="page"><span class="num">4</span>A web page for your app</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li><li><a href="../06-ai/"><span class="num">6</span>Code with an AI assistant</a></li></ol>
+    </aside>
+    <article class="prose">
+<h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
+<ul>
+<li>How the camera serves your app&#39;s static files (HTML, JavaScript, CSS)</li>
+<li>How to add a live <strong>API</strong> to your app with the camera&#39;s <strong>reverse proxy</strong>, so the camera handles login and HTTPS for you</li>
+<li>How the page and the app talk to each other with <code>fetch</code> and JSON</li>
+<li>Why your app should never open a port to the network itself</li>
+</ul>
+<h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
+<p>Parameters (lesson 2) get you a settings form for free. When you want more, like live status, buttons, charts or a custom layout, your app ships its own web page.</p>
+<p>That takes two pieces:</p>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 475" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="The browser talks only to the camera's web server. Requests for the page are answered from the app's web files. Requests to the API are passed to your app on 127.0.0.1 port 2300, but only after the login check. The network cannot reach port 2300 directly.">
+  
+  <defs>
+    <marker id="hp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+
+  <!-- Browser -->
+  <rect class="box" x="20" y="160" width="140" height="120" rx="12"/>
+  <text class="t" x="90" y="207" text-anchor="middle">Browser</text>
+  <text class="s" x="90" y="230" text-anchor="middle">your page and</text>
+  <text class="s" x="90" y="248" text-anchor="middle">its JavaScript</text>
+
+  <!-- Camera -->
+  <rect class="frame" x="300" y="20" width="560" height="380" rx="18"/>
+  <text class="k" x="322" y="48">AXIS CAMERA</text>
+
+  <!-- Web server -->
+  <rect class="box" x="325" y="140" width="180" height="160" rx="12"/>
+  <text class="t" x="415" y="178" text-anchor="middle">Camera web server</text>
+  <text class="s" x="415" y="203" text-anchor="middle">HTTPS and users,</text>
+  <text class="s" x="415" y="221" text-anchor="middle">built into AXIS OS</text>
+  <g transform="translate(402 238)">
+    <rect class="lock" x="0" y="11" width="26" height="20" rx="4"/>
+    <path class="lock" d="M5 11V7a8 8 0 0 1 16 0v4"/>
+  </g>
+  <text class="s" x="415" y="288" text-anchor="middle">checks the login</text>
+
+  <!-- Web files -->
+  <rect class="box" x="610" y="60" width="230" height="110" rx="12"/>
+  <text class="t" x="628" y="94">Your web files</text>
+  <text class="s c" x="628" y="118">app/html/index.html</text>
+  <text class="s" x="628" y="142">sent as they are; your</text>
+  <text class="s" x="628" y="160">app doesn't need to run</text>
+
+  <!-- Your app -->
+  <rect class="box" x="610" y="240" width="230" height="130" rx="12"/>
+  <text class="t" x="628" y="274">Your app (main.c)</text>
+  <text class="s" x="628" y="298">a small web server on</text>
+  <text class="s c" x="628" y="318">127.0.0.1:2300</text>
+  <text class="s" x="628" y="342">only reachable from</text>
+  <text class="s" x="628" y="360">inside the camera</text>
+
+  <!-- Route 1: the page -->
+  <path class="route-page" d="M160 195 H325" marker-end="url(#hp)"/>
+  <path class="route-page" d="M505 185 C555 185 555 115 610 115" marker-end="url(#hp)"/>
+  <text class="c page-text" x="242" y="184" text-anchor="middle">…/index.html</text>
+  <text class="s page-text" x="545" y="128" text-anchor="end">the page</text>
+
+  <!-- Route 2: the API -->
+  <path class="route-api" d="M160 245 H325" marker-end="url(#ha)"/>
+  <path class="route-api" d="M505 255 C555 255 555 305 610 305" marker-end="url(#ha)"/>
+  <text class="c api-text" x="242" y="267" text-anchor="middle">…/api/status</text>
+  <text class="s api-text" x="598" y="334" text-anchor="end">API calls</text>
+
+  <!-- Blocked direct access -->
+  <path class="blocked" d="M90 280 V435 H725 V370"/>
+  <g transform="translate(420 435)">
+    <circle r="13" fill="#dc2626"/>
+    <path d="M-5 -5 5 5M5 -5 -5 5" stroke="#fff" stroke-width="2.4"/>
+  </g>
+  <text class="s blocked-text" x="450" y="463">no direct access: port 2300 isn't open to the network</text>
+</svg>
+</figure>
+<ol>
+<li><strong>Static files</strong> in <code>app/html/</code> are served by the camera itself. The manifest&#39;s <code>settingPage</code> makes the app&#39;s <strong>Open</strong> button point at <code>index.html</code>.</li>
+<li><strong>The API</strong> is a tiny web server inside your app, listening only on <code>127.0.0.1</code> (the camera itself). The camera&#39;s <strong>reverse proxy</strong> forwards <code>/local/tut_webui/api/...</code> to it, <strong>but only after the user has logged in</strong> with the right access level.</li>
+</ol>
+<div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>&quot;configuration&quot;: {
+  &quot;settingPage&quot;: &quot;index.html&quot;,
+  &quot;reverseProxy&quot;: [
+    { &quot;apiPath&quot;: &quot;api&quot;, &quot;target&quot;: &quot;http://localhost:2300&quot;, &quot;access&quot;: &quot;admin&quot; }
+  ]
+}</code></pre></div>
+<div class="callout important"><strong>Important</strong><p><strong>Listen on 127.0.0.1, never on all interfaces.</strong> Because your server is only reachable through the camera&#39;s proxy, you get the camera&#39;s login, users, HTTPS certificates and brute-force protection for free. An app that opens its own port to the network has to do all of that itself, and usually doesn&#39;t.</p>
+</div>
+<h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/04-web-ui
+./build.sh
+cam.sh install build/Tutorial_Web_UI_1_0_1_aarch64.eap
+cam.sh start tut_webui</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/04-web-ui
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Web_UI_1_0_1_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=tut_webui&quot;</code></pre></div>
+</div></div><p>Now go to <strong>Apps</strong> on the camera&#39;s web page and click <strong>Open</strong> on <strong>Tutorial Web UI</strong>. The <strong>Open</strong> button is there because the manifest has a <code>settingPage</code>.</p>
+<figure><img src="images/app-card.webp?v=81ef92de8c" alt="Tutorial Web UI in the Apps list, running, with an Open button" loading="lazy"></figure>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<p>A small page with the app&#39;s uptime, a click counter and its message.</p>
+<figure><img src="images/page.webp?v=537089df2d" alt="The Tutorial Web UI page showing uptime, two clicks and the message, with Click me and Save buttons" loading="lazy"></figure>
+<p>Click <strong>Click me</strong> and the counter goes up; type a new message and click <strong>Save</strong>. The page refreshes itself every two seconds.</p>
+<p>Try the API directly, too:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/local/tut_webui/api/status&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -X POST &quot;http://$CAM/local/tut_webui/api/click&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -X POST --data &#39;Saved from curl&#39; \
+  &quot;http://$CAM/local/tut_webui/api/message&quot;</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>{&quot;uptime&quot;: 3, &quot;clicks&quot;: 0, &quot;message&quot;: &quot;Hello from the web UI lesson&quot;}
+{&quot;uptime&quot;: 3, &quot;clicks&quot;: 1, &quot;message&quot;: &quot;Hello from the web UI lesson&quot;}
+{&quot;ok&quot;: true}</code></pre></div>
+<p>And without logging in:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl -s -o /dev/null -w &#39;%{http_code}\n&#39; &quot;http://$CAM/local/tut_webui/api/status&quot;</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>401</code></pre></div>
+<p>The camera refused the request before it ever reached your app. That&#39;s the reverse proxy doing its job.</p>
+<h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
+<h3 id="the-page"><a class="anchor" href="#the-page" aria-hidden="true">#</a>The page</h3>
+<p><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/04-web-ui/app/html/index.html" target="_blank" rel="noopener"><code>app/html/index.html</code></a> is plain HTML and JavaScript, with no framework. The important detail is that it uses <strong>relative</strong> URLs:</p>
+<div class="code"><span class="lang">js</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>const response = await fetch(&quot;api/&quot; + path, options);</code></pre></div>
+<p>The page lives at <code>/local/tut_webui/index.html</code>, so <code>api/status</code> resolves to <code>/local/tut_webui/api/status</code>, which the camera forwards to the app. The browser already has the login session, so <code>fetch</code> needs no credentials.</p>
+<h3 id="the-server"><a class="anchor" href="#the-server" aria-hidden="true">#</a>The server</h3>
+<p><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/04-web-ui/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a> uses GLib&#39;s <code>GSocketService</code>, which plugs into the same main loop as the timers and callbacks from lesson 2:</p>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>GSocketService* service = g_socket_service_new();
+GInetAddress* loopback  = g_inet_address_new_loopback(G_SOCKET_FAMILY_IPV4);
+GSocketAddress* address = g_inet_socket_address_new(loopback, PORT);
+g_socket_listener_add_address(G_SOCKET_LISTENER(service), address, G_SOCKET_TYPE_STREAM,
+                              G_SOCKET_PROTOCOL_TCP, NULL, NULL, &amp;error);
+g_signal_connect(service, &quot;incoming&quot;, G_CALLBACK(on_request), &amp;app);
+g_socket_service_start(service);</code></pre></div>
+<p>For each connection, <code>on_request</code> reads the request, looks at the method and path, and writes a response:</p>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>if (g_str_equal(method, &quot;GET&quot;) &amp;&amp; g_str_has_suffix(path, &quot;/status&quot;)) {
+    send_status(app, out);
+} else if (g_str_equal(method, &quot;POST&quot;) &amp;&amp; g_str_has_suffix(path, &quot;/click&quot;)) {
+    app-&gt;clicks++;
+    send_status(app, out);
+}</code></pre></div>
+<p>Matching on the <em>end</em> of the path keeps it working whatever prefix the proxy forwards.</p>
+<div class="callout note"><strong>Note</strong><p>This hand-written server is deliberately small so you can read all of it. It handles one short request at a time, which is plenty for a settings page. For bigger APIs, use an HTTP library; the official examples use <a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/web-server" target="_blank" rel="noopener">CivetWeb</a>.</p>
+</div>
+<h3 id="saving-a-message-as-a-parameter"><a class="anchor" href="#saving-a-message-as-a-parameter" aria-hidden="true">#</a>Saving a message as a parameter</h3>
+<p><code>save_message</code> stores the text with <code>ax_parameter_set</code>, so it survives restarts and also shows up in the regular <strong>Settings</strong> form. It replaces line breaks with spaces first, because a parameter with a line break makes the next app upgrade fail.</p>
+<h3 id="building-json-safely"><a class="anchor" href="#building-json-safely" aria-hidden="true">#</a>Building JSON safely</h3>
+<p><code>json_string()</code> escapes quotes, backslashes and control characters. Never paste user text straight into JSON, or one <code>&quot;</code> in a message breaks your page.</p>
+<h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
+<ol>
+<li><strong>A reset button.</strong> Add <code>POST&nbsp;api/reset</code>, which sets <code>clicks</code> back to 0, and a button for it on the page.</li>
+<li><strong>Show the camera&#39;s time.</strong> Add the current time to <code>api/status</code> with <code>g_date_time_new_now_local()</code> and <code>g_date_time_format()</code>, and show it on the page.</li>
+<li><strong>Operator access.</strong> Change <code>&quot;access&quot;:&nbsp;&quot;admin&quot;</code> to <code>&quot;operator&quot;</code> and log in with an operator account. What can that user do now? Which access level would you choose for a page that only <em>shows</em> data?</li>
+<li><strong>Dark mode.</strong> The page already follows the computer&#39;s light or dark preference with <code>prefers-color-scheme</code>. Change the colors to match your taste.</li>
+</ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="../06-ai/">Lesson 6</a> sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven&#39;t done it yet, come back to this section afterwards. The prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/04-web-ui, follow a click on the page&#39;s button from the browser to main.c and back. Which URL does the page call, and why doesn&#39;t it start with a slash?</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/04-web-ui, add POST api/reset, which sets the click counter back to 0, and a Reset button on the page that calls it. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>The page calls <code>api/reset</code>, without a leading slash. Behind the camera&#39;s reverse proxy, <code>/api/reset</code> would go to the camera&#39;s own web server, not to your app.</li>
+<li>Only <code>POST</code> resets the counter. In our test a <code>GET</code> of <code>api/reset</code> answered 404, as it should.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The Reset button does nothing. The browser&#39;s developer tools (F12 -&gt; Network) show this request and answer:
+&lt;paste the request URL, status and response&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot added the handler and the button. We clicked twice and reset with curl: the counter went 1, 2, 0.</p>
+</div>
+<h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
+<details>
+<summary>The page says "The app did not answer: 503"</summary><p>The camera couldn&#39;t reach your app on port 2300. Check that the app is running, and look for <code>Could not listen on 127.0.0.1:2300</code> in its log: another app may already use that port. Pick a different port in both <code>main.c</code> and the manifest.</p>
+</details><details>
+<summary>The page shows, but the API returns 404</summary><p>The <code>apiPath</code> in the manifest and the path in <code>fetch</code> must match (<code>api</code> here). Check also that the app handles the path: it answers <code>404&nbsp;not&nbsp;found</code> for anything else.</p>
+</details><details>
+<summary>There's no Open button</summary><p><code>settingPage</code> must name a file that exists in <code>app/html/</code>. Rebuild after adding it.</p>
+</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<p>Axis&#39;s own example code for the same thing, to compare with:</p>
+<ul>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/web-server" target="_blank" rel="noopener"><code>web-server</code></a>: a web server behind the camera&#39;s reverse proxy.</li>
+</ul>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<p>Your app now has everything a real product needs: settings, events and a web interface. The last foundations lesson, <a href="../05-debugging/">lesson 5</a>, is about what to do when it doesn&#39;t work.</p>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a class="prev" href="../03-events/"><small>Previous</small>Events the camera can act on</a>
+        <a class="next" href="../05-debugging/"><small>Next</small>Debugging</a>
+      </nav>
+    </article>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="../assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>

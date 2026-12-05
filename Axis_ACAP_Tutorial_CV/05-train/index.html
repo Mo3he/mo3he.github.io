@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Train your own detector | Computer Vision</title>
+  <meta name="description" content="Train a YOLOv5 object detector on your own pictures, on your own computer, and run it on the camera&#39;s AI accelerator. Start with a ready-made hard hat dataset.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/05-train/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/05-train/">
+  <meta property="og:title" content="Train your own detector | Computer Vision">
+  <meta property="og:description" content="Train a YOLOv5 object detector on your own pictures, on your own computer, and run it on the camera&#39;s AI accelerator. Start with a ready-made hard hat dataset.">
+  <meta property="og:image" content="https://axis.mohome.net/og-learn-acap">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="../">&larr; Computer Vision</a>
+    <div class="links">
+      <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="lesson-hero">
+    <div class="kicker"><span class="k">Computer Vision &middot; Lesson 5</span></div>
+    <h1>Train your own detector</h1>
+    <p>Train a YOLOv5 object detector on your own pictures, on your own computer, and run it on the camera&#39;s AI accelerator. Start with a ready-made hard hat dataset.</p>
+    <div class="facts"><span>&#9201; 1 to 2 hours, mostly waiting for training</span><span>Needs: Lesson 3</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/tree/main/lessons/05-train" target="_blank" rel="noopener">Code on GitHub</a></div>
+  </header>
+  </div></div>
+  <main class="wrap lesson">
+    <aside class="lesson-nav" aria-label="Lessons">
+      <a class="track-home" href=".././">Computer Vision</a>
+      <ol><li><a href="../01-frames/"><span class="num">1</span>Read video frames</a></li><li><a href="../02-classify/"><span class="num">2</span>Classify what the camera sees</a></li><li><a href="../03-detect/"><span class="num">3</span>Detect objects</a></li><li><a href="../04-act/"><span class="num">4</span>Act on what it sees</a></li><li class="current"><a href="../05-train/" aria-current="page"><span class="num">5</span>Train your own detector</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#the-files">The files</a></li><li><a href="#1-try-the-trained-sample">1. Try the trained sample</a></li><li><a href="#2-train-it-yourself">2. Train it yourself</a></li><li><a href="#3-use-your-own-pictures">3. Use your own pictures</a></li><li><a href="#what-train-sh-does-and-how-to-do-it-without-it">What train.sh does, and how to do it without it</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#licenses">Licenses</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li></ol>
+    </aside>
+    <article class="prose">
+<h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
+<ul>
+<li>What <strong>training</strong> a detector means, and why you start from a model that&#39;s already trained</li>
+<li>How to train <strong>YOLOv5</strong> for an ARTPEC-8 or ARTPEC-9 camera, in a container on your own computer</li>
+<li>How to read the training results: <strong>precision</strong>, <strong>recall</strong> and <strong>mAP</strong></li>
+<li>How to make a dataset from your own camera&#39;s pictures</li>
+<li>How an app reads YOLOv5&#39;s raw output: <strong>dequantize</strong>, <strong>filter</strong> and <strong>NMS</strong></li>
+</ul>
+<h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
+<p>Lesson 3&#39;s detector knows 80 everyday things. To find something else, such as a hard hat, a forklift or your cat, you <strong>train</strong> a model on pictures of it, with a box drawn around each one.</p>
+<p>Training from nothing needs huge datasets and days on a GPU. Instead you start from a model that has already learned to see shapes, edges and objects in general, and teach it your few classes. That&#39;s called <strong>transfer learning</strong>, and it works with a few hundred pictures and a laptop.</p>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 250" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Your labeled pictures are trained into a YOLOv5 model on your computer, exported as an 8-bit TFLite file, copied into the app, and run by the camera on its AI accelerator.">
+  
+  <defs>
+    <marker id="ht5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="20" width="860" height="215" rx="18"/>
+  <text class="k" x="32" y="48">YOUR COMPUTER (train.sh)</text>
+  <text class="k" x="698" y="48">AXIS CAMERA</text>
+
+  <rect class="box" x="30" y="75" width="150" height="120" rx="12"/>
+  <text class="t" x="105" y="108" text-anchor="middle">1. Pictures</text>
+  <text class="s" x="105" y="132" text-anchor="middle">with boxes drawn</text>
+  <text class="s" x="105" y="150" text-anchor="middle">around objects</text>
+  <text class="s c" x="105" y="176" text-anchor="middle">data/</text>
+
+  <rect class="box" x="220" y="75" width="190" height="120" rx="12"/>
+  <text class="t" x="315" y="108" text-anchor="middle">2. Train</text>
+  <text class="s" x="315" y="132" text-anchor="middle">YOLOv5 + Axis patch,</text>
+  <text class="s" x="315" y="150" text-anchor="middle">from Axis's checkpoint</text>
+  <text class="s c" x="315" y="176" text-anchor="middle">weights/best.pt</text>
+
+  <rect class="box" x="450" y="75" width="190" height="120" rx="12"/>
+  <text class="t" x="545" y="108" text-anchor="middle">3. Export</text>
+  <text class="s" x="545" y="132" text-anchor="middle">8-bit TFLite, plus</text>
+  <text class="s" x="545" y="150" text-anchor="middle">scale and labels</text>
+  <text class="s c" x="545" y="176" text-anchor="middle">out/&lt;chip&gt;.tflite</text>
+
+  <rect class="box" x="690" y="75" width="165" height="120" rx="12"/>
+  <text class="t" x="772" y="108" text-anchor="middle">4. Detect</text>
+  <text class="s" x="772" y="132" text-anchor="middle">app/model/ in the</text>
+  <text class="s" x="772" y="150" text-anchor="middle">package, on the DLPU</text>
+  <text class="s c" x="772" y="176" text-anchor="middle">cv_yolo</text>
+
+  <path class="route-page" d="M180 135 H218" marker-end="url(#ht5)"/>
+  <path class="route-page" d="M410 135 H448" marker-end="url(#ht5)"/>
+  <path class="route-page" d="M640 135 H688" marker-end="url(#ht5)"/>
+  <line class="guide" x1="665" y1="62" x2="665" y2="222"/>
+</svg>
+</figure>
+<h3 id="why-yolov5-and-why-per-chip"><a class="anchor" href="#why-yolov5-and-why-per-chip" aria-hidden="true">#</a>Why YOLOv5, and why per chip</h3>
+<p><strong>YOLOv5</strong> is a popular, well-documented family of detectors. Axis has tested it on its accelerators and provides:</p>
+<ul>
+<li>a small <strong>patch</strong> for the YOLOv5 code, one per chip. Both switch the activation to <code>ReLU6</code>, which the DLPU runs fast. The ARTPEC-9 patch also uses a 5x5 first layer; the ARTPEC-8 patch instead rounds every layer&#39;s width to a multiple of 12.</li>
+<li><strong>checkpoints</strong>: YOLOv5 models already trained on the COCO dataset with that patch, one per chip. These are the starting point for your training.</li>
+</ul>
+<p>So a model is trained for one chip. The app in this lesson carries one model for each, and picks the right one on the camera.</p>
+<h3 id="8-bits"><a class="anchor" href="#8-bits" aria-hidden="true">#</a>8 bits</h3>
+<p>The DLPU calculates with 8-bit integers, not the decimal numbers training uses. <strong>Exporting</strong> the model converts it, and records how to turn each 8-bit value back into a real number: <code>real = (byte - zero_point) * scale</code>. ARTPEC-8 needs one scale per tensor (<code>--per-tensor</code>), ARTPEC-9 can have one per channel, which is a little more accurate.</p>
+<h2 id="the-files"><a class="anchor" href="#the-files" aria-hidden="true">#</a>The files</h2>
+<ul class="tree" aria-label="Folder structure"><li class="folder" style="--d:0"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>05-train/</code></span><span class="tree-desc"></span></li><li class="folder" style="--d:1"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>train/</code></span><span class="tree-desc">the training kit, runs in a container</span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>train.sh</code></span><span class="tree-desc">./train.sh sample | prepare | train | export</span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>Dockerfile</code></span><span class="tree-desc">Python, PyTorch, TensorFlow and YOLOv5 (CPU only)</span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>steps.sh</code></span><span class="tree-desc">what each train.sh step runs, inside the container</span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>sample_data.py</code></span><span class="tree-desc">downloads the hard hat sample</span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>prepare_data.py</code></span><span class="tree-desc">turns your own labeled pictures into a dataset</span></li><li class="folder built" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>data/</code></span><span class="tree-desc">the dataset <em>created by the build</em></span></li><li class="folder built" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>runs/</code></span><span class="tree-desc">training results, per chip <em>created by the build</em></span></li><li class="folder built" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>out/</code></span><span class="tree-desc">the exported model files <em>created by the build</em></span></li><li class="folder" style="--d:1"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>app/</code></span><span class="tree-desc"></span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>main.c</code></span><span class="tree-desc">the detector app: YOLOv5 output parsing</span></li><li class="folder" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>model/</code></span><span class="tree-desc">artpec8/9.tflite, their .txt scales, labels.txt, YOLOv5_LICENSE.txt</span></li><li class="file" style="--d:1"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>build.sh</code></span><span class="tree-desc"></span></li><li class="file" style="--d:1"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>Dockerfile</code></span><span class="tree-desc"></span></li></ul>
+<p><code>app/model/</code> already holds models trained on the sample, so you can build and run the app first, and train later.</p>
+<h2 id="1-try-the-trained-sample"><a class="anchor" href="#1-try-the-trained-sample" aria-hidden="true">#</a>1. Try the trained sample</h2>
+<p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/05-train
+./build.sh
+cam.sh install build/CV_5_YOLO_1_0_1_aarch64.eap
+cam.sh start cv_yolo
+cam.sh follow cv_yolo</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/05-train
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/CV_5_YOLO_1_0_1_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=cv_yolo&quot;
+# cam.sh follow repeats this every 2 seconds and prints only new lines
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i cv_yolo</code></pre></div>
+</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv_yolo[562250]: Using larod device axis-a8-dlpu-tflite with model/artpec8.tflite
+cv_yolo[562250]: Loading model (the first load on a camera can take a minute)
+cv_yolo[562250]: Model loaded in 2682 ms
+cv_yolo[562250]: Model input 416x416 RGB
+cv_yolo[562250]: Output: 10647 candidates x (5 + 2 classes), scale 0.00524339, zero point 2
+cv_yolo[562250]: Frames: 416x416 NV12, row pitch 416
+cv_yolo[562250]: [79.0 ms] 0 objects: none above the minimum confidence</code></pre></div>
+<p>The sample model knows two classes: <code>hardhat</code>, and <code>no-hardhat</code> (a head without one). A person walking into view should show up as <code>no-hardhat</code>, and with a helmet on, as <code>hardhat</code>. Our test cameras look at empty rooms, so they log <code>0&nbsp;objects</code>. On our test cameras a frame takes about 34 ms on ARTPEC-9 and 80 to 110 ms on ARTPEC-8.</p>
+<h2 id="2-train-it-yourself"><a class="anchor" href="#2-train-it-yourself" aria-hidden="true">#</a>2. Train it yourself</h2>
+<p>The training kit runs in a container, like the build, so it works the same on Windows, Linux and macOS. It uses the processor, not a graphics card. On an Apple M4 Pro, training the sample takes about 20 minutes per chip; an older laptop may need an hour or more.</p>
+<div class="callout important"><strong>Important</strong><p>Give Docker or Podman enough of your computer: <strong>8 GB of memory or more</strong>, and as many CPUs as you can spare. On Linux they use the whole computer already. Otherwise:</p>
+<ul>
+<li><p><strong>macOS, Docker Desktop:</strong> <strong>Settings -&gt; Resources</strong>.</p>
+</li>
+<li><p><strong>macOS, Podman:</strong> <code>podman&nbsp;machine&nbsp;stop</code>, then <code>podman machine set --cpus 8 --memory 12288</code> and <code>podman&nbsp;machine&nbsp;start</code>.</p>
+</li>
+<li><p><strong>Windows</strong> (Docker Desktop or Podman, both in WSL 2): WSL decides. Create or edit <code>%UserProfile%\.wslconfig</code> with these two lines, then run <code>wsl&nbsp;--shutdown</code> in PowerShell and start Ubuntu again:</p>
+<div class="code"><span class="lang">ini</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>[wsl2]
+memory=12GB</code></pre></div>
+</li>
+</ul>
+</div>
+<h3 id="get-the-sample-data"><a class="anchor" href="#get-the-sample-data" aria-hidden="true">#</a>Get the sample data</h3>
+<p>The first time you run <code>train.sh</code>, it builds the training image: it downloads about 3 GB, and takes from a few minutes to half an hour depending on your connection.</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd train
+./train.sh sample</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Downloading the sample dataset (115 MB)...
+480 training and 120 validation pictures in data/
+Objects: hardhat 1422, no-hardhat 275</code></pre></div>
+<p>The sample is a random 600 of the 2001 pictures in the test part of the <a href="https://universe.roboflow.com/roboflow-universe-projects/hard-hats-fhbh5" target="_blank" rel="noopener">Hard Hats dataset</a> by Roboflow Universe Projects, under CC BY 4.0. Each picture in <code>data/images/</code> has a label file in <code>data/labels/</code> with one line per object:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>0 0.358203 0.360547 0.132031 0.239844</code></pre></div>
+<p>That&#39;s the class (0 is <code>hardhat</code>), then the box&#39;s center x and y, its width and its height, all as fractions of the picture.</p>
+<h3 id="train"><a class="anchor" href="#train" aria-hidden="true">#</a>Train</h3>
+<p>Use <code>artpec9</code> or <code>artpec8</code>, whichever your camera has (<code>cam.sh&nbsp;info</code> shows it):</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>./train.sh train artpec9</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>activation: nn.ReLU6()
+Transferred 342/349 items from runs/yolov5n_artpec9_coco.pt
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+       0/29         0G     0.1181     0.0239    0.02539         69        416: 100%|██████████| 30/30 [00:30&lt;00:00]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95
+                   all        120        323    0.00290       0.33    0.00352   0.000889
+...
+      29/29         0G    0.04438    0.01949   0.002585         71        416: 100%|██████████| 30/30 [00:36&lt;00:00]
+                   all        120        323      0.866      0.805      0.863      0.388
+               hardhat        120        271      0.858      0.803      0.857      0.398
+            no-hardhat        120         52      0.875      0.807      0.869      0.378</code></pre></div>
+<ul>
+<li><code>activation:&nbsp;nn.ReLU6()</code> confirms the Axis patch is in use.</li>
+<li><code>Transferred 342/349 items</code> is the transfer learning: everything but the last layer, which is new because your classes are new, comes from Axis&#39;s COCO model.</li>
+<li>An <strong>epoch</strong> is one pass over all the training pictures. After each one, the model is tested on the validation pictures, which it never trains on.</li>
+<li>The <strong>losses</strong> are how wrong the model still is about boxes (<code>box_loss</code>), about whether something is there at all (<code>obj_loss</code>) and about which class it is (<code>cls_loss</code>). They should go down.</li>
+</ul>
+<p>How to read the results:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Means</th>
+<th>Here</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>P</strong>, precision</td>
+<td>Of the boxes the model drew, how many were right</td>
+<td>87%</td>
+</tr>
+<tr>
+<td><strong>R</strong>, recall</td>
+<td>Of the real objects, how many it found</td>
+<td>81%</td>
+</tr>
+<tr>
+<td><strong>mAP50</strong></td>
+<td>One number for both, over all confidence levels; a box counts if it overlaps the real one by at least half</td>
+<td>0.86</td>
+</tr>
+<tr>
+<td><strong>mAP50-95</strong></td>
+<td>The same, but stricter about how exactly the box fits</td>
+<td>0.39</td>
+</tr>
+</tbody></table>
+<p>The best version of the model is saved as <code>runs/artpec9/weights/best.pt</code>. <code>EPOCHS</code>, <code>IMG_SIZE</code> and <code>BATCH</code> change the defaults (30, 416 and 16), for example <code>EPOCHS=60 ./train.sh train artpec9</code>.</p>
+<h3 id="export"><a class="anchor" href="#export" aria-hidden="true">#</a>Export</h3>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>./train.sh export artpec9</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Input [1, 416, 416, 3] uint8, output [1, 10647, 7] uint8
+Wrote out/artpec9.tflite, out/artpec9.txt (scale 0.00760545, zero point 1) and out/labels.txt (2 classes)</code></pre></div>
+<p>Copy the files into the app, then build and install it as in step 1:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cp out/* ../app/model/
+cd ..
+./build.sh</code></pre></div>
+<p>The app picks <code>artpec9.tflite</code> or <code>artpec8.tflite</code> by the camera&#39;s chip, so <code>app/model/</code> can hold both.</p>
+<h2 id="3-use-your-own-pictures"><a class="anchor" href="#3-use-your-own-pictures" aria-hidden="true">#</a>3. Use your own pictures</h2>
+<p>A good dataset matters more than anything else. Some rules of thumb:</p>
+<ul>
+<li><strong>At least 100 to 200 pictures per class</strong>, from the camera that will run the model, or one like it.</li>
+<li><strong>Variety</strong>: different times of day, distances, angles and backgrounds. The model learns what you show it, and nothing else.</li>
+<li><strong>Some pictures with none of your objects.</strong> They teach the model what <em>not</em> to detect.</li>
+<li><strong>Box every object</strong> in every picture, tightly. A missed object teaches the model to ignore it.</li>
+</ul>
+<p>Go to the <code>train/</code> folder (<code>cd&nbsp;train</code> from <code>05-train</code>) and run everything in this section there.</p>
+<h3 id="take-pictures-with-the-camera"><a class="anchor" href="#take-pictures-with-the-camera" aria-hidden="true">#</a>Take pictures with the camera</h3>
+<p><code>image.cgi</code> returns a snapshot of the whole, wide view. The app only sees the square in the middle (it asks for a square picture, and the camera crops the sides), so place your objects near the middle when you take pictures. This takes one every 5 seconds, 200 times:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>mkdir -p raw
+for i in $(seq 1 200); do
+  curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+    &quot;http://$CAM/axis-cgi/jpg/image.cgi&quot; -o &quot;raw/pic-$i.jpg&quot;
+  sleep 5
+done</code></pre></div>
+<p>Move things around, change the light and walk through the scene while it runs.</p>
+<h3 id="draw-the-boxes"><a class="anchor" href="#draw-the-boxes" aria-hidden="true">#</a>Draw the boxes</h3>
+<p><a href="https://www.makesense.ai/" target="_blank" rel="noopener">makesense.ai</a> is a free labeling tool that runs in your browser; the pictures stay on your computer.</p>
+<ol>
+<li>Click <strong>Get Started</strong>, drop in the pictures from <code>raw/</code>, and choose <strong>Object Detection</strong>.</li>
+<li>Create your labels, in a fixed order, such as <code>forklift</code> and <code>pallet</code>.</li>
+<li>Draw a box around every object in every picture, and pick its label.</li>
+<li>Choose <strong>Actions -&gt; Export Annotations</strong>, and the <strong>YOLO</strong> format. You get a zip file with one <code>.txt</code> file per picture.</li>
+</ol>
+<p>Unzip the <code>.txt</code> files into <code>raw/</code>, next to the pictures, and write the labels, in the same order, into <code>raw/classes.txt</code>:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>forklift
+pallet</code></pre></div>
+<h3 id="prepare-train-and-export"><a class="anchor" href="#prepare-train-and-export" aria-hidden="true">#</a>Prepare, train and export</h3>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>mv data data-sample          # keep the sample for later
+./train.sh prepare
+./train.sh train artpec9
+./train.sh export artpec9</code></pre></div>
+<p><code>prepare</code> prints how many pictures and objects it found, for example:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>160 training and 40 validation pictures in data/
+Objects: forklift 212, pallet 388</code></pre></div>
+<p>Then replace the sample models in the app with yours. Remove <strong>both</strong> chips&#39; sample models first: a leftover <code>artpec8.tflite</code> would otherwise run on an ARTPEC-8 camera with your new labels, and give nonsense without any error.</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>rm -f ../app/model/artpec8.* ../app/model/artpec9.*
+cp out/* ../app/model/</code></pre></div>
+<p>Export for the other chip too (<code>./train.sh&nbsp;train&nbsp;artpec8</code> and <code>./train.sh export artpec8</code>) if you have both kinds of camera.</p>
+<p><code>prepare</code> puts one picture in five aside for validation, and keeps pictures without boxes as &quot;nothing here&quot; examples.</p>
+<h2 id="what-train-sh-does-and-how-to-do-it-without-it"><a class="anchor" href="#what-train-sh-does-and-how-to-do-it-without-it" aria-hidden="true">#</a>What train.sh does, and how to do it without it</h2>
+<p><code>train.sh</code> is a short script that saves typing. It does two things, and you can do both yourself.</p>
+<p><strong>1. It builds the training image</strong> from <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/05-train/train/Dockerfile" target="_blank" rel="noopener"><code>train/Dockerfile</code></a>. The first build downloads about 3 GB; later builds reuse it and take seconds. In the <code>train/</code> folder:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>docker build --tag acap-tutorial-yolov5-train .</code></pre></div>
+<p>The image is a Python 3.11 system with the CPU versions of PyTorch (for training) and TensorFlow (for the 8-bit export), YOLOv5 at the exact version Axis tested, and Axis&#39;s two patches for the chips, next to it in <code>/opt</code>. It also holds the three helper files: <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/05-train/train/steps.sh" target="_blank" rel="noopener"><code>steps.sh</code></a>, <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/05-train/train/sample_data.py" target="_blank" rel="noopener"><code>sample_data.py</code></a> and <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/05-train/train/prepare_data.py" target="_blank" rel="noopener"><code>prepare_data.py</code></a>.</p>
+<p><strong>2. It runs one step in a container</strong> from that image, for example <code>./train.sh&nbsp;train&nbsp;artpec9</code> runs:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>docker run --rm --shm-size=2g -v &quot;$PWD:/work&quot; -e HOME=/tmp \
+  acap-tutorial-yolov5-train train artpec9</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--rm</code></td>
+<td>Delete the container when the step ends; the results are in your folder.</td>
+</tr>
+<tr>
+<td><code>--shm-size=2g</code></td>
+<td>PyTorch passes pictures between its helper processes through shared memory; the default 64 MB is too small.</td>
+</tr>
+<tr>
+<td><code>-v&nbsp;&quot;$PWD:/work&quot;</code></td>
+<td>Your <code>train/</code> folder appears as <code>/work</code> in the container, so <code>data/</code>, <code>runs/</code> and <code>out/</code> end up on your computer.</td>
+</tr>
+<tr>
+<td><code>-e&nbsp;HOME=/tmp</code></td>
+<td>Gives the tools a writable home folder for their caches.</td>
+</tr>
+<tr>
+<td><code>train&nbsp;artpec9</code></td>
+<td>The step to run: the image starts <code>steps.sh</code> with these words.</td>
+</tr>
+</tbody></table>
+<p><code>EPOCHS</code>, <code>IMG_SIZE</code> and <code>BATCH</code> are passed with <code>-e</code> too, such as <code>-e&nbsp;EPOCHS=60</code>. With Podman, write <code>podman</code> instead of <code>docker</code>. With Docker on Linux, also add <code>--user &quot;$(id -u):$(id -g)&quot;</code>, or the files are owned by root.</p>
+<h3 id="each-step-by-hand"><a class="anchor" href="#each-step-by-hand" aria-hidden="true">#</a>Each step by hand</h3>
+<p><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/05-train/train/steps.sh" target="_blank" rel="noopener"><code>steps.sh</code></a> is what runs inside the container. To type its commands yourself, start a shell in the container instead of a step:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>docker run --rm -it --shm-size=2g -v &quot;$PWD:/work&quot; -e HOME=/tmp \
+  --entrypoint bash acap-tutorial-yolov5-train</code></pre></div>
+<p>Then, at the container&#39;s prompt, for an ARTPEC-9 camera:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code># sample: download the hard hat pictures into data/ (prepare: python /opt/prepare_data.py raw data)
+python /opt/sample_data.py data
+
+# A copy of YOLOv5 with the ARTPEC-9 patch applied
+cp -r /opt/yolov5 /tmp/yolov5-artpec9
+git -C /tmp/yolov5-artpec9 apply /opt/yolov5_artpec9.patch
+
+# train: start from Axis&#39;s COCO checkpoint for this chip
+mkdir -p runs
+curl -fsSL -o runs/yolov5n_artpec9_coco.pt \
+  https://acap-ml-models.s3.amazonaws.com/yolov5/yolov5n_artpec9_coco_640.pt
+python /tmp/yolov5-artpec9/train.py --data data/dataset.yaml \
+  --weights runs/yolov5n_artpec9_coco.pt --cfg /tmp/yolov5-artpec9/models/yolov5n.yaml \
+  --img 416 --epochs 30 --batch-size 16 --project runs --name artpec9 --exist-ok --workers 2
+
+# export: an 8-bit TensorFlow Lite model
+python /tmp/yolov5-artpec9/export.py --weights runs/artpec9/weights/best.pt \
+  --include tflite --int8 --img 416 --data data/dataset.yaml
+mkdir -p out
+cp runs/artpec9/weights/best-int8.tflite out/artpec9.tflite
+
+# The output&#39;s scale and zero point, and the class names, for the app
+python -c &#39;import tensorflow as tf; i = tf.lite.Interpreter(model_path=&quot;out/artpec9.tflite&quot;); print(*i.get_output_details()[0][&quot;quantization&quot;])&#39; &gt; out/artpec9.txt
+python -c &#39;import yaml; n = yaml.safe_load(open(&quot;data/dataset.yaml&quot;))[&quot;names&quot;]; print(*(n.values() if isinstance(n, dict) else n), sep=&quot;\n&quot;)&#39; &gt; out/labels.txt</code></pre></div>
+<p>For an ARTPEC-8 camera, write <code>artpec8</code> everywhere instead, and add <code>--per-tensor</code> to the <code>export.py</code> line: its DLPU needs one quantization scale for the whole tensor.</p>
+<ul>
+<li><strong><code>sample_data.py</code></strong> downloads one file with 2001 labeled hard hat pictures, picks <code>SAMPLE_SIZE</code> of them at random (600 by default), writes the pictures to <code>data/images/</code>, their boxes to <code>data/labels/</code>, and <code>data/dataset.yaml</code>, which tells YOLOv5 where everything is and what the classes are called. One picture in five goes to validation.</li>
+<li><strong><code>prepare_data.py</code></strong> does the same with your pictures, boxes and <code>classes.txt</code> from <code>raw/</code>.</li>
+<li><strong><code>train.py</code></strong> and <strong><code>export.py</code></strong> are YOLOv5&#39;s own; <code>python /tmp/yolov5-artpec9/train.py --help</code> lists every option.</li>
+</ul>
+<h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
+<p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/05-train/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. Frames, preprocessing and the model are as in lesson 3. The new part is the output.</p>
+<h3 id="1-one-big-table"><a class="anchor" href="#1-one-big-table" aria-hidden="true">#</a>1. One big table</h3>
+<p>YOLOv5 doesn&#39;t sort out its answers. For a 416x416 picture it always returns <strong>10647 candidates</strong>, each a row of <code>5&nbsp;+&nbsp;classes</code> bytes:</p>
+<table>
+<thead>
+<tr>
+<th>Bytes</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>x</code>, <code>y</code>, <code>w</code>, <code>h</code></td>
+<td>the box&#39;s center and size, as fractions of the picture</td>
+</tr>
+<tr>
+<td><code>objectness</code></td>
+<td>how sure it is that <em>something</em> is there</td>
+</tr>
+<tr>
+<td>one per class</td>
+<td>how sure it is that it&#39;s that class</td>
+</tr>
+</tbody></table>
+<h3 id="2-dequantize"><a class="anchor" href="#2-dequantize" aria-hidden="true">#</a>2. Dequantize</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>#define VALUE(byte) (((int)(byte) - zero_point) * scale)</code></pre></div>
+<p>The bytes become real numbers with the export&#39;s scale and zero point, which the app reads from <code>model/artpec9.txt</code> at startup.</p>
+<h3 id="3-filter"><a class="anchor" href="#3-filter" aria-hidden="true">#</a>3. Filter</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>float objectness = VALUE(row[4]);
+if (objectness &lt; threshold) {
+    continue;  // most rows are empty background: skip them early
+}
+...
+float score = objectness * best;  // how sure, of this class</code></pre></div>
+<p>Most candidates are background with a tiny objectness, so checking it first skips almost all of the table quickly. A candidate&#39;s score is its objectness times its best class score; <code>MinConfidence</code> (40% by default) is the cut-off.</p>
+<h3 id="4-non-maximum-suppression-nms"><a class="anchor" href="#4-non-maximum-suppression-nms" aria-hidden="true">#</a>4. Non-maximum suppression (NMS)</h3>
+<p>Several neighboring candidates usually find the same object. <strong>NMS</strong> keeps the best one:</p>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>qsort(found, count, sizeof(*found), by_score);       // best first
+...
+duplicate = found[k].cls == found[i].cls &amp;&amp; iou(&amp;found[k], &amp;found[i]) &gt; IOU_THRESHOLD;</code></pre></div>
+<p>Going from best to worst, a box is dropped when it overlaps one already kept, of the same class, by more than 45%. The overlap measure is <strong>IoU</strong>, intersection over union: the shared area divided by the combined area.</p>
+<h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
+<ol>
+<li><strong>A safety alarm.</strong> Combine this app with lesson 4: send an event while a <code>no-hardhat</code> is in view.</li>
+<li><strong>Bigger model.</strong> Set <code>MODEL=yolov5s</code> when training. It&#39;s more accurate and slower; compare the times on the camera.</li>
+<li><strong>Smaller pictures.</strong> Train and export with <code>IMG_SIZE=320</code>: <code>IMG_SIZE=320 ./train.sh train artpec9</code>, then <code>IMG_SIZE=320 ./train.sh export artpec9</code>. Export needs it too, or it uses the default, 416. How much faster is the app, and how much lower is mAP?</li>
+<li><strong>More epochs.</strong> Train for 60 epochs. Does mAP keep rising, or level off?</li>
+</ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>How does lessons/05-train/app/main.c decode the YOLOv5 output? What does each row of the output contain?</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/05-train, send a stateful event called NoHardhat while a no-hardhat is in view, the way lessons/04-act sends its event. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li><code>axevent</code> is added to <code>PKGS</code> in the <code>Makefile</code>, and the frame loop calls <code>g_main_context_iteration()</code>, as in lesson 4. Without it, the event is never declared.</li>
+<li>The event has a hold time, like lesson 4&#39;s <code>HoldSeconds</code>. In our test the assistant left it out, so a single missed detection switched the event off and the next one on again, and rules would flicker. Ask for a hold time.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The NoHardhat event doesn&#39;t appear in the rule editor. Here is the log since the app started:
+&lt;paste the log lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot&#39;s app ran on the camera and the NoHardhat event appeared in the camera&#39;s event list, apart from the missing hold time above.</p>
+</div>
+<h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
+<details>
+<summary>Training stops with <code>No space left on device</code> or <code>Bus error</code></summary><p>The training&#39;s helper processes ran out of shared memory. <code>train.sh</code> gives the container 2 GB (<code>--shm-size=2g</code>); if you run the container yourself, add that option.</p>
+</details><details>
+<summary>Training is killed, or the computer slows to a crawl</summary><p>The container ran out of memory. Give Docker or Podman more (see step 2), or train with <code>BATCH=8</code>.</p>
+</details><details>
+<summary><code>statfs ...: no such file or directory</code> with Podman on macOS</summary><p>Podman&#39;s virtual machine can only reach folders in your home folder. Keep the tutorial code somewhere under <code>/Users/&lt;you&gt;</code>.</p>
+</details><details>
+<summary><code>The model's output doesn't match ... labels</code></summary><p><code>labels.txt</code> must list exactly the classes the model was trained on. Copy all of <code>out/</code> into <code>app/model/</code> together, after the same export.</p>
+</details><details>
+<summary><code>No model in app/model/ for this camera's AI accelerator</code></summary><p>There&#39;s no model in the package at all. Export one with <code>./train.sh export artpec8</code> or <code>artpec9</code>, copy it in, and build again.</p>
+</details><details>
+<summary>The log says <code>Using larod device cpu-tflite with model/artpec9.tflite</code> on an ARTPEC-8 camera (or the other way round)</summary><p>The package has a model for the other chip only. The app still runs, with that model on the CPU, but much more slowly. Train and export for this camera&#39;s chip too (<code>./train.sh&nbsp;train&nbsp;artpec8</code>, then <code>./train.sh export artpec8</code>), copy the files in, and build again. On cameras without either DLPU, such as ARTPEC-7 or Ambarella models, this line is expected.</p>
+</details><details>
+<summary>The model finds nothing on the camera, but did well in training</summary><p>The camera&#39;s view looks different from the training pictures: other angles, distances or light. Add pictures from this camera to the dataset and train again. Also try a lower <code>MinConfidence</code>.</p>
+</details><h2 id="licenses"><a class="anchor" href="#licenses" aria-hidden="true">#</a>Licenses</h2>
+<p>YOLOv5 and the Axis patch are licensed under the <strong>AGPL-3.0</strong>, and Ultralytics, YOLOv5&#39;s maker, states that models trained with it are covered by the AGPL-3.0 too. The models in <code>app/model/</code> and in this lesson&#39;s signed package include that license as <code>model/YOLOv5_LICENSE.txt</code>. If you ship a product with a YOLOv5 model, read the <a href="https://github.com/ultralytics/yolov5/blob/master/LICENSE" target="_blank" rel="noopener">YOLOv5 license</a> first. The app code itself is BSD 3-Clause like the rest of this tutorial.</p>
+<h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<p>Axis&#39;s own example code for the same thing, to compare with:</p>
+<ul>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/object-detection-yolov5" target="_blank" rel="noopener"><code>object-detection-yolov5</code></a>: a YOLOv5 detector on ARTPEC-8 and ARTPEC-9.</li>
+<li><a href="https://github.com/AxisCommunications/axis-model-zoo/blob/main/docs/yolov5.md" target="_blank" rel="noopener">Run YOLOv5 on ARTPEC-8 and ARTPEC-9</a>, in the Axis model zoo: training and exporting YOLOv5 for the cameras.</li>
+</ul>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<p>You&#39;ve gone from reading frames to running a model you trained yourself. From here, the <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/">Overlays track</a> draws your detections on the video, and the <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/">IoT track</a> sends them to other systems, such as MQTT and Home Assistant.</p>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a class="prev" href="../04-act/"><small>Previous</small>Act on what it sees</a>
+        <span></span>
+      </nav>
+    </article>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="../assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>

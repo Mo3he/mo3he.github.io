@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Axis Discovery for Mac (preview with sample data)</title>
+<!--
+  A lookalike of the macOS app's main window, for the project page. It is not
+  the app: the devices are invented and nothing here touches your network.
+  Layout, columns, menus and texts follow Sources/AxisDiscovery/*.swift.
+-->
+<style>
+  :root {
+    color-scheme: light;
+    --win: #ffffff; --bar: #f6f6f6; --bar-line: #dcdcdc; --ink: #1d1d1f; --muted: #6e6e73; --faint: #b0b0b5;
+    --row-alt: #f4f5f5; --sel: #0a63d6; --sel-ink: #fff; --link: #0a63d6; --field: #e9e9ec; --menu: rgba(246,246,246,.96);
+    --menu-line: #d4d4d8; --btn: #fff; --btn-line: #cfcfd4; --hover: rgba(0,0,0,.06); --green: #28a745; --red: #e5372c;
+    --sheet-dim: rgba(0,0,0,.18);
+    font: 13px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  }
+  .dark {
+    color-scheme: dark;
+    --win: #1e1e1e; --bar: #2a2a2a; --bar-line: #3b3b3b; --ink: #f2f2f7; --muted: #98989f; --faint: #5c5c62;
+    --row-alt: #252526; --sel: #0a5fcc; --link: #4ea1ff; --field: #353538; --menu: rgba(44,44,46,.97);
+    --menu-line: #48484c; --btn: #3a3a3c; --btn-line: #4a4a4e; --hover: rgba(255,255,255,.08); --red: #ff5f57;
+    --sheet-dim: rgba(0,0,0,.35);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; }
+  body { padding: 18px 18px 30px; }
+  html.standalone body { min-height: 100vh; padding: 5vh 4vw; background: linear-gradient(135deg, #3d6fb6, #7b4dff 55%, #d06c8f); }
+  .note { display: none; color: #fff; text-align: center; margin-top: 14px; font-size: 12px; opacity: .9; }
+  html.standalone .note { display: block; }
+  button { font: inherit; color: inherit; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; }
+
+  .window { position: relative; max-width: 1180px; margin: 0 auto; height: 560px; display: flex; flex-direction: column; background: var(--win); color: var(--ink);
+    border-radius: 12px; overflow: hidden; border: 1px solid rgba(0,0,0,.25); box-shadow: 0 22px 50px -12px rgba(0,0,0,.45), 0 0 0 .5px rgba(255,255,255,.08) inset; }
+
+  /* Unified title bar + toolbar */
+  .titlebar { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 12px 0 16px; background: var(--bar); border-bottom: 1px solid var(--bar-line); flex: none; }
+  .lights { display: flex; gap: 8px; margin-right: 10px; }
+  .lights i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .lights i:nth-child(1) { background: #ff5f57; } .lights i:nth-child(2) { background: #febc2e; } .lights i:nth-child(3) { background: #28c840; }
+  .title { font-weight: 700; font-size: 14px; flex: 1; white-space: nowrap; }
+  .tb { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 2px; height: 28px; min-width: 32px; padding: 0 6px; border: 0; background: none; border-radius: 6px; color: var(--muted); cursor: default; }
+  .tb:hover { background: var(--hover); }
+  .tb.on { color: var(--link); }
+  .tb[disabled] { opacity: .4; }
+  .tb svg { width: 17px; height: 17px; }
+  .tb .chev { width: 8px; height: 8px; margin-left: 1px; }
+  .search { display: flex; align-items: center; gap: 5px; width: 240px; height: 28px; padding: 0 8px; margin-left: 6px; border-radius: 7px; background: var(--field); color: var(--muted); }
+  .search svg { width: 13px; height: 13px; flex: none; }
+  .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; color: var(--ink); }
+  .search input::placeholder { color: var(--muted); }
+  .search .clear { display: none; border: 0; background: var(--faint); color: var(--win); width: 14px; height: 14px; border-radius: 50%; padding: 0; font-size: 10px; line-height: 14px; }
+  .search.has .clear { display: block; }
+
+  /* Table */
+  .table { flex: 1; overflow: auto; position: relative; outline: none; }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+  thead th { position: sticky; top: 0; z-index: 1; background: var(--win); text-align: left; font-weight: 500; color: var(--muted); font-size: 12px; padding: 5px 8px; border-bottom: 1px solid var(--bar-line); white-space: nowrap; cursor: default; user-select: none; }
+  thead th + th { box-shadow: inset 1px 0 0 var(--bar-line); }
+  thead th.sorted { color: var(--ink); font-weight: 600; }
+  thead th .arrow { font-size: 9px; margin-left: 4px; }
+  tbody td { padding: 4px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 26px; cursor: default; user-select: none; }
+  tbody tr:nth-child(even) td { background: var(--row-alt); }
+  tbody tr.sel td { background: var(--sel); color: var(--sel-ink); }
+  tbody tr.sel .ip, tbody tr.sel .dash, tbody tr.sel .lockbtn, tbody tr.sel .lockicon { color: var(--sel-ink) !important; }
+  .dash { color: var(--faint); }
+  .ip { color: var(--link); background: none; border: 0; padding: 0; cursor: pointer; }
+  .ip:hover { text-decoration: underline; }
+  .badge { display: inline-block; font-size: 10px; font-weight: 600; padding: 0 5px; border-radius: 8px; margin-right: 4px; line-height: 15px; }
+  .b-Bonjour { color: #0a63d6; background: rgba(10,99,214,.16); } .b-SSDP { color: #9b3fd1; background: rgba(155,63,209,.16); }
+  .b-ONVIF { color: #d9730d; background: rgba(217,115,13,.16); } .b-VAPIX { color: #1f9d3a; background: rgba(31,157,58,.16); }
+  .dark .b-Bonjour { color: #4ea1ff; } .dark .b-SSDP { color: #c87cff; } .dark .b-ONVIF { color: #ffa448; } .dark .b-VAPIX { color: #45d16a; }
+  tr.sel .badge { color: #fff; background: rgba(255,255,255,.22); }
+  .lockbtn { border: 0; background: none; padding: 0; font-size: 11px; color: var(--muted); display: inline-flex; gap: 3px; align-items: center; cursor: pointer; }
+  .lockbtn.failed { color: var(--red); }
+  .lockbtn svg, .lockicon svg { width: 11px; height: 11px; }
+  .lockicon { color: var(--muted); margin-left: 4px; vertical-align: -1px; }
+  .empty { position: absolute; inset: 60px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--muted); text-align: center; padding: 0 20px; }
+  .empty[hidden] { display: none; }
+  .empty strong { color: var(--ink); font-size: 16px; }
+  .spinner { width: 14px; height: 14px; border: 2px solid var(--faint); border-top-color: var(--muted); border-radius: 50%; animation: spin .8s linear infinite; display: inline-block; vertical-align: -3px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Status bar */
+  .status { display: flex; align-items: center; gap: 8px; padding: 5px 12px; border-top: 1px solid var(--bar-line); background: var(--bar); font-size: 12px; flex: none; }
+  .status .ok { color: var(--green); display: inline-flex; } .status .ok svg { width: 14px; height: 14px; }
+  .status .grow { flex: 1; }
+  .status .muted { color: var(--muted); }
+  .status .count { font-variant-numeric: tabular-nums; }
+
+  /* Menus */
+  .menu { position: absolute; z-index: 30; min-width: 220px; padding: 5px; background: var(--menu); border: 1px solid var(--menu-line); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.25); backdrop-filter: blur(20px); font-size: 13px; }
+  .menu button { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; border: 0; background: none; padding: 3px 10px 3px 22px; border-radius: 4px; position: relative; white-space: nowrap; }
+  .menu button:hover:not([disabled]) { background: var(--sel); color: #fff; }
+  .menu button[disabled] { color: var(--faint); }
+  .menu button.checked::before { content: "✓"; position: absolute; left: 7px; font-size: 12px; }
+  .menu .sep { height: 1px; background: var(--menu-line); margin: 4px 6px; }
+  .menu .head { padding: 3px 10px; color: var(--muted); font-size: 11px; font-weight: 600; }
+
+  /* Sheets */
+  .dim { position: absolute; inset: 0; z-index: 20; background: var(--sheet-dim); display: flex; justify-content: center; align-items: flex-start; }
+  .sheet { margin-top: 52px; width: 460px; max-width: calc(100% - 30px); background: var(--win); border: 1px solid var(--menu-line); border-top: 0; border-radius: 0 0 12px 12px; padding: 20px; box-shadow: 0 18px 40px rgba(0,0,0,.35); display: flex; flex-direction: column; gap: 12px; }
+  .sheet h3 { margin: 0; font-size: 13px; }
+  .sheet p { margin: 0; color: var(--muted); }
+  .list { border: 1px solid var(--bar-line); border-radius: 6px; min-height: 120px; max-height: 170px; overflow: auto; }
+  .list .item { display: flex; align-items: center; gap: 8px; padding: 5px 10px; }
+  .list .item:nth-child(even) { background: var(--row-alt); }
+  .list .item .dots { color: var(--muted); flex: 1; }
+  .list .none { color: var(--faint); text-align: center; padding: 48px 0; }
+  .rm { border: 0; background: var(--red); color: #fff; width: 15px; height: 15px; border-radius: 50%; padding: 0; line-height: 13px; font-weight: 700; cursor: pointer; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .row .grow { flex: 1; }
+  .field { height: 24px; padding: 0 7px; border: 1px solid var(--btn-line); border-radius: 5px; background: var(--win); color: var(--ink); font: inherit; min-width: 0; }
+  .push { height: 24px; padding: 0 12px; border: 1px solid var(--btn-line); border-radius: 6px; background: var(--btn); box-shadow: 0 1px 1px rgba(0,0,0,.06); cursor: pointer; }
+  .push.primary { background: var(--sel); border-color: var(--sel); color: #fff; }
+  .push.danger { color: var(--red); }
+  .push[disabled] { opacity: .45; cursor: default; }
+  .muted { color: var(--muted); }
+  .form label { display: grid; grid-template-columns: 80px 1fr; align-items: center; gap: 8px; margin-bottom: 8px; }
+
+  .toast { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); z-index: 40; max-width: 90%; background: rgba(30,30,30,.92); color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.3); opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  @media (max-width: 720px) { body { padding: 8px; } .search { width: 130px; } .title { display: none; } }
+</style>
+</head>
+<body>
+<div class="window" id="win" role="application" aria-label="Axis Discovery window (sample data)">
+  <div class="titlebar">
+    <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="title">Axis Discovery</div>
+    <button class="tb" id="refresh" title="Scan the network now (⌘R)" aria-label="Refresh"></button>
+    <button class="tb" id="logins" aria-label="Logins"></button>
+    <button class="tb on" id="axisOnly" aria-pressed="true" aria-label="Axis only"></button>
+    <button class="tb" id="auto" aria-label="Auto-refresh"></button>
+    <button class="tb" id="appearance" aria-label="Appearance"></button>
+    <label class="search" id="searchBox"><span id="searchIcon"></span><input id="search" type="search" placeholder="Name, IP, model, serial, MAC" aria-label="Search"><button class="clear" id="clear" type="button" aria-label="Clear">✕</button></label>
+  </div>
+  <div class="table" id="tableWrap" tabindex="0">
+    <table>
+      <colgroup id="cols"></colgroup>
+      <thead><tr id="head"></tr></thead>
+      <tbody id="body"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden></div>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+<p class="note">Sample data: a lookalike of the macOS app with invented devices. Nothing here scans your network.</p>
+<script>
+(function () {
+  "use strict";
+  if (window.top === window) document.documentElement.classList.add("standalone");
+
+  var ICON = {
+    refresh: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10a6 6 0 1 1-1.8-4.3"/><path d="M16.2 3.5v3.3h-3.3"/></svg>',
+    key: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="10" r="3.4"/><path d="M10.4 10H17M14.5 10v2.6M16.8 10v2"/></svg>',
+    keyFill: '<svg viewBox="0 0 20 20" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="10" r="3.4"/><path fill="none" d="M10.4 10H17M14.5 10v2.6M16.8 10v2"/></svg>',
+    filter: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M6 7.5h8M7.5 10h5M9 12.5h2"/></svg>',
+    filterOn: '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="currentColor"/><path d="M6 7.5h8M7.5 10h5M9 12.5h2" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    cycle: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 8.5A6 6 0 0 1 15 6.5M15.5 11.5A6 6 0 0 1 5 13.5"/><path d="M15.3 3.5v3.2h-3.2M4.7 16.5v-3.2h3.2"/></svg>',
+    timer: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="11" r="6"/><path d="M10 11V7.5M8 2.5h4"/></svg>',
+    system: '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 3a7 7 0 0 0 0 14z" fill="currentColor"/></svg>',
+    light: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="3.3"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4"/></svg>',
+    dark: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M15.5 12.5A6.5 6.5 0 0 1 7.5 4.5a6.5 6.5 0 1 0 8 8z"/></svg>',
+    chev: '<svg class="chev" viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1.5 3l2.5 2.5L6.5 3"/></svg>',
+    search: '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6" cy="6" r="4.2"/><path d="M9.2 9.2L12.5 12.5"/></svg>',
+    check: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.8 8.2l2.1 2.1 4.3-4.4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    lock: '<svg viewBox="0 0 12 12" fill="currentColor"><rect x="2" y="5.2" width="8" height="6" rx="1.3"/><path d="M3.8 5.4V3.9a2.2 2.2 0 0 1 4.4 0v1.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
+    lockOpen: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2" y="5.2" width="8" height="6" rx="1.3"/><path d="M3.8 5.2V3.9a2.2 2.2 0 0 1 4.3-.6"/></svg>',
+    lockWarn: '<svg viewBox="0 0 12 12" fill="currentColor"><rect x="1" y="5.2" width="7" height="6" rx="1.2"/><path d="M2.6 5.4V3.9a1.9 1.9 0 0 1 3.8 0v1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M10.2 5.5v3.3M10.2 10.4v.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>'
+  };
+
+  /* Invented devices on an invented 192.168.1.0/24 network. */
+  function d(name, ip, model, type, serial, fw, sources, auth, manufacturer) {
+    return { name: name, ip: ip, model: model, type: type, serial: serial, firmware: fw, sources: sources, auth: auth || "anonymous", manufacturer: manufacturer || "AXIS", fwAfterLogin: "" };
+  }
+  var devices = [
+    d("Entrance", "192.168.1.21", "P3268-LVE", "Dome Camera", "B8A44F7A1F02", "12.6.85", ["Bonjour", "SSDP", "ONVIF", "VAPIX"]),
+    d("Loading dock", "192.168.1.22", "Q1800-LE", "Bullet Camera", "B8A44F2C9E11", "12.6.85", ["Bonjour", "SSDP", "ONVIF", "VAPIX"]),
+    d("Parking lot PTZ", "192.168.1.23", "Q6135-LE", "PTZ Network Camera", "B8A44F3D0A47", "12.5.56", ["Bonjour", "SSDP", "ONVIF", "VAPIX"]),
+    d("Reception", "192.168.1.24", "M3215-LVE", "Dome Camera", "E82725A1B3C4", "12.6.85", ["Bonjour", "SSDP", "VAPIX"]),
+    d("Warehouse overview", "192.168.1.25", "P3818-PVE", "Panoramic Camera", "B8A44F5E6F70", "11.11.160", ["Bonjour", "ONVIF", "VAPIX"]),
+    d("AXIS M2036-LE Bullet Camera", "192.168.1.26", "M2036-LE", "Bullet Camera", "E82725C4D5E6", "12.6.85", ["Bonjour", "SSDP", "ONVIF", "VAPIX"]),
+    d("Meeting room air", "192.168.1.31", "D6310", "Air Quality Sensor", "B8A44F7C8D9E", "12.6.85", ["Bonjour", "SSDP", "VAPIX"]),
+    d("Lobby speaker", "192.168.1.40", "C1310-E", "Network Horn Speaker", "ACCC8E9B8C7D", "12.6.85", ["Bonjour", "SSDP", "VAPIX"]),
+    d("Front door", "192.168.1.41", "I8116-E", "Network Video Intercom", "B8A44F6A7B8C", "12.5.56", ["Bonjour", "SSDP", "ONVIF", "VAPIX"]),
+    d("Gate encoder", "192.168.1.43", "M7104", "Video Encoder", "ACCC8E1E2F3A", "10.12.276", ["Bonjour", "ONVIF", "VAPIX"]),
+    d("AXIS S3008 Recorder", "192.168.1.50", "S3008", "Network Video Recorder", "B8A44F0B1C2D", "12.6.85", ["Bonjour", "SSDP", "VAPIX"]),
+    d("Rack 1 T8524", "192.168.1.2", "", "", "B8A44F4E5D6C", "", ["Bonjour", "SSDP"], "needsLogin"),
+    d("Rack 2 T8516", "192.168.1.3", "", "", "B8A44F4E5D71", "", ["Bonjour", "SSDP"], "needsLogin"),
+    d("AXIS W800 System Controller", "192.168.1.60", "W800", "", "B8A44F9F8E7D", "", ["Bonjour", "SSDP"], "needsLogin"),
+    d("AXIS Camera Station", "192.168.1.10", "", "", "", "", ["ONVIF"]),
+    d("Office printer", "192.168.1.70", "HL-L3270CDW", "", "", "", ["SSDP"], "anonymous", "Brother"),
+    d("Synology DS923+", "192.168.1.5", "DS923+", "", "", "", ["SSDP"], "anonymous", "Synology"),
+    d("Philips hue", "192.168.1.80", "BSB002", "", "", "", ["SSDP"], "anonymous", "Signify")
+  ];
+  devices[11].fwAfterLogin = "10.10.6"; devices[11].modelAfterLogin = "T8524"; devices[11].typeAfterLogin = "Network Switch";
+  devices[12].fwAfterLogin = "10.10.6"; devices[12].modelAfterLogin = "T8516"; devices[12].typeAfterLogin = "Network Switch";
+  devices[13].fwAfterLogin = "12.6.85"; devices[13].typeAfterLogin = "System Controller";
+
+  var COLS = [
+    { id: "name", title: "Name", w: 190, key: function (x) { return x.name.toLowerCase(); } },
+    { id: "ip", title: "IP Address", w: 120, key: function (x) { return x.ip.split(".").reduce(function (a, b) { return a * 256 + Number(b); }, 0); } },
+    { id: "model", title: "Model", w: 110, key: function (x) { return x.model.toLowerCase(); } },
+    { id: "type", title: "Type", w: 150, key: function (x) { return x.type.toLowerCase(); } },
+    { id: "serial", title: "Serial", w: 118, key: function (x) { return x.serial; } },
+    { id: "mac", title: "MAC Address", w: 140, key: function (x) { return mac(x); } },
+    { id: "firmware", title: "Firmware", w: 120, key: function (x) { return x.firmware; } },
+    { id: "source", title: "Found via", w: 0, key: function (x) { return x.sources.join(", "); } }
+  ];
+  var AUTO = [[0, "Off"], [15, "Every 15 seconds"], [30, "Every 30 seconds"], [60, "Every minute"], [300, "Every 5 minutes"]];
+  var APPEAR = [["system", "System"], ["light", "Light"], ["dark", "Dark"]];
+
+  var state = { sort: "ip", asc: true, axisOnly: true, search: "", sel: {}, anchor: null, hidden: {}, auto: 30, appearance: "system", scanning: false, lastScan: new Date(), logins: [], deviceLogin: {} };
+  if (document.documentElement.clientWidth < 1180) state.hidden.mac = true;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var win = $("win");
+
+  function mac(x) {
+    if (!/^[0-9A-F]{12}$/i.test(x.serial)) return "";
+    return x.serial.toUpperCase().match(/../g).join(":");
+  }
+  function isAxis(x) { return (x.manufacturer + " " + x.name + " " + x.model).toLowerCase().indexOf("axis") >= 0; }
+  function webURL(x) { return "http://" + x.ip; }
+  function tsv(x) { return [x.name, x.ip, x.model, x.type, x.serial, mac(x), x.firmware, x.sources.join(", ")].join("\t"); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function lockedCount() { return devices.filter(function (x) { return x.auth === "needsLogin" || x.auth === "loginFailed"; }).length; }
+
+  function visible() {
+    var q = state.search.trim().toLowerCase();
+    var col = COLS.filter(function (c) { return c.id === state.sort; })[0];
+    return devices.filter(function (x) { return !state.axisOnly || isAxis(x); })
+      .filter(function (x) { return !q || [x.name, x.ip, x.model, x.type, x.serial, mac(x), x.firmware].some(function (v) { return v.toLowerCase().indexOf(q) >= 0; }); })
+      .sort(function (a, b) { var ka = col.key(a), kb = col.key(b); var r = ka < kb ? -1 : ka > kb ? 1 : 0; return state.asc ? r : -r; });
+  }
+
+  var toastTimer;
+  function toast(msg) {
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+  }
+  function copy(text, what) {
+    if (navigator.clipboard) navigator.clipboard.writeText(text).catch(function () {});
+    toast("Copied " + what);
+  }
+  function openIn(what, url) { toast("In the app, this opens " + url + " " + what + "."); }
+
+  /* ---------- toolbar ---------- */
+  function renderToolbar() {
+    var locked = lockedCount();
+    $("refresh").innerHTML = ICON.refresh; $("refresh").disabled = state.scanning;
+    $("logins").innerHTML = locked ? ICON.keyFill : ICON.key;
+    $("logins").title = locked ? "Logins: " + locked + " devices need a login" : "Logins tried on devices that need one";
+    $("axisOnly").innerHTML = state.axisOnly ? ICON.filterOn : ICON.filter;
+    $("axisOnly").classList.toggle("on", state.axisOnly);
+    $("axisOnly").setAttribute("aria-pressed", String(state.axisOnly));
+    $("axisOnly").title = state.axisOnly ? "Showing Axis devices only" : "Showing all discovered devices";
+    $("auto").innerHTML = (state.auto ? ICON.cycle : ICON.timer) + ICON.chev;
+    $("auto").title = "Auto-refresh: " + AUTO.filter(function (a) { return a[0] === state.auto; })[0][1];
+    $("appearance").innerHTML = ICON[state.appearance] + ICON.chev;
+    $("appearance").title = "Appearance: " + APPEAR.filter(function (a) { return a[0] === state.appearance; })[0][1];
+    $("searchIcon").innerHTML = ICON.search;
+  }
+
+  /* ---------- table ---------- */
+  function renderHead() {
+    var cols = $("cols"), head = $("head");
+    cols.textContent = ""; head.textContent = "";
+    head.closest("table").style.minWidth = COLS.reduce(function (n, c) { return n + (state.hidden[c.id] ? 0 : c.w || 180); }, 0) + "px";
+    COLS.forEach(function (c) {
+      if (state.hidden[c.id]) return;
+      var col = el("col"); if (c.w) col.style.width = c.w + "px"; cols.appendChild(col);
+      var th = el("th", c.id === state.sort ? "sorted" : "", c.title);
+      if (c.id === state.sort) th.appendChild(el("span", "arrow", state.asc ? "▲" : "▼"));
+      th.addEventListener("click", function () {
+        if (state.sort === c.id) state.asc = !state.asc; else { state.sort = c.id; state.asc = true; }
+        render();
+      });
+      th.addEventListener("contextmenu", function (e) { e.preventDefault(); headerMenu(e); });
+      head.appendChild(th);
+    });
+  }
+
+  function cell(c, x) {
+    var td = el("td");
+    if (c.id === "ip") {
+      var b = el("button", "ip mono", x.ip); b.title = "Open " + webURL(x) + " in your browser";
+      b.addEventListener("click", function (e) { e.stopPropagation(); openIn("in your browser", webURL(x)); });
+      td.appendChild(b);
+    } else if (c.id === "source") {
+      x.sources.forEach(function (s) { td.appendChild(el("span", "badge b-" + s, s)); });
+    } else if (c.id === "firmware" && !x.firmware && (x.auth === "needsLogin" || x.auth === "loginFailed")) {
+      var failed = x.auth === "loginFailed";
+      var lb = el("button", "lockbtn" + (failed ? " failed" : ""));
+      lb.innerHTML = failed ? ICON.lockWarn : ICON.lock;
+      lb.appendChild(document.createTextNode(failed ? "Login failed" : "Login required"));
+      lb.title = failed ? "None of the saved logins worked. Click to manage logins, or right-click the device to set its own login." : "This device only reveals its firmware after login. Click to add logins.";
+      lb.addEventListener("click", function (e) { e.stopPropagation(); loginsSheet(); });
+      td.appendChild(lb);
+    } else {
+      var v = c.id === "mac" ? mac(x) : x[c.id];
+      if (!v) td.appendChild(el("span", "dash", "—"));
+      else {
+        td.appendChild(el("span", c.id === "serial" || c.id === "mac" || c.id === "firmware" ? "mono" : "", v));
+        td.title = v;
+        if (c.id === "firmware" && x.auth === "authenticated") {
+          var li = el("span", "lockicon"); li.innerHTML = ICON.lockOpen; li.title = "Read using stored login"; td.appendChild(li);
+        }
+      }
+    }
+    return td;
+  }
+
+  function renderBody(rows) {
+    var body = $("body"); body.textContent = "";
+    rows.forEach(function (x, i) {
+      var tr = el("tr", state.sel[x.ip] ? "sel" : "");
+      COLS.forEach(function (c) { if (!state.hidden[c.id]) tr.appendChild(cell(c, x)); });
+      tr.addEventListener("mousedown", function (e) {
+        if (e.button === 2 && state.sel[x.ip]) return;
+        if (e.metaKey || e.ctrlKey) { if (state.sel[x.ip]) delete state.sel[x.ip]; else state.sel[x.ip] = true; state.anchor = i; }
+        else if (e.shiftKey && state.anchor != null) {
+          state.sel = {}; var a = Math.min(state.anchor, i), b = Math.max(state.anchor, i);
+          for (var k = a; k <= b; k++) state.sel[rows[k].ip] = true;
+        } else { state.sel = {}; state.sel[x.ip] = true; state.anchor = i; }
+        render();
+      });
+      tr.addEventListener("dblclick", function () { openIn("in your browser", webURL(x)); });
+      tr.addEventListener("contextmenu", function (e) { e.preventDefault(); rowMenu(e); });
+      body.appendChild(tr);
+    });
+  }
+
+  function renderEmpty(rows) {
+    var box = $("empty"); box.textContent = "";
+    box.hidden = rows.length > 0;
+    if (rows.length) return;
+    if (state.scanning) { box.appendChild(el("span", "spinner")); box.appendChild(el("span", "", "Scanning the local network…")); }
+    else if (state.search) { box.appendChild(el("strong", "", "No Results for “" + state.search + "”")); box.appendChild(el("span", "", "Check the spelling or try a new search.")); }
+  }
+
+  function renderStatus(n) {
+    var s = $("status"); s.textContent = "";
+    if (state.scanning) { s.appendChild(el("span", "spinner")); s.appendChild(el("span", "", "Scanning…")); }
+    else {
+      var ok = el("span", "ok"); ok.innerHTML = ICON.check; s.appendChild(ok);
+      s.appendChild(el("span", "", "Last scan " + state.lastScan.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })));
+    }
+    s.appendChild(el("span", "grow"));
+    if (state.auto) s.appendChild(el("span", "muted", "Auto-refresh: " + AUTO.filter(function (a) { return a[0] === state.auto; })[0][1].toLowerCase()));
+    s.appendChild(el("span", "count", n + " device" + (n === 1 ? "" : "s")));
+  }
+
+  function render() {
+    var rows = state.scanning && !visible().length ? [] : visible();
+    win.parentNode.ownerDocument.documentElement.classList.toggle("dark", state.appearance === "dark" || (state.appearance === "system" && matchMedia("(prefers-color-scheme: dark)").matches));
+    renderToolbar(); renderHead(); renderBody(rows); renderEmpty(rows); renderStatus(rows.length);
+  }
+
+  /* ---------- menus ---------- */
+  var openMenu = null;
+  function closeMenu() { if (openMenu) { openMenu.remove(); openMenu = null; } }
+  function menu(e, items, anchorEl) {
+    closeMenu();
+    var m = el("div", "menu"); m.setAttribute("role", "menu");
+    items.forEach(function (it) {
+      if (it === "-") { m.appendChild(el("div", "sep")); return; }
+      if (it.head) { m.appendChild(el("div", "head", it.head)); return; }
+      var b = el("button", it.checked ? "checked" : "", it.label);
+      b.setAttribute("role", "menuitem");
+      if (it.disabled) b.disabled = true;
+      b.addEventListener("click", function () { closeMenu(); it.run(); });
+      m.appendChild(b);
+    });
+    win.appendChild(m); openMenu = m;
+    var r = win.getBoundingClientRect(), x, y;
+    if (anchorEl) { var a = anchorEl.getBoundingClientRect(); x = a.right - r.left - m.offsetWidth; y = a.bottom - r.top + 4; }
+    else { x = e.clientX - r.left; y = e.clientY - r.top; }
+    m.style.left = Math.max(4, Math.min(x, r.width - m.offsetWidth - 4)) + "px";
+    m.style.top = Math.max(4, Math.min(y, r.height - m.offsetHeight - 4)) + "px";
+  }
+  document.addEventListener("mousedown", function (e) { if (openMenu && !openMenu.contains(e.target)) closeMenu(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeMenu(); closeSheet(); } });
+
+  function selected() { return visible().filter(function (x) { return state.sel[x.ip]; }); }
+
+  function rowMenu(e) {
+    var list = selected();
+    if (!list.length) return;
+    if (list.length === 1) {
+      var x = list[0];
+      menu(e, [
+        { label: "Open in Browser", run: function () { openIn("in your browser", webURL(x)); } },
+        { label: "Open HTTPS in Browser", run: function () { openIn("in your browser", "https://" + x.ip); } },
+        "-",
+        { label: "Open Live Stream (RTSP)", run: function () { openIn("in your video player", "rtsp://" + x.ip + "/axis-media/media.amp"); } },
+        { label: "SSH as root", run: function () { openIn("in Terminal", "ssh://root@" + x.ip); } },
+        "-",
+        { label: "Copy IP Address", run: function () { copy(x.ip, "IP address"); } },
+        { label: "Copy Serial Number", disabled: !x.serial, run: function () { copy(x.serial, "serial number"); } },
+        { label: "Copy MAC Address", disabled: !mac(x), run: function () { copy(mac(x), "MAC address"); } },
+        { label: "Copy Row", run: function () { copy(tsv(x), "row"); } },
+        "-",
+        { label: state.deviceLogin[x.ip] ? "Edit Login…" : "Set Login…", run: function () { deviceSheet([x]); } }
+      ]);
+    } else {
+      menu(e, [
+        { label: "Open " + list.length + " Devices in Browser", run: function () { toast("In the app, this opens " + list.length + " devices in your browser."); } },
+        "-",
+        { label: "Copy IP Addresses", run: function () { copy(list.map(function (x) { return x.ip; }).join("\n"), list.length + " IP addresses"); } },
+        { label: "Copy Rows", run: function () { copy(list.map(tsv).join("\n"), list.length + " rows"); } },
+        "-",
+        { label: "Set Login for " + list.length + " Devices…", run: function () { deviceSheet(list); } }
+      ]);
+    }
+  }
+
+  function headerMenu(e) {
+    menu(e, COLS.map(function (c) {
+      return { label: c.title, checked: !state.hidden[c.id], run: function () {
+        if (!state.hidden[c.id] && COLS.filter(function (k) { return !state.hidden[k.id]; }).length === 1) return;
+        state.hidden[c.id] = !state.hidden[c.id]; render();
+      } };
+    }));
+  }
+
+  $("auto").addEventListener("click", function (e) {
+    menu(e, [{ head: "Auto-refresh" }].concat(AUTO.map(function (a) { return { label: a[1], checked: a[0] === state.auto, run: function () { state.auto = a[0]; render(); } }; })), this);
+  });
+  $("appearance").addEventListener("click", function (e) {
+    menu(e, [{ head: "Appearance" }].concat(APPEAR.map(function (a) { return { label: a[1], checked: a[0] === state.appearance, run: function () { state.appearance = a[0]; render(); } }; })), this);
+  });
+  $("axisOnly").addEventListener("click", function () { state.axisOnly = !state.axisOnly; render(); });
+  $("refresh").addEventListener("click", scan);
+  $("logins").addEventListener("click", function () { loginsSheet(); });
+  $("search").addEventListener("input", function () { state.search = this.value; $("searchBox").classList.toggle("has", !!this.value); render(); });
+  $("clear").addEventListener("click", function (e) { e.preventDefault(); $("search").value = ""; state.search = ""; $("searchBox").classList.remove("has"); render(); });
+  document.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key === "r") { e.preventDefault(); scan(); }
+    if ((e.metaKey || e.ctrlKey) && e.key === "c" && document.activeElement.tagName !== "INPUT") {
+      var list = selected(); if (list.length) { e.preventDefault(); copy(list.map(tsv).join("\n"), list.length === 1 ? "row" : list.length + " rows"); }
+    }
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+
+  /* ---------- scanning and logins ---------- */
+  function scan() {
+    if (state.scanning) return;
+    state.scanning = true; render();
+    setTimeout(function () { state.scanning = false; state.lastScan = new Date(); render(); }, 1600);
+  }
+
+  /* Sample rules: the shared password "admin" opens every locked device, and a
+     per-device login always works, so the preview can show both outcomes. */
+  function works(x, login) { return login.perDevice || login.password === "admin"; }
+  function retryLogins() {
+    devices.forEach(function (x) {
+      if (!x.fwAfterLogin || x.auth === "authenticated") return;
+      var tries = (state.deviceLogin[x.ip] ? [Object.assign({ perDevice: true }, state.deviceLogin[x.ip])] : []).concat(state.logins);
+      if (!tries.length) return;
+      if (tries.some(function (l) { return works(x, l); })) {
+        x.auth = "authenticated"; x.firmware = x.fwAfterLogin;
+        if (x.modelAfterLogin) x.model = x.modelAfterLogin;
+        if (x.typeAfterLogin) x.type = x.typeAfterLogin;
+        if (x.sources.indexOf("VAPIX") < 0) x.sources.push("VAPIX");
+      } else x.auth = "loginFailed";
+    });
+    render();
+  }
+
+  var dim = null;
+  function closeSheet() { if (dim) { dim.remove(); dim = null; } }
+  function sheet(build) {
+    closeSheet(); closeMenu();
+    dim = el("div", "dim"); var s = el("div", "sheet"); s.setAttribute("role", "dialog");
+    build(s); dim.appendChild(s); win.appendChild(dim);
+    dim.addEventListener("mousedown", function (e) { if (e.target === dim) closeSheet(); });
+    var f = s.querySelector("input"); if (f) f.focus();
+  }
+
+  function loginsSheet() {
+    sheet(function (s) {
+      s.appendChild(el("h3", "", "Logins"));
+      s.appendChild(el("p", "", "Each login is tried in order on devices that refuse anonymous access, until one works. The app remembers which login opened each device. Logins are stored in your Keychain and only used to read model, serial and firmware."));
+      var list = el("div", "list"); s.appendChild(list);
+      function drawList() {
+        list.textContent = "";
+        if (!state.logins.length) { list.appendChild(el("div", "none", "No logins yet")); return; }
+        state.logins.forEach(function (l, i) {
+          var it = el("div", "item");
+          it.appendChild(el("span", "muted", "👤"));
+          it.appendChild(el("span", "", l.username));
+          it.appendChild(el("span", "dots", new Array(Math.min(Math.max(l.password.length, 4), 12) + 1).join("•")));
+          var rm = el("button", "rm", "−"); rm.title = "Remove this login";
+          rm.addEventListener("click", function () { state.logins.splice(i, 1); drawList(); });
+          it.appendChild(rm); list.appendChild(it);
+        });
+      }
+      drawList();
+      var row = el("div", "row");
+      var u = el("input", "field"); u.value = "root"; u.style.width = "120px"; u.setAttribute("aria-label", "Username");
+      var p = el("input", "field grow"); p.type = "password"; p.placeholder = "Password"; p.setAttribute("aria-label", "Password"); p.autocomplete = "off";
+      var add = el("button", "push", "Add");
+      function doAdd() {
+        if (!u.value) return;
+        if (!state.logins.some(function (l) { return l.username === u.value && l.password === p.value; })) state.logins.push({ username: u.value, password: p.value });
+        p.value = ""; drawList(); retryLogins(); drawFoot();
+      }
+      add.addEventListener("click", doAdd); p.addEventListener("keydown", function (e) { if (e.key === "Enter") doAdd(); });
+      u.addEventListener("input", function () { add.disabled = !u.value; });
+      row.appendChild(u); row.appendChild(p); row.appendChild(add); s.appendChild(row);
+      s.appendChild(el("p", "", "Sample data: try the password “admin” to unlock the switches and the W800. Nothing you type leaves this page."));
+      var foot = el("div", "row"); s.appendChild(foot);
+      function drawFoot() {
+        foot.textContent = "";
+        var n = lockedCount();
+        foot.appendChild(el("span", "muted grow", n ? "🔒 " + n + " device" + (n === 1 ? "" : "s") + " still need" + (n === 1 ? "s" : "") + " a login" : "🔓 No devices need a login"));
+        var done = el("button", "push primary", "Done"); done.addEventListener("click", closeSheet); foot.appendChild(done);
+      }
+      drawFoot();
+    });
+  }
+
+  function deviceSheet(list) {
+    sheet(function (s) {
+      var one = list.length === 1 ? list[0] : null;
+      s.appendChild(el("h3", "", one ? "Login for " + (one.name || one.ip) : "Login for " + list.length + " Devices"));
+      s.appendChild(el("p", "", "Used only to read device information (model, serial, firmware). Stored in your Keychain and sent with Digest authentication, or Basic over HTTPS only."));
+      var form = el("div", "form");
+      var existing = one && state.deviceLogin[one.ip];
+      var lu = el("label"); lu.appendChild(el("span", "", "Username")); var u = el("input", "field"); u.value = existing ? existing.username : "root"; lu.appendChild(u);
+      var lp = el("label"); lp.appendChild(el("span", "", "Password")); var p = el("input", "field"); p.type = "password"; p.autocomplete = "off"; if (existing) p.value = existing.password; lp.appendChild(p);
+      form.appendChild(lu); form.appendChild(lp); s.appendChild(form);
+      var row = el("div", "row");
+      if (list.some(function (x) { return state.deviceLogin[x.ip]; })) {
+        var rm = el("button", "push danger", "Remove Login");
+        rm.addEventListener("click", function () { list.forEach(function (x) { delete state.deviceLogin[x.ip]; }); closeSheet(); render(); });
+        row.appendChild(rm);
+      }
+      row.appendChild(el("span", "grow"));
+      var cancel = el("button", "push", "Cancel"); cancel.addEventListener("click", closeSheet);
+      var save = el("button", "push primary", "Save");
+      save.addEventListener("click", function () {
+        if (!u.value) return;
+        list.forEach(function (x) { state.deviceLogin[x.ip] = { username: u.value, password: p.value }; });
+        closeSheet(); retryLogins();
+      });
+      u.addEventListener("input", function () { save.disabled = !u.value; });
+      row.appendChild(cancel); row.appendChild(save); s.appendChild(row);
+    });
+  }
+
+  render();
+  setInterval(function () {
+    if (state.auto && !dim && !openMenu && Date.now() - state.lastScan >= state.auto * 1000) scan();
+  }, 1000);
+})();
+</script>
+</body>
+</html>

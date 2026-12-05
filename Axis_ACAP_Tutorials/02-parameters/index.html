@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings with parameters | ACAP Foundations</title>
+  <meta name="description" content="Give your app settings that people can change in the camera&#39;s web page, and react to changes while the app runs.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorials/02-parameters/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorials/02-parameters/">
+  <meta property="og:title" content="Settings with parameters | ACAP Foundations">
+  <meta property="og:description" content="Give your app settings that people can change in the camera&#39;s web page, and react to changes while the app runs.">
+  <meta property="og:image" content="https://axis.mohome.net/og-learn-acap">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="../">&larr; ACAP Foundations</a>
+    <div class="links">
+      
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="lesson-hero">
+    <div class="kicker"><span class="k">ACAP Foundations &middot; Lesson 2</span></div>
+    <h1>Settings with parameters</h1>
+    <p>Give your app settings that people can change in the camera&#39;s web page, and react to changes while the app runs.</p>
+    <div class="facts"><span>&#9201; 30 minutes</span><span>Needs: Lesson 1</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/tree/main/lessons/02-parameters" target="_blank" rel="noopener">Code on GitHub</a></div>
+  </header>
+  </div></div>
+  <main class="wrap lesson">
+    <aside class="lesson-nav" aria-label="Lessons">
+      <a class="track-home" href=".././">ACAP Foundations</a>
+      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li class="current"><a href="../02-parameters/" aria-current="page"><span class="num">2</span>Settings with parameters</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#change-a-setting-while-it-runs">Change a setting while it runs</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li><li><a href="../06-ai/"><span class="num">6</span>Code with an AI assistant</a></li></ol>
+    </aside>
+    <article class="prose">
+<h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
+<ul>
+<li>How to declare settings in <code>manifest.json</code> so the camera stores them and shows them in the web interface</li>
+<li>How to read them from C with the <strong>axparameter</strong> library</li>
+<li>How to react the moment someone changes a setting, without restarting the app</li>
+<li>How to run code on a timer with a <strong>GLib main loop</strong>, the backbone of almost every ACAP</li>
+</ul>
+<h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
+<p>Most apps need some configuration: a server address, a threshold, an on/off switch. ACAP <strong>parameters</strong> handle this for you. You list them in the manifest; the camera stores their values, survives reboots and upgrades with them, shows them in the web interface, and lets scripts change them through the camera&#39;s API.</p>
+<p>This lesson&#39;s app logs a message on a timer. It has three settings:</p>
+<div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>&quot;paramConfig&quot;: [
+  { &quot;name&quot;: &quot;Enabled&quot;, &quot;default&quot;: &quot;yes&quot;, &quot;type&quot;: &quot;bool:no,yes&quot; },
+  { &quot;name&quot;: &quot;Message&quot;, &quot;default&quot;: &quot;Hello from parameters&quot;, &quot;type&quot;: &quot;string&quot; },
+  { &quot;name&quot;: &quot;IntervalSeconds&quot;, &quot;default&quot;: &quot;10&quot;, &quot;type&quot;: &quot;int:min=1;max=3600&quot; }
+]</code></pre></div>
+<p>The <code>type</code> controls both what&#39;s allowed and how the web interface shows the setting: <code>bool</code> becomes a checkbox, <code>int</code> a number field with its limits, <code>string</code> a text box. The form also splits the name into words, so <code>IntervalSeconds</code> is shown as &quot;Interval seconds&quot;. Other types include <code>enum</code> (a drop-down, used in lesson 5) and <code>password</code>, which hides its value.</p>
+<h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/02-parameters
+./build.sh
+cam.sh install build/Tutorial_Parameters_1_0_0_aarch64.eap
+cam.sh start tut_params
+cam.sh logs tut_params</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/02-parameters
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Parameters_1_0_0_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=tut_params&quot;
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i tut_params</code></pre></div>
+</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_params[3066912]: Settings: Enabled=yes IntervalSeconds=10 Message=&#39;Hello from parameters&#39;
+tut_params[3066912]: Hello from parameters
+tut_params[3066912]: Hello from parameters</code></pre></div>
+<p>This app&#39;s manifest uses <code>&quot;runMode&quot;:&nbsp;&quot;respawn&quot;</code>, so it keeps running until you stop it.</p>
+<h2 id="change-a-setting-while-it-runs"><a class="anchor" href="#change-a-setting-while-it-runs" aria-hidden="true">#</a>Change a setting while it runs</h2>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button><button type="button" role="tab" data-tab="web-page" aria-selected="false">Web page</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh params tut_params
+cam.sh set tut_params IntervalSeconds 2
+cam.sh set tut_params Message &#39;Changed from cam.sh&#39;
+cam.sh follow tut_params</code></pre></div>
+<p><code>follow</code> keeps printing new log lines. Press <strong>Ctrl+C</strong> to stop watching.</p>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><p>Settings live in the camera&#39;s parameter list, under <code>root.</code> and the app&#39;s name. <code>param.cgi</code> lists and changes them:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code># List the app&#39;s settings
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/param.cgi?action=list&amp;group=root.tut_params&quot;
+# Change two of them (--data-urlencode takes care of spaces and other characters)
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode &quot;root.tut_params.IntervalSeconds=2&quot; \
+  --data-urlencode &quot;root.tut_params.Message=Changed from curl&quot;
+# Read the log (-s: no progress meter when the output goes to grep)
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i tut_params</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="web-page" hidden><ol>
+<li><p>Go to <strong>Apps</strong> and open the menu of <strong>Tutorial Parameters</strong>.</p>
+</li>
+<li><p>Choose <strong>Settings</strong>. The camera built this form from your <code>paramConfig</code>; you didn&#39;t write any HTML.</p>
+<figure><img src="images/settings.webp?v=a67e119a7c" alt="The Settings dialog for Tutorial Parameters with Enabled, Interval seconds and Message" loading="lazy"></figure>
+</li>
+<li><p>Change <strong>Message</strong> and <strong>Interval seconds</strong>, and save.</p>
+</li>
+<li><p>Open the <strong>App log</strong> from the same menu.</p>
+</li>
+</ol>
+</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_params[3325491]: Settings: Enabled=yes IntervalSeconds=10 Message=&#39;Hello from parameters&#39;
+tut_params[3325491]: root.Tut_params.IntervalSeconds changed to &#39;2&#39;
+tut_params[3325491]: Settings: Enabled=yes IntervalSeconds=2 Message=&#39;Hello from parameters&#39;
+tut_params[3325491]: root.Tut_params.Message changed to &#39;Changed from cam.sh&#39;
+tut_params[3325491]: Settings: Enabled=yes IntervalSeconds=2 Message=&#39;Changed from cam.sh&#39;
+tut_params[3325491]: Changed from cam.sh
+tut_params[3325491]: Changed from cam.sh</code></pre></div>
+<p>Each change arrives on its own and is applied at once, without restarting: the process ID stays the same.</p>
+<div class="callout note"><strong>Note</strong><p>Look at the full parameter name: <strong><code>root.Tut_params.Message</code></strong>. The camera keeps every app&#39;s settings in a group named after the <code>appName</code>, and it capitalizes the first letter. When you read or write a parameter from outside the app, use that full name; <code>param.cgi</code> accepts it in any case.</p>
+</div>
+<h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
+<p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/02-parameters/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. It has three parts.</p>
+<h3 id="1-open-the-parameters"><a class="anchor" href="#1-open-the-parameters" aria-hidden="true">#</a>1. Open the parameters</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>app.params = ax_parameter_new(APP_NAME, &amp;error);</code></pre></div>
+<p>Passing the app&#39;s own name lets you use short names like <code>&quot;Message&quot;</code> instead of the full <code>root.Tut_params.Message</code>.</p>
+<p>Reading a value always gives you a <strong>string</strong>, which you convert yourself:</p>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>gchar* value = NULL;
+ax_parameter_get(app-&gt;params, &quot;IntervalSeconds&quot;, &amp;value, &amp;error);
+app-&gt;interval = CLAMP(atoi(value), 1, 3600);
+g_free(value);</code></pre></div>
+<p><code>ax_parameter_get</code> allocates the string; free it with <code>g_free</code> when you&#39;re done. <code>CLAMP</code> keeps the number in a safe range even if someone bypasses the limits.</p>
+<h3 id="2-run-things-on-a-timer-with-a-main-loop"><a class="anchor" href="#2-run-things-on-a-timer-with-a-main-loop" aria-hidden="true">#</a>2. Run things on a timer with a main loop</h3>
+<p>Instead of a <code>while</code> loop with <code>sleep</code>, the app hands control to a <strong>GLib main loop</strong>:</p>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>GMainLoop* loop = g_main_loop_new(NULL, FALSE);
+g_main_loop_run(loop);</code></pre></div>
+<p>The loop waits, and calls your functions when something happens: a timer fires, a setting changes, a network request arrives, a signal asks the app to stop. The timer is one line:</p>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>app-&gt;timer = g_timeout_add_seconds(app-&gt;interval, on_tick, app);</code></pre></div>
+<p><code>on_tick</code> runs every <code>interval</code> seconds for as long as it returns <code>G_SOURCE_CONTINUE</code>. To change the interval, the app removes the old timer with <code>g_source_remove</code> and adds a new one.</p>
+<p>Almost every ACAP is built this way: set things up, register callbacks, run the main loop. Lessons 3 and 4 add events and a web server to the same loop.</p>
+<h3 id="3-react-to-changes"><a class="anchor" href="#3-react-to-changes" aria-hidden="true">#</a>3. React to changes</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ax_parameter_register_callback(app.params, &quot;Message&quot;, on_param_changed, &amp;app, &amp;error);</code></pre></div>
+<p>The camera calls <code>on_param_changed</code> whenever <code>Message</code> changes. There&#39;s one important rule:</p>
+<div class="callout warning"><strong>Warning</strong><p><strong>Never call <code>ax_parameter_*</code> functions from inside the callback.</strong> The callback runs while axparameter is delivering the change, and calling back into the library from there deadlocks the app. Instead, schedule your work on the main loop with <code>g_idle_add</code>:</p>
+</div>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
+    syslog(LOG_INFO, &quot;%s changed to &#39;%s&#39;&quot;, name, value);   // the &quot;changed to&quot; log lines
+    App* app = user_data;
+    if (g_atomic_int_compare_and_exchange(&amp;app-&gt;apply_pending, 0, 1)) {
+        g_idle_add(apply_settings, app);
+    }
+}</code></pre></div>
+<p><code>g_idle_add</code> runs <code>apply_settings</code> on the main loop as soon as it&#39;s free. The <code>apply_pending</code> flag makes sure that when several settings change at once, which happens when you save the web form, the app applies them once instead of three times.</p>
+<h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
+<ol>
+<li><strong>Add a setting.</strong> Add <code>{ &quot;name&quot;: &quot;Prefix&quot;, &quot;default&quot;: &quot;[tut]&quot;, &quot;type&quot;: &quot;string&quot; }</code> to the manifest and log it in front of the message. Register a callback for it too. Reinstall and change it from the web page.</li>
+<li><strong>Use an enum.</strong> Change <code>Enabled</code> to <code>&quot;type&quot;: &quot;enum:off|Off,quiet|Every minute,on|At the interval&quot;</code> and make the app behave differently for each choice. What does the web form look like now?</li>
+<li><strong>Watch what happens on upgrade.</strong> Change <code>Message</code>, then reinstall the <em>same</em> package. Does your value survive? Now change the <code>default</code> in the manifest and reinstall. Which value wins?</li>
+</ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="../06-ai/">Lesson 6</a> sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven&#39;t done it yet, come back to this section afterwards. The prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how lessons/02-parameters/app/main.c reacts when a setting changes, step by step, from the moment I change it on the camera until the app uses the new value. Name the functions involved.</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>, the one <a href="../06-ai/#6-change-an-app-together">lesson 6</a> walks through in detail. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/02-parameters, add a new string setting called Prefix, with the default &quot;[tut]&quot;. Log it in front of the message, and react when it changes, the same way the other settings do. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>A new setting needs three things: an entry in the manifest&#39;s <code>paramConfig</code>, a read in <code>apply_settings()</code>, and its name in the list the app registers callbacks for. Without the last one, a change only shows up after a restart.</li>
+<li>The old value is freed with <code>g_free()</code> before the new one is stored, and once more when the app stops.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>I changed Prefix with cam.sh set, but the log still shows the old prefix:
+&lt;paste the log lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot added all three parts and the app logged <code>[AI] Hello from parameters</code> a few seconds after <code>cam.sh set tut_params Prefix &#39;[AI]&#39;</code>.</p>
+</div>
+<h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
+<details>
+<summary>The app freezes after a setting changes</summary><p>The callback probably calls <code>ax_parameter_get</code> or another <code>ax_parameter_*</code> function directly. Move that work into a function scheduled with <code>g_idle_add</code>, as above.</p>
+</details><details>
+<summary><code>cam.sh set</code> takes a long time</summary><p>Saving a parameter can take a few seconds on a busy camera. The callback fires as soon as the camera has stored the value.</p>
+</details><details>
+<summary>A setting with a line break breaks the next install</summary><p>AXIS OS lets you <em>store</em> a line break in a parameter, but can&#39;t read it back when the app is reinstalled, so the upgrade fails. If your app saves user text into a parameter (lesson 4 does), strip line breaks first.</p>
+</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<p>Axis&#39;s own example code for the same thing, to compare with:</p>
+<ul>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axparameter" target="_blank" rel="noopener"><code>axparameter</code></a>: settings, and reacting when they change.</li>
+</ul>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<p>Your app can be configured. In <a href="../03-events/">lesson 3</a> it learns to <strong>tell the camera</strong> when something happens, so the camera&#39;s built-in rules can react.</p>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a class="prev" href="../01-hello/"><small>Previous</small>Your first app</a>
+        <a class="next" href="../03-events/"><small>Next</small>Events the camera can act on</a>
+      </nav>
+    </article>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://axis.mohome.net/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="../assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>
