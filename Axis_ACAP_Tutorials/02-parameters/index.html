@@ -141,16 +141,16 @@ g_main_loop_run(loop);</code></pre></div>
 <h3 id="3-react-to-changes"><a class="anchor" href="#3-react-to-changes" aria-hidden="true">#</a>3. React to changes</h3>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ax_parameter_register_callback(app.params, &quot;Message&quot;, on_param_changed, &amp;app, &amp;error);</code></pre></div>
 <p>The camera calls <code>on_param_changed</code> whenever <code>Message</code> changes. There&#39;s one important rule:</p>
-<div class="callout warning"><strong>Warning</strong><p><strong>Never call <code>ax_parameter_*</code> functions from inside the callback.</strong> The callback runs while axparameter is delivering the change, and calling back into the library from there deadlocks the app. Instead, schedule your work on the main loop with <code>g_idle_add</code>:</p>
+<div class="callout warning"><strong>Warning</strong><p><strong>Never call <code>ax_parameter_*</code> functions from inside the callback.</strong> The callback runs while axparameter is delivering the change, and calling back into the library from there deadlocks the app. Instead, schedule your work on the main loop with <code>g_timeout_add</code>:</p>
 </div>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
     syslog(LOG_INFO, &quot;%s changed to &#39;%s&#39;&quot;, name, value);   // the &quot;changed to&quot; log lines
     App* app = user_data;
     if (g_atomic_int_compare_and_exchange(&amp;app-&gt;apply_pending, 0, 1)) {
-        g_idle_add(apply_settings, app);
+        g_timeout_add(300, apply_settings, app);
     }
 }</code></pre></div>
-<p><code>g_idle_add</code> runs <code>apply_settings</code> on the main loop as soon as it&#39;s free. The <code>apply_pending</code> flag makes sure that when several settings change at once, which happens when you save the web form, the app applies them once instead of three times.</p>
+<p><code>g_timeout_add</code> runs <code>apply_settings</code> on the main loop 300 milliseconds later. When several settings change at once, which happens when you save the web form, the camera reports them one at a time and waits for each callback to return. Reading the settings while it&#39;s still reporting would deadlock as well, so the app waits until it&#39;s done. The <code>apply_pending</code> flag makes sure the app then applies them once instead of three times.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>Add a setting.</strong> Add <code>{ &quot;name&quot;: &quot;Prefix&quot;, &quot;default&quot;: &quot;[tut]&quot;, &quot;type&quot;: &quot;string&quot; }</code> to the manifest and log it in front of the message. Register a callback for it too. Reinstall and change it from the web page.</li>
@@ -175,7 +175,7 @@ g_main_loop_run(loop);</code></pre></div>
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary>The app freezes after a setting changes</summary><p>The callback probably calls <code>ax_parameter_get</code> or another <code>ax_parameter_*</code> function directly. Move that work into a function scheduled with <code>g_idle_add</code>, as above.</p>
+<summary>The app freezes after a setting changes</summary><p>The callback probably calls <code>ax_parameter_get</code> or another <code>ax_parameter_*</code> function directly. Move that work into a function scheduled with <code>g_timeout_add</code>, as above. If a setting change takes about 20 seconds to answer, the app read the settings while the camera was still reporting changes: wait longer before reading them.</p>
 </details><details>
 <summary><code>cam.sh set</code> takes a long time</summary><p>Saving a parameter can take a few seconds on a busy camera. The callback fires as soon as the camera has stored the value.</p>
 </details><details>

@@ -327,7 +327,7 @@ git status</code></pre></div>
 step by step, from the moment I change it on the camera until the app uses
 the new value. Name the functions involved.</code></pre></div>
 <figure><img src="images/chat-ask.webp?v=823a4e4a31" alt="Copilot Chat in Ask mode explains, in seven steps, how the lesson 2 app reacts to a changed setting: ax_parameter_register_callback, on_param_changed, g_idle_add, apply_settings, get_param and the new timer." loading="lazy"></figure>
-<p>Compare the answer with the lesson text. It should mention that axparameter calls <code>on_param_changed</code> on its own thread, and that the work is moved to the main loop with <code>g_idle_add</code>. If anything is unclear, ask a follow-up question in the same chat.</p>
+<p>Compare the answer with the lesson text. It should mention that axparameter calls <code>on_param_changed</code> on its own thread, and that the work is moved to the main loop with <code>g_timeout_add</code>. If anything is unclear, ask a follow-up question in the same chat.</p>
 <p><strong>Then change it.</strong> Switch the chat to <strong>Agent</strong>, and send:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/02-parameters, add a new string setting called Prefix, with the
 default &quot;[tut]&quot;. Log it in front of the message, and react when it changes,

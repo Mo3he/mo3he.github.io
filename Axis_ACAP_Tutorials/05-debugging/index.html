@@ -79,12 +79,14 @@ tut_debug[3096357]: Heartbeat 2: outside is 4 C</code></pre></div>
 <div class="callout tip"><strong>Tip</strong><p><code>cam.sh&nbsp;logs</code> shows <strong>every</strong> log line that mentions your app, not just the ones it wrote itself. That&#39;s on purpose: the most useful lines in this lesson come from the kernel and systemd.</p>
 </div>
 <h2 id="log-levels-and-a-verbose-mode"><a class="anchor" href="#log-levels-and-a-verbose-mode" aria-hidden="true">#</a>Log levels and a verbose mode</h2>
-<p>The app logs a <code>LOG_DEBUG</code> line every tick, but you haven&#39;t seen any. Turn on the <strong>Verbose</strong> setting:</p>
+<p>The app writes a <code>LOG_DEBUG</code> &quot;tick&quot; line every 3 seconds, but you haven&#39;t seen any: its code drops messages below <code>LOG_INFO</code> unless the <strong>Verbose</strong> setting is on. Turn it on:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_debug Verbose yes</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.tut_debug.Verbose=yes</code></pre></div>
-</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3096357]: tick 7 (only visible with Verbose=yes)
+</div></div><p>The app now sends the tick lines, but the camera&#39;s system log still doesn&#39;t show them: AXIS OS keeps debug-level messages out of the system log, whatever the app sends. You only see the heartbeats:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3096357]: root.Tut_debug.Verbose changed to &#39;yes&#39;
 tut_debug[3096357]: Heartbeat 7: inside is 21 C</code></pre></div>
+<p>That is how log levels work in practice: the app decides what it sends, and the system decides what it keeps. Keep the detail you want to see on a camera at <code>LOG_INFO</code> or above, and use <code>LOG_DEBUG</code> for detail you only need while developing.</p>
 <p>The code uses <code>setlogmask</code> to drop messages below a chosen level before they&#39;re sent:</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>setlogmask(g_strcmp0(verbose, &quot;yes&quot;) == 0 ? LOG_UPTO(LOG_DEBUG) : LOG_UPTO(LOG_INFO));</code></pre></div>
 <p>Use the levels consistently and the log stays readable:</p>
@@ -109,7 +111,7 @@ tut_debug[3096357]: Heartbeat 7: inside is 21 C</code></pre></div>
 </tr>
 <tr>
 <td><code>LOG_DEBUG</code></td>
-<td>Detail you only want while hunting a problem</td>
+<td>Detail you only want while developing (the camera&#39;s system log leaves it out)</td>
 </tr>
 </tbody></table>
 <p>Switch Verbose off again before you continue:</p>
@@ -185,7 +187,7 @@ systemd[1]: sdktut_debug.service: Scheduled restart job, restart counter is at 1
 <li>Calling <code>ax_parameter_*</code> from inside a parameter callback (the deadlock from <a href="../02-parameters/">lesson 2</a>)</li>
 <li>Doing heavy work inside a main loop callback. Even if it finishes eventually, everything else waits.</li>
 </ul>
-<div class="callout tip"><strong>Tip</strong><p>A regular <code>LOG_DEBUG</code> &quot;tick&quot; line, like this app&#39;s, makes hangs obvious: when the ticks stop, the main loop is stuck.</p>
+<div class="callout tip"><strong>Tip</strong><p>A regular heartbeat line at <code>LOG_INFO</code>, like this app&#39;s, makes hangs obvious: when the heartbeats stop, the main loop is stuck.</p>
 </div>
 <p>Set the bug back to normal before you leave:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_debug Bug none

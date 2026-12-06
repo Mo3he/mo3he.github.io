@@ -141,7 +141,9 @@ cam.sh set ov_values Title &#39;Test room&#39;</code></pre></div>
   --data-urlencode &quot;root.ov_values.TextColor=#ffcc00&quot; \
   --data-urlencode &quot;root.ov_values.Title=Test room&quot;</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="web-page" hidden><p>Go to <strong>Apps</strong>, open the menu of <strong>Overlay 2 Values</strong> and choose <strong>Settings</strong>. <code>Position</code> is a list, because the manifest says it&#39;s an <code>enum</code>.</p>
-</div></div><p>The panel jumps to the top-right corner, in yellow, at once.</p>
+</div></div><div class="callout note"><strong>Note</strong><p>The app reads its settings in its frame loop. Right after it starts, the first change can take up to a minute to show; after that, changes show within a few seconds.</p>
+</div>
+<p>The panel jumps to the top-right corner, in yellow, at once.</p>
 <div class="callout note"><strong>Note</strong><p>The camera&#39;s own date and time are in the top-left corner by default. Overlays from different apps stack, so pick a free corner.</p>
 </div>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>

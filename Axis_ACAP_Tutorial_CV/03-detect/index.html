@@ -165,7 +165,9 @@ cv_detect[3208114]: [12.2 ms] 3 objects: couch 67% at x 0.12-0.68 y 0.27-0.59; b
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set cv_detect MinConfidence 30</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.cv_detect.MinConfidence=30</code></pre></div>
-</div></div><p>Lower values show more objects, including more mistakes. Higher values show fewer, more certain ones.</p>
+</div></div><div class="callout note"><strong>Note</strong><p>The app reads its settings in its frame loop. Right after it starts, the first change can take up to a minute to show; after that, changes show within a few seconds.</p>
+</div>
+<p>Lower values show more objects, including more mistakes. Higher values show fewer, more certain ones.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/03-detect/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. Loading the model and the frame loop are the same as in lesson 2.</p>
 <h3 id="1-yuv-frames-at-the-models-size"><a class="anchor" href="#1-yuv-frames-at-the-models-size" aria-hidden="true">#</a>1. YUV frames at the model&#39;s size</h3>
