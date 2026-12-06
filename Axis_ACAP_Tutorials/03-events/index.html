@@ -159,6 +159,8 @@ ax_event_handler_send_event(app-&gt;events, app-&gt;switch_id, event, &amp;error
 <p>You send only the data fields; the camera adds the topic from the declaration.</p>
 <div class="callout tip"><strong>Tip</strong><p><strong>Always send a stateful event&#39;s current state at startup.</strong> The camera remembers the last state it saw, and a rule that triggers on &quot;active&quot; won&#39;t know the real state of a freshly started app until you tell it. This app sends <code>Switch</code> two seconds after starting, once the declarations are in place.</p>
 </div>
+<blockquote><p><strong>A VMS that subscribes later gets the current state at once</strong> (ONVIF &quot;Initialized&quot;), as long as it subscribes to your app&#39;s topic (<code>tnsaxis:CameraApplicationPlatform/tut_events//.</code>). A subscriber to <em>everything</em> gets the state of at most 50 stateful events, so on a camera with many apps it may not get yours.</p>
+</blockquote>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>Add a field.</strong> Give <code>Heartbeat</code> a second data field, such as <code>&quot;uptime&quot;</code> in seconds (<code>AX_VALUE_TYPE_INT</code>). Declare it, send it, and check that the rule editor lets you filter on it.</li>
