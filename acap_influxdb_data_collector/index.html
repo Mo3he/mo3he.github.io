@@ -4,20 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>InfluxDB Data Collector for Axis Devices</title>
-  <meta name="description" content="Collect Axis device and sensor metrics and send them to InfluxDB v2 for dashboards and long-term history.">
+  <meta name="description" content="Collect air-quality, people-count, thermal and system data from compatible Axis devices and send it to InfluxDB v2 for dashboards and long-term history.">
   <link rel="canonical" href="https://axis.mohome.net/acap_influxdb_data_collector/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://axis.mohome.net/acap_influxdb_data_collector/">
   <meta property="og:title" content="InfluxDB Data Collector for Axis Devices">
-  <meta property="og:description" content="Collect Axis device and sensor metrics and send them to InfluxDB v2 for dashboards and long-term history.">
+  <meta property="og:description" content="Collect air-quality, people-count, thermal and system data from compatible Axis devices and send it to InfluxDB v2 for dashboards and long-term history.">
   <meta property="og:image" content="https://axis.mohome.net/acap_influxdb_data_collector/og-image.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="InfluxDB Data Collector for Axis Devices: Keep camera health history in InfluxDB">
+  <meta property="og:image:alt" content="InfluxDB Data Collector for Axis Devices">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="InfluxDB Data Collector for Axis Devices">
-  <meta name="twitter:description" content="Collect Axis device and sensor metrics and send them to InfluxDB v2 for dashboards and long-term history.">
+  <meta name="twitter:description" content="Collect air-quality, people-count, thermal and system data from compatible Axis devices and send it to InfluxDB v2 for dashboards and long-term history.">
   <meta name="twitter:image" content="https://axis.mohome.net/acap_influxdb_data_collector/og-image.jpg">
   <style>
     :root {
@@ -297,10 +297,10 @@
     </div>
   </nav>
   <header class="hero">
-    <div class="kicker"><span class="k">InfluxDB Data Collector &middot; ACAP</span><span class="pill">Stable</span><span class="pill">Easy setup</span><span class="pill ver" id="heroVer">v1.1.2 &middot; Updated 21 Jul 2026</span></div>
-    <h1>Keep <span class="dev" id="heroWord">camera</span> health history in <span>InfluxDB</span></h1>
-    <p>Send device health and sensor readings from an Axis device to your InfluxDB v2 instance, ready for dashboards and alerts.</p>
-      <p class="devices">Works on Axis cameras, door stations, intercoms, speakers, radars and encoders.</p>
+    <div class="kicker"><span class="k">InfluxDB Data Collector &middot; ACAP</span><span class="pill">Stable</span><span class="pill">Easy setup</span><span class="pill ver" id="heroVer">v1.1.3 &middot; Updated 6 Dec 2026</span></div>
+    <h1>Send <span class="dev" id="heroWord">device</span> data to <span>InfluxDB</span></h1>
+    <p>Collect air-quality, people-count and thermal readings from supported Axis devices, with optional system metrics. Store the data in your InfluxDB v2 instance for history, queries and dashboards.</p>
+      <p class="devices">Runs on compatible Axis devices with ACAP support. Available readings depend on the device model and sensors.</p>
     <p class="notice"><strong>Disclaimer:</strong> This is an independent, community-developed ACAP package and is <strong>not an official Axis Communications product</strong>. It is not affiliated with, endorsed by, or supported by Axis Communications AB. Use at your own risk.</p>
     <div class="hero-buttons">
       <a href="#preview" class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/></svg> Try the live preview</a>
@@ -319,9 +319,9 @@
           <p>These examples show what the app can do and where it fits into an existing setup.</p>
         </div>
         <div class="story-grid">
-          <div class="story"><div class="q">I want to see how a device changes over time</div><p>Store CPU, memory, temperature, network and uptime readings in InfluxDB.</p></div>
-          <div class="story"><div class="q">I need people-count or air-quality history</div><p>Collect available people-counter, thermometry and air-quality readings.</p></div>
-          <div class="story"><div class="q">I already use Telegraf or Grafana</div><p>Use InfluxDB as the destination for device metrics in your existing monitoring stack.</p></div>
+          <div class="story"><div class="q">I need air-quality or people-count history</div><p>Store air-quality readings from an AXIS D6310 or occupancy and total in/out counts from a P8815-2 3D people counter.</p></div>
+          <div class="story"><div class="q">I want thermal measurements over time</div><p>Collect per-zone temperatures, trigger states and spot temperatures from supported thermal cameras.</p></div>
+          <div class="story"><div class="q">I want Axis data in my InfluxDB dashboards</div><p>Send selected sensor readings and optional CPU, memory, network, temperature, uptime and storage metrics directly to InfluxDB v2. Query them in Grafana or other tools.</p></div>
         </div>
       </div>
     </section>
@@ -331,18 +331,18 @@
         <div class="section-head">
           <span class="eyebrow">How it works</span>
           <h2>The device collects measurements and writes them to InfluxDB</h2>
-          <p>The ACAP polls VAPIX and sensor endpoints, formats the readings as line protocol and sends them on a timer.</p>
+          <p>The ACAP reads selected sensor data through VAPIX and device APIs, and system metrics from the local device. It formats the readings as line protocol and sends them on a timer.</p>
         </div>
         <div class="flow">
           <div class="flow-col">
             <h3>Axis device and its sensors</h3>
-            <div class="node"><div><strong>Device health</strong><span>CPU, memory, network, temperature and storage</span></div></div>
-            <div class="node"><div><strong>Sensor data</strong><span>Thermometry, air quality and people counter where available</span></div></div>
+            <div class="node"><div><strong>Sensor data</strong><span>Air quality, people counts, thermal zones and spot temperatures where supported</span></div></div>
+            <div class="node"><div><strong>Optional system metrics</strong><span>CPU, memory, network, temperature, uptime and storage</span></div></div>
           </div>
           <div class="flow-link"><span class="arrow" aria-hidden="true"></span><small>device measurements</small></div>
           <div class="flow-col core">
             <h3>InfluxDB Data Collector</h3>
-            <div class="node"><div><strong>Polls supported sources</strong><span>Reads VAPIX and sensor values on a timer</span></div></div>
+            <div class="node"><div><strong>Polls selected sources</strong><span>Reads sensor APIs and local system metrics on a timer</span></div></div>
             <div class="node"><div><strong>Writes measurements</strong><span>Sends InfluxDB line protocol over the configured URL</span></div></div>
           </div>
           <div class="flow-link"><span class="arrow" aria-hidden="true"></span><small>InfluxDB v2 writes</small></div>
@@ -365,7 +365,7 @@
         <div class="browser">
           <div class="browser-bar">
             <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-            <div class="url" id="previewUrl">https://192.168.0.90/local/InfluxDB_Data_Collector/index.html</div>
+            <div class="url" id="previewUrl">https://192.168.0.90/local/acap_influxdb/index.html</div>
             <span class="sample">Sample data</span>
           </div>
           <iframe id="previewFrame" src="preview/index.html" title="InfluxDB Data Collector preview with sample data" style="height:900px" loading="lazy" sandbox="allow-scripts allow-same-origin allow-forms allow-modals"></iframe>
@@ -381,11 +381,13 @@
       <div class="wrap">
         <div class="section-head">
           <span class="eyebrow">Features</span>
-          <h2>Device metrics in the database you already use</h2>
+          <h2>Sensor and device data in the database you already use</h2>
         </div>
         <div class="features">
-          <div class="feature-card"><h3>Device health</h3><p>Collect CPU, memory, network, temperature, uptime and storage.</p></div>
-          <div class="feature-card"><h3>Sensor readings</h3><p>Collect available thermometry, air-quality and people-counter metrics.</p></div>
+          <div class="feature-card"><h3>Air quality</h3><p>Collect CO2, temperature, humidity, VOC, NOx, AQI and PM1.0/2.5/4.0/10.0 readings from an AXIS D6310.</p></div>
+          <div class="feature-card"><h3>People counts</h3><p>Collect occupancy and total in/out counts from a P8815-2 3D people counter.</p></div>
+          <div class="feature-card"><h3>Thermal measurements</h3><p>Collect per-zone average, minimum and maximum temperatures, trigger states and spot temperatures from supported thermal cameras.</p></div>
+          <div class="feature-card"><h3>Optional system metrics</h3><p>Collect CPU, memory, network, temperature, uptime and storage alongside sensor data, or on their own.</p></div>
           <div class="feature-card"><h3>InfluxDB v2</h3><p>Write measurements for long-term queries and dashboards.</p></div>
           <div class="feature-card"><h3>Outbound connections</h3><p>The collector sends data out; no inbound port is required.</p></div>
           <div class="feature-card"><h3>Admin-only credentials</h3><p>The API token and connection details are stored in the app's settings file on the device, readable and editable only by device administrators.</p></div>
@@ -408,10 +410,11 @@
             <a class="arch-btn" data-arch="armv7hf" href="https://github.com/Mo3he/acap_influxdb_data_collector/releases" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> ARMv7</a>
           </div>
           <table class="compat">
-            <tr><th>AXIS OS</th><td>10 to 13</td></tr>
+            <tr><th>AXIS OS</th><td>11.11 through 13</td></tr>
             <tr><th>Processor</th><td>AARCH64 and ARMv7</td></tr>
             <tr><th>Destination</th><td>InfluxDB v2</td></tr>
           </table>
+          <p class="arch-help">Device-tested on AXIS OS 11.11 (ARMv7), 12.11 and 13.0 (AARCH64), including an AXIS D6310. Thermal and people-counter readings have not been device-tested.</p>
           <p class="arch-help">Check your device's processor and AXIS OS against the compatibility information above before installing.</p>
         </div>
       </div>
@@ -426,8 +429,8 @@
         <div class="steps">
           <div class="step"><div class="step-num">1</div><div class="step-text"><strong>Prepare InfluxDB</strong><span>Create a v2 organization, bucket and token with write permission.</span></div></div>
           <div class="step"><div class="step-num">2</div><div class="step-text"><strong>Install the collector</strong><span>Upload the matching package via <strong>Apps &rarr; Add app</strong>.</span></div></div>
-          <div class="step"><div class="step-num">3</div><div class="step-text"><strong>Configure the destination</strong><span>Enter the InfluxDB URL, organization, bucket and API token.</span></div></div>
-          <div class="step"><div class="step-num">4</div><div class="step-text"><strong>Test and monitor</strong><span>Use the settings page to test the connection, then verify incoming measurements in InfluxDB.</span></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-text"><strong>Choose the data and destination</strong><span>Enter the InfluxDB URL, organization, bucket and API token. Select data types supported by your device and set the poll interval.</span></div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-text"><strong>Test and enable collection</strong><span>Test the connection, enable data collection and save the settings. Verify incoming measurements in InfluxDB.</span></div></div>
         </div>
       </div>
     </section>
