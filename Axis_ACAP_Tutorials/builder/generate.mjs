@@ -18,6 +18,12 @@ function versionKey(v) {
   return v.split(".").map((n) => n.padStart(5, "0")).join(".");
 }
 
+// "A or B", or "A, B or C" and no more: enough to show what kind of part fits.
+function examples(titles) {
+  const few = titles.slice(0, 3);
+  return few.length > 1 ? `${few.slice(0, -1).join(", ")} or ${few.at(-1)}` : few[0];
+}
+
 // Which components, in which order, and whether they work together.
 //
 // problems: why the selection can't be built yet. conflicts: the ones that
@@ -102,11 +108,11 @@ export function resolve(catalogue, selection) {
     }
     if (c.json.needs === "states" && !ordered.some((p) => (p.json.produces?.states ?? []).length)) {
       const makers = Object.values(catalogue.components).filter((p) => (p.json.produces?.states ?? []).length).map((p) => p.json.title);
-      problems.push(`${c.json.title} needs a part that reports an on/off state${makers.length ? `, such as ${makers.join(" or ")}` : ""}.`);
+      problems.push(`${c.json.title} needs a part that reports an on/off state${makers.length ? `, such as ${examples(makers)}` : ""}.`);
     }
     if (c.json.needs === "detections" && !ordered.some((p) => (p.json.produces?.detections ?? []).length)) {
       const makers = Object.values(catalogue.components).filter((p) => (p.json.produces?.detections ?? []).length).map((p) => p.json.title);
-      problems.push(`${c.json.title} needs a part that finds objects${makers.length ? `, such as ${makers.join(" or ")}` : ""}.`);
+      problems.push(`${c.json.title} needs a part that finds objects${makers.length ? `, such as ${examples(makers)}` : ""}.`);
     }
     if (c.json.needs === "numbers" && !ordered.some((p) => p !== c && (p.json.produces?.observations ?? []).some((o) => o.type === "number"))) {
       problems.push(`${c.json.title} needs a part that measures a number, such as a temperature or a gauge.`);

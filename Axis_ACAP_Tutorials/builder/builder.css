@@ -199,3 +199,44 @@
   color: #ef4444;
   text-decoration: line-through;
 }
+
+/* A subtle hue per group, on tiles, headings and the chosen chips. */
+.builder [data-group="video"] { --hue: 262; --sat: 70%; }
+.builder [data-group="sense"] { --hue: 185; --sat: 65%; }
+.builder [data-group="decide"] { --hue: 35; --sat: 85%; }
+.builder [data-group="show"] { --hue: 325; --sat: 65%; }
+.builder [data-group="switch"] { --hue: 145; --sat: 55%; }
+.builder [data-group="send"] { --hue: 212; --sat: 75%; }
+.builder [data-group="extras"] { --hue: 220; --sat: 10%; }
+.builder .group h3::before {
+  content: "";
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  background: hsl(var(--hue) var(--sat) 55%);
+  vertical-align: 0.05rem;
+}
+.builder .tile[data-group] {
+  border-left: 4px solid hsl(var(--hue) var(--sat) 55% / 0.75);
+  background: linear-gradient(135deg, hsl(var(--hue) var(--sat) 55% / 0.07), transparent 65%), var(--surface);
+}
+.builder .tile[data-group]:hover {
+  border-color: hsl(var(--hue) var(--sat) 55% / 0.6);
+  border-left-color: hsl(var(--hue) var(--sat) 55%);
+}
+.builder .tile[data-group].on {
+  border-color: hsl(var(--hue) var(--sat) 55%);
+  background: linear-gradient(135deg, hsl(var(--hue) var(--sat) 55% / 0.18), hsl(var(--hue) var(--sat) 55% / 0.06)), var(--surface);
+}
+.builder .tile[data-group] .track {
+  color: hsl(var(--hue) var(--sat) 72%);
+}
+[data-theme="light"] .builder .tile[data-group] .track {
+  color: hsl(var(--hue) var(--sat) 40%);
+}
+.builder .chip[data-group] {
+  border-color: hsl(var(--hue) var(--sat) 55%);
+  background: hsl(var(--hue) var(--sat) 55% / 0.14);
+}

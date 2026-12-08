@@ -4,7 +4,7 @@
 //
 // Everything happens in the browser, with the same generator the site's
 // build and CI use (generate.mjs) and the catalogue made by the site build.
-import { generate, resolve } from "./generate.mjs?v=70c8eb8a12";
+import { generate, resolve } from "./generate.mjs?v=87a7b96866";
 import { Marked } from "./marked.esm.js?v=bf0068ef0c";
 import { zip } from "./zip.mjs?v=91b58c1451";
 
@@ -146,7 +146,7 @@ function tile(c) {
   const needs = !why ? needsNote(c) : "";
   const classes = ["tile", checked ? "on" : "", why ? "blocked" : ""].filter(Boolean).join(" ");
   const search = `${c.title} ${c.track} ${c.summary}`.toLowerCase();
-  return `<label class="${classes}" data-search="${esc(search)}" title="${esc(why || c.summary)}">
+  return `<label class="${classes}" data-group="${groupOf(c)}" data-search="${esc(search)}" title="${esc(why || c.summary)}">
       <input type="checkbox" value="${c.id}"${checked ? " checked" : ""}${why ? " disabled" : ""}>
       <span class="head"><strong>${esc(c.title)}</strong><small class="track">${esc(c.track)}</small></span>
       <span class="summary">${esc(c.summary)}</span>
@@ -164,7 +164,7 @@ function picker() {
       </section>`;
   }).join("");
   const chosen = state.components.map((id) => catalogue.components[id].json)
-    .map((c) => `<button type="button" class="chip" data-remove="${c.id}" title="Remove">${esc(c.title)} <span aria-hidden="true">&times;</span></button>`)
+    .map((c) => `<button type="button" class="chip" data-group="${groupOf(c)}" data-remove="${c.id}" title="Remove">${esc(c.title)} <span aria-hidden="true">&times;</span></button>`)
     .join("");
   const ideas = (catalogue.recipes || [])
     .map((r, i) => `<button type="button" class="idea" data-idea="${i}">${esc(r.title)}</button>`)
