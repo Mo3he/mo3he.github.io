@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inputs and outputs on Axis cameras | Learn ACAP</title>
+  <meta name="description" content="Read a door contact or a button on the camera&#39;s digital input, switch a relay on its output, and connect the two with your own logic. Every lesson is a small app in C.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_IO/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_IO/">
+  <meta property="og:title" content="Inputs and outputs on Axis cameras | Learn ACAP">
+  <meta property="og:description" content="Read a door contact or a button on the camera&#39;s digital input, switch a relay on its output, and connect the two with your own logic. Every lesson is a small app in C.">
+  <meta property="og:image" content="https://axis.mohome.net/og-learn-acap">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="assets/tutorial.css?v=c05c54e62e">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="https://mo3he.github.io/Axis_ACAP_Tutorials/">&larr; All tutorials</a>
+    <div class="links">
+      <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IO" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="hero">
+    <div class="kicker"><span class="k">Learn ACAP · Inputs and outputs track</span></div>
+    <h1>Read inputs and <span>switch outputs</span></h1>
+    <p>Read a door contact or a button on the camera&#39;s digital input, switch a relay on its output, and connect the two with your own logic. Every lesson is a small app in C.</p>
+    <p class="notice"><strong>Disclaimer:</strong> Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+    <div class="hero-buttons">
+      <a href="01-read-input/" class="btn btn-primary">Start lesson 1: read an input</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IO" class="btn btn-outline" target="_blank" rel="noopener">Code on GitHub</a>
+    </div>
+  </header>
+  </div></div>
+  <main class="wrap landing">
+    <article class="prose wide">
+<h2 id="what-youll-build"><a class="anchor" href="#what-youll-build" aria-hidden="true">#</a>What you&#39;ll build</h2>
+<p>Three small apps for the camera&#39;s digital inputs and outputs:</p>
+<ol>
+<li><strong>Read an input.</strong> The app hears the camera&#39;s input port event, and knows whether a door contact or a button is active.</li>
+<li><strong>Switch an output.</strong> The app switches a relay with VAPIX, the camera&#39;s own HTTP API, called from inside the app, and makes it pulse.</li>
+<li><strong>An input switches an output.</strong> The classic &quot;door contact turns on the light&quot;, with your own logic in between: follow, invert or pulse.</li>
+</ol>
+<h2 id="before-you-start"><a class="anchor" href="#before-you-start" aria-hidden="true">#</a>Before you start</h2>
+<p>Do <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/">Foundations lessons</a> 0 to 3 first (lesson 5, debugging, and lesson 6, coding with an AI assistant, are recommended too). This track uses the same computer setup, <code>build.sh</code>, <code>cam.sh</code> and <code>camera.env</code>, and builds on settings and events.</p>
+<p>You need an Axis camera or I/O device with AXIS OS 11.11 up to 13 and I/O ports: a digital input for lessons 1 and 3, an output for lessons 2 and 3. Many cameras have one input and one output on a small terminal block; the datasheet lists them under <em>I/O</em> or <em>Connectors</em>. If your camera only accepts HTTPS, as new AXIS OS 13 cameras do, use <code>https://</code> and <code>-k</code> in the <code>curl</code> commands, as <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/00-setup/">Foundations lesson 0</a> explains.</p>
+<p>For the input, a switch or a piece of wire is enough. For the output, a small lamp or an LED with its own power supply, or just the port&#39;s state on the camera&#39;s web page.</p>
+<h2 id="input-output-active"><a class="anchor" href="#input-output-active" aria-hidden="true">#</a>Input, output, active</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Input</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>What it is</td>
+<td>A contact the camera watches: a door contact, a button, a motion sensor&#39;s relay</td>
+<td>A switch the camera controls, often a relay: a lamp, a door lock, a siren</td>
+</tr>
+<tr>
+<td>Circuit</td>
+<td><strong>Open</strong> or <strong>closed</strong></td>
+<td><strong>Open</strong> or <strong>closed</strong></td>
+</tr>
+<tr>
+<td>Normal state</td>
+<td>The circuit state when nothing happens, set in <strong>System -&gt; Accessories -&gt; I/O ports</strong></td>
+<td>The circuit state when the output is off</td>
+</tr>
+<tr>
+<td><strong>Active</strong></td>
+<td>The circuit is <em>not</em> in its normal state</td>
+<td>The camera has switched it away from its normal state</td>
+</tr>
+</tbody></table>
+<p>Apps and rules work with <strong>active</strong> and <strong>inactive</strong>, so the same app works whether a door contact opens or closes when the door opens: the normal state on the web page says which.</p>
+
+    </article>
+    <section class="path" id="lessons">
+      <h2>Lessons</h2>
+      <ol class="lesson-cards">
+<li><a href="01-read-input/"><span class="num">1</span><strong>Read an input</strong><span>Subscribe to the camera&#39;s input port event, and log when a door contact or a button becomes active. Set up the port on the camera&#39;s web page first.</span><small>30 minutes</small></a></li>
+<li><a href="02-drive-output/"><span class="num">2</span><strong>Switch an output</strong><span>Switch a relay from your app with VAPIX, the camera&#39;s own HTTP API, called from inside the app with an account the camera gives it. Then let the camera run timed pulses by itself.</span><small>45 minutes</small></a></li>
+<li><a href="03-input-drives-output/"><span class="num">3</span><strong>An input switches an output</strong><span>The classic &quot;door contact turns on the light&quot;, with your own logic in between. Follow the input, invert it, or send a timed pulse each time it becomes active.</span><small>30 minutes</small></a></li>
+      </ol>
+    </section>
+    
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IO" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IO/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://mo3he.github.io/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>
