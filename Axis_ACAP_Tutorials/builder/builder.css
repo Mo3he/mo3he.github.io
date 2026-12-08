@@ -1,4 +1,19 @@
-/* The solution builder page */
+/* The solution builder combines every track, so it wears all their colors:
+   a rainbow of the track hues. Text keeps one readable accent (builder.hue). */
+:root {
+  --rainbow: linear-gradient(90deg, hsl(35 85% 55%), hsl(145 65% 50%), hsl(185 70% 48%), hsl(212 80% 58%),
+      hsl(262 70% 62%), hsl(325 70% 60%));
+  --hero: radial-gradient(ellipse at 90% 0%, hsl(325 60% 30% / 0.7) 0, transparent 55%),
+    linear-gradient(115deg, hsl(35 75% 28%), hsl(145 60% 22%) 20%, hsl(185 70% 22%) 40%, hsl(212 65% 27%) 60%,
+      hsl(262 55% 30%) 80%, hsl(325 60% 30%));
+}
+.prose h2::before {
+  background: var(--rainbow);
+}
+.lesson-hero {
+  border-bottom: 4px solid transparent;
+  border-image: var(--rainbow) 1;
+}
 .builder {
   padding-bottom: 3rem;
 }

@@ -1,15 +1,16 @@
 /* Lesson pages. Builds on base.css (the shared axis.mohome.net look). */
 
 /* "Learn" category colors */
+/* Each track has its hue (site.json "hue", set on <html>); green by default. */
 :root {
-  --c: #4ade80;
-  --hero: radial-gradient(ellipse at 92% 10%, #22a55b 0, transparent 62%),
-    linear-gradient(120deg, #06291a, #0b5c36 65%, #12804b);
-  --hl: #c9f7dc;
-  --ink: #0b4a2c;
+  --c: hsl(var(--hue, 145) 69% 58%);
+  --hero: radial-gradient(ellipse at 92% 10%, hsl(var(--hue, 145) 66% 39%) 0, transparent 62%),
+    linear-gradient(120deg, hsl(var(--hue, 145) 74% 9%), hsl(var(--hue, 145) 79% 20%) 65%, hsl(var(--hue, 145) 75% 29%));
+  --hl: hsl(var(--hue, 145) 75% 88%);
+  --ink: hsl(var(--hue, 145) 74% 17%);
 }
 [data-theme="light"] {
-  --c: #15803d;
+  --c: hsl(var(--hue, 145) 76% 29%);
 }
 
 /* Lesson hero */
@@ -524,6 +525,17 @@ td code {
   background: var(--surface);
   color: var(--text);
   transition: transform 0.2s, border-color 0.2s;
+}
+.lesson-cards a,
+.track-cards a {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c) 9%, transparent), transparent 70%), var(--surface);
+}
+/* A track card in the track's own color. */
+.track-cards li[style] {
+  --c: hsl(var(--hue) 69% 58%);
+}
+[data-theme="light"] .track-cards li[style] {
+  --c: hsl(var(--hue) 76% 29%);
 }
 .lesson-cards a:hover,
 .track-cards a:hover {

@@ -1,15 +1,16 @@
 /* Lesson pages. Builds on base.css (the shared axis.mohome.net look). */
 
 /* "Learn" category colors */
+/* Each track has its hue (site.json "hue", set on <html>); green by default. */
 :root {
-  --c: #4ade80;
-  --hero: radial-gradient(ellipse at 92% 10%, #22a55b 0, transparent 62%),
-    linear-gradient(120deg, #06291a, #0b5c36 65%, #12804b);
-  --hl: #c9f7dc;
-  --ink: #0b4a2c;
+  --c: hsl(var(--hue, 145) 69% 58%);
+  --hero: radial-gradient(ellipse at 92% 10%, hsl(var(--hue, 145) 66% 39%) 0, transparent 62%),
+    linear-gradient(120deg, hsl(var(--hue, 145) 74% 9%), hsl(var(--hue, 145) 79% 20%) 65%, hsl(var(--hue, 145) 75% 29%));
+  --hl: hsl(var(--hue, 145) 75% 88%);
+  --ink: hsl(var(--hue, 145) 74% 17%);
 }
 [data-theme="light"] {
-  --c: #15803d;
+  --c: hsl(var(--hue, 145) 76% 29%);
 }
 
 /* Lesson hero */
@@ -524,6 +525,61 @@ td code {
   background: var(--surface);
   color: var(--text);
   transition: transform 0.2s, border-color 0.2s;
+}
+.lesson-cards a,
+.track-cards a {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c) 9%, transparent), transparent 70%), var(--surface);
+}
+/* The builder section on the landing page: the rainbow of all the tracks. */
+.landing #builder h2::before {
+  background: linear-gradient(180deg, hsl(35 85% 55%), hsl(145 65% 50%), hsl(212 80% 58%), hsl(262 70% 62%), hsl(325 70% 60%));
+}
+.landing #builder {
+  margin-top: 2.5rem;
+  padding: 1.5rem 1.75rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: linear-gradient(120deg, hsl(35 85% 55% / 0.08), hsl(145 65% 50% / 0.08), hsl(212 80% 58% / 0.08),
+      hsl(262 70% 62% / 0.08), hsl(325 70% 60% / 0.08)), var(--surface);
+  position: relative;
+  overflow: hidden;
+}
+.landing #builder {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 2rem;
+}
+.landing #builder h2 {
+  grid-column: 1 / -1;
+  margin-bottom: 0.6rem;
+}
+.landing #builder p {
+  margin: 0;
+}
+@media (max-width: 700px) {
+  .landing #builder {
+    grid-template-columns: 1fr;
+    row-gap: 1.1rem;
+  }
+}
+.landing #builder::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, hsl(35 85% 55%), hsl(145 65% 50%), hsl(185 70% 48%), hsl(212 80% 58%),
+      hsl(262 70% 62%), hsl(325 70% 60%));
+}
+
+/* A part of a page in its own color: a track card, the builder section. */
+.track-cards li[style],
+.path[style] {
+  --c: hsl(var(--hue) 69% 58%);
+}
+[data-theme="light"] .track-cards li[style],
+[data-theme="light"] .path[style] {
+  --c: hsl(var(--hue) 76% 29%);
 }
 .lesson-cards a:hover,
 .track-cards a:hover {
