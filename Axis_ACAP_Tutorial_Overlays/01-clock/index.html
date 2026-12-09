@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="627">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=a22660ec8f">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=9826775b06">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -36,7 +36,7 @@
     <div class="kicker"><span class="k">Overlays &middot; Lesson 1</span></div>
     <h1>A clock on the video</h1>
     <p>Draw your own text on the live video with Axoverlay 2 and Cairo, and keep it up to date. The basis of every overlay app.</p>
-    <div class="facts"><span>&#9201; 30 minutes</span><span>Needs: Foundations lessons 0 to 3</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/01-clock" target="_blank" rel="noopener">Code on GitHub</a></div>
+    <div class="facts"><span>&#9201; 30 to 60 minutes</span><span>Needs: Foundations lessons 0 to 3</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/01-clock" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
   <main class="wrap lesson">
@@ -204,9 +204,9 @@ cairo_show_text(cr, text);             // the time, in white</code></pre></div>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd legacy
 ./build.sh</code></pre></div>
 <p>Then install and start it:</p>
-<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh install build/Overlay_1_Clock_legacy_1_0_1_aarch64.eap
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh install build/Overlay_1_Clock_legacy_1_0_2_aarch64.eap
 cam.sh start ov_clock</code></pre></div>
-</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_1_Clock_legacy_1_0_1_aarch64.eap \
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_1_Clock_legacy_1_0_2_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_clock&quot;</code></pre></div>

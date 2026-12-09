@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="627">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=51d273d55a">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=5f232a97b4">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -36,7 +36,7 @@
     <div class="kicker"><span class="k">ACAP Foundations &middot; Lesson 0</span></div>
     <h1>Set up your computer and camera</h1>
     <p>Install Docker or Podman, get the code, allow your own apps on the camera, and check that everything talks to each other.</p>
-    <div class="facts"><span>&#9201; 30 to 60 minutes</span></div>
+    <div class="facts"><span>&#9201; 1 to 2 hours</span></div>
   </header>
   </div></div>
   <main class="wrap lesson">
@@ -55,6 +55,58 @@
 <p>You do this once. Every later lesson reuses this setup.</p>
 <div class="callout note"><strong>Note</strong><p><strong>Why containers?</strong> Axis cameras run Linux on ARM processors. To build programs for them you need a <em>cross compiler</em> and the right libraries. Axis ships all of that as a ready-made container image, the <strong>ACAP Native SDK</strong>. Docker or Podman runs that image for you, the same way on every operating system.</p>
 </div>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="On your computer, Docker or Podman runs the ACAP Native SDK container, and the tutorial code comes from git clone. cam.sh reads the camera's address and login from camera.env and talks to the camera over the network through VAPIX, the camera's HTTP API. On the camera you allow your own apps: Allow unsigned apps on AXIS OS 11 and 12, Developer Mode on AXIS OS 13. From lesson 1 on, the SDK builds the code into an .eap package that cam.sh installs.">
+  
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="580" height="306" rx="18"/>
+  <text class="k" x="32" y="40">YOUR COMPUTER</text>
+  <rect class="box" x="30" y="60" width="160" height="100" rx="12"/>
+  <text class="t" x="110" y="97" text-anchor="middle">Tutorial code</text>
+  <text class="s c" x="110" y="116" text-anchor="middle">git clone</text>
+  <text class="s" x="110" y="134" text-anchor="middle">~/acap/</text>
+  <text class="s page-text" x="110" y="177" text-anchor="middle">step 2</text>
+  <rect class="box" x="230" y="60" width="180" height="100" rx="12"/>
+  <text class="t" x="320" y="88" text-anchor="middle">Docker or</text>
+  <text class="t" x="320" y="107" text-anchor="middle">Podman</text>
+  <text class="s" x="320" y="126" text-anchor="middle">runs the ACAP</text>
+  <text class="s" x="320" y="143" text-anchor="middle">SDK container</text>
+  <text class="s page-text" x="320" y="177" text-anchor="middle">step 1</text>
+  <rect class="box" x="450" y="60" width="120" height="100" rx="12"/>
+  <text class="t" x="510" y="106" text-anchor="middle">App package</text>
+  <text class="s c" x="510" y="125" text-anchor="middle">.eap</text>
+  <rect class="box" x="230" y="200" width="180" height="90" rx="12"/>
+  <text class="t" x="320" y="232" text-anchor="middle">camera.env</text>
+  <text class="s" x="320" y="251" text-anchor="middle">address, user,</text>
+  <text class="s" x="320" y="268" text-anchor="middle">password</text>
+  <text class="s page-text" x="320" y="307" text-anchor="middle">step 3</text>
+  <rect class="box" x="450" y="200" width="120" height="90" rx="12"/>
+  <text class="t" x="510" y="241" text-anchor="middle">cam.sh</text>
+  <text class="s" x="510" y="260" text-anchor="middle">or curl</text>
+  <path class="route-page" d="M190 110 H228" marker-end="url(#m1)"/>
+  <path class="route-page" d="M410 110 H448" marker-end="url(#m1)"/>
+  <text class="s" x="430" y="50" text-anchor="middle">build.sh (lesson 1)</text>
+  <path class="route-page" d="M510 160 V198" marker-end="url(#m1)"/>
+  <text class="s page-text" x="540" y="184" text-anchor="start">install</text>
+  <path class="route-page" d="M410 245 H448" marker-end="url(#m1)"/>
+  <rect class="frame" x="650" y="12" width="220" height="306" rx="18"/>
+  <text class="k" x="672" y="40">AXIS CAMERA</text>
+  <rect class="box" x="670" y="60" width="180" height="100" rx="12"/>
+  <text class="t" x="760" y="97" text-anchor="middle">Apps</text>
+  <text class="s" x="760" y="116" text-anchor="middle">allow unsigned,</text>
+  <text class="s" x="760" y="133" text-anchor="middle">or Developer Mode</text>
+  <rect class="box" x="670" y="200" width="180" height="90" rx="12"/>
+  <text class="t" x="760" y="232" text-anchor="middle">VAPIX</text>
+  <text class="s" x="760" y="251" text-anchor="middle">the camera's</text>
+  <text class="s" x="760" y="268" text-anchor="middle">HTTP API</text>
+  <path class="wire" d="M570 245 H668"/>
+  <text class="s api-text" x="619" y="236" text-anchor="middle">network</text>
+  <path class="route-api" d="M760 198 V162" marker-end="url(#m2)"/>
+  <text class="s page-text" x="772" y="186" text-anchor="start">step 4</text>
+</svg>
+</figure>
 <h2 id="1-install-docker-or-podman"><a class="anchor" href="#1-install-docker-or-podman" aria-hidden="true">#</a>1. Install Docker or Podman</h2>
 <p>Both do the same job here, and the lessons work identically with either: every <code>build.sh</code> uses whichever one it finds.</p>
 <table>

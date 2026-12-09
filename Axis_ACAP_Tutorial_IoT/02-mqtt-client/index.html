@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="627">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=a22660ec8f">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=9826775b06">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -36,7 +36,7 @@
     <div class="kicker"><span class="k">IoT &middot; Lesson 2</span></div>
     <h1>Your own MQTT client</h1>
     <p>Give the app its own MQTT client with the Eclipse Paho library, built from source in the Dockerfile, and publish exactly the topics and JSON you want.</p>
-    <div class="facts"><span>&#9201; 45 minutes</span><span>Needs: Lesson 1</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/tree/main/lessons/02-mqtt-client" target="_blank" rel="noopener">Code on GitHub</a></div>
+    <div class="facts"><span>&#9201; 45 to 90 minutes</span><span>Needs: Lesson 1</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/tree/main/lessons/02-mqtt-client" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
   <main class="wrap lesson">
@@ -76,19 +76,67 @@
 </tr>
 </tbody></table>
 <p><code>camera1</code> is the <code>TopicPrefix</code> setting, so several cameras can share one broker.</p>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Inside the camera, your app iot_mqtt reads the temperature, load and memory every IntervalSeconds and hands the JSON to the Paho MQTT client, which is linked into the app. Paho publishes camera1/status and camera1/readings over the network to the Mosquitto broker on your computer, which passes them on to mosquitto_sub. If the camera disappears, the broker publishes the app's last will, offline, for it.">
+  
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="400" height="276" rx="18"/>
+  <text class="k" x="32" y="40">AXIS CAMERA</text>
+  <rect class="box" x="30" y="70" width="130" height="190" rx="12"/>
+  <text class="t" x="95" y="116" text-anchor="middle">Your app</text>
+  <text class="s c" x="95" y="135" text-anchor="middle">iot_mqtt</text>
+  <text class="s" x="95" y="153" text-anchor="middle">reads the</text>
+  <text class="s" x="95" y="170" text-anchor="middle">temperature,</text>
+  <text class="s" x="95" y="187" text-anchor="middle">load, memory</text>
+  <text class="s" x="95" y="204" text-anchor="middle">every</text>
+  <text class="s" x="95" y="221" text-anchor="middle">IntervalSeconds</text>
+  <rect class="box" x="240" y="70" width="150" height="190" rx="12"/>
+  <text class="t" x="315" y="143" text-anchor="middle">Paho</text>
+  <text class="t" x="315" y="162" text-anchor="middle">MQTT client</text>
+  <text class="s" x="315" y="181" text-anchor="middle">linked into</text>
+  <text class="s" x="315" y="198" text-anchor="middle">your app</text>
+  <rect class="frame" x="430" y="12" width="440" height="276" rx="18"/>
+  <text class="k" x="452" y="40">YOUR COMPUTER</text>
+  <rect class="box" x="470" y="70" width="140" height="190" rx="12"/>
+  <text class="t" x="540" y="125" text-anchor="middle">Broker</text>
+  <text class="s" x="540" y="144" text-anchor="middle">Mosquitto</text>
+  <text class="s" x="540" y="161" text-anchor="middle"></text>
+  <text class="s" x="540" y="178" text-anchor="middle">will: offline</text>
+  <text class="s" x="540" y="195" text-anchor="middle">if the camera</text>
+  <text class="s" x="540" y="212" text-anchor="middle">disappears</text>
+  <rect class="box" x="690" y="70" width="165" height="190" rx="12"/>
+  <text class="t" x="772.5" y="134" text-anchor="middle">Subscriber</text>
+  <text class="s c" x="772.5" y="153" text-anchor="middle">mosquitto_sub</text>
+  <text class="s" x="772.5" y="171" text-anchor="middle">prints</text>
+  <text class="s" x="772.5" y="188" text-anchor="middle"></text>
+  <text class="s" x="772.5" y="205" text-anchor="middle"></text>
+  <text class="s c" x="772" y="202" text-anchor="middle">camera1/status</text>
+  <text class="s c" x="772" y="220" text-anchor="middle">camera1/readings</text>
+  <path class="route-api" d="M160 165 H238" marker-end="url(#m2)"/>
+  <text class="s api-text" x="199" y="142" text-anchor="middle">1. JSON</text>
+  <path class="route-page" d="M390 165 H468" marker-end="url(#m1)"/>
+  <text class="s page-text" x="429" y="142" text-anchor="middle">2. publish</text>
+  <text class="s page-text" x="429" y="190" text-anchor="middle">over the</text>
+  <text class="s page-text" x="429" y="206" text-anchor="middle">network</text>
+  <path class="route-page" d="M610 165 H688" marker-end="url(#m1)"/>
+  <text class="s page-text" x="649" y="142" text-anchor="middle">3. pass on</text>
+</svg>
+</figure>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>Keep the broker from lesson 1 running, and <code>mosquitto_sub</code> in your second terminal. Stop lesson 1&#39;s app, so only one app talks to the broker.</p>
 <p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop iot_events
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/02-mqtt-client
 ./build.sh
-cam.sh install build/IoT_2_MQTT_1_0_2_aarch64.eap
+cam.sh install build/IoT_2_MQTT_1_0_3_aarch64.eap
 cam.sh start iot_mqtt</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=iot_events&quot;
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/02-mqtt-client
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_2_MQTT_1_0_2_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_2_MQTT_1_0_3_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=iot_mqtt&quot;</code></pre></div>

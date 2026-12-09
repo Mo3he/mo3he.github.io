@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="1. build.sh hands the app folder, with manifest.json, main.c, Makefile and LICENSE, to the ACAP SDK container in Docker or Podman, where acap-build compiles and packs it. 2. The result is build/Tutorial_Hello_1_0_1_aarch64.eap. 3. cam.sh install, curl or the Apps page uploads it to the camera. 4. Start the app tut_hello. 5. It writes lines with syslog to the camera's log, which cam.sh logs reads back.">
+  <style>
+    .frame { fill: #eef1f6; stroke: #c9cfd8; stroke-width: 1.5; }
+    .box { fill: #ffffff; stroke: #c9cfd8; stroke-width: 1.5; }
+    .t { fill: #1a1d27; font-weight: 700; font-size: 16px; }
+    .s { fill: #5f6577; font-size: 13.5px; }
+    .k { fill: #5f6577; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+    .c { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    .route-page { stroke: #15803d; fill: none; stroke-width: 2.5; }
+    .route-api { stroke: #2563eb; fill: none; stroke-width: 2.5; }
+    .wire { stroke: #5f6577; fill: none; stroke-width: 2; stroke-dasharray: 7 5; }
+    .page-text { fill: #15803d; font-weight: 600; }
+    .api-text { fill: #2563eb; font-weight: 600; }
+    .head-page { fill: #15803d; }
+    .head-api { fill: #2563eb; }
+  </style>
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="560" height="276" rx="18"/>
+  <text class="k" x="32" y="40">YOUR COMPUTER</text>
+  <rect class="box" x="30" y="85" width="140" height="130" rx="12"/>
+  <text class="t" x="100" y="119" text-anchor="middle">app/</text>
+  <text class="s" x="100" y="138" text-anchor="middle">manifest.json</text>
+  <text class="s" x="100" y="155" text-anchor="middle">main.c</text>
+  <text class="s" x="100" y="172" text-anchor="middle">Makefile</text>
+  <text class="s" x="100" y="189" text-anchor="middle">LICENSE</text>
+  <rect class="box" x="210" y="85" width="150" height="130" rx="12"/>
+  <text class="t" x="285" y="128" text-anchor="middle">SDK container</text>
+  <text class="s c" x="285" y="147" text-anchor="middle">acap-build</text>
+  <text class="s" x="285" y="165" text-anchor="middle">Docker or</text>
+  <text class="s" x="285" y="182" text-anchor="middle">Podman</text>
+  <rect class="box" x="400" y="85" width="150" height="130" rx="12"/>
+  <text class="t" x="475" y="128" text-anchor="middle">Package</text>
+  <text class="s c" x="475" y="147" text-anchor="middle">.eap</text>
+  <text class="s" x="475" y="165" text-anchor="middle">Tutorial_Hello_</text>
+  <text class="s" x="475" y="182" text-anchor="middle">1_0_1_aarch64</text>
+  <path class="route-page" d="M170 150 H208" marker-end="url(#m1)"/>
+  <path class="route-page" d="M360 150 H398" marker-end="url(#m1)"/>
+  <text class="s page-text" x="190" y="72" text-anchor="middle">1. ./build.sh</text>
+  <text class="s page-text" x="380" y="72" text-anchor="middle">2. build/</text>
+  <rect class="frame" x="620" y="12" width="250" height="276" rx="18"/>
+  <text class="k" x="642" y="40">AXIS CAMERA</text>
+  <rect class="box" x="645" y="50" width="200" height="100" rx="12"/>
+  <text class="t" x="745" y="87" text-anchor="middle">Your app</text>
+  <text class="s c" x="745" y="106" text-anchor="middle">tut_hello</text>
+  <text class="s" x="745" y="124" text-anchor="middle">runMode: never</text>
+  <rect class="box" x="645" y="190" width="200" height="80" rx="12"/>
+  <text class="t" x="745" y="226" text-anchor="middle">App log</text>
+  <text class="s" x="745" y="245" text-anchor="middle">syslog lines</text>
+  <path class="route-api" d="M550 115 H643" marker-end="url(#m2)"/>
+  <text class="s api-text" x="596" y="85" text-anchor="middle">3. install</text>
+  <text class="s api-text" x="596" y="103" text-anchor="middle">4. start</text>
+  <path class="route-page" d="M745 150 V188" marker-end="url(#m1)"/>
+  <text class="s" x="755" y="174" text-anchor="start">syslog</text>
+  <path class="route-api" d="M643 230 H555" marker-end="url(#m2)"/>
+  <text class="s api-text" x="596" y="258" text-anchor="middle">5. logs</text>
+  <text class="s" x="290" y="262" text-anchor="middle">3 to 5: with cam.sh, curl or the web page</text>
+</svg>

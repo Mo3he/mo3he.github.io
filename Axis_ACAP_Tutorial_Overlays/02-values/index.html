@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="627">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=a22660ec8f">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=9826775b06">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -36,7 +36,7 @@
     <div class="kicker"><span class="k">Overlays &middot; Lesson 2</span></div>
     <h1>Live values, your style</h1>
     <p>Show live readings from the camera in a styled panel, and let people choose its corner, colors and title in the camera&#39;s settings.</p>
-    <div class="facts"><span>&#9201; 30 minutes</span><span>Needs: Lesson 1</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/02-values" target="_blank" rel="noopener">Code on GitHub</a></div>
+    <div class="facts"><span>&#9201; 30 to 60 minutes</span><span>Needs: Lesson 1</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/02-values" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
   <main class="wrap lesson">
@@ -108,6 +108,54 @@
 <td><code>/proc/uptime</code>: seconds since the camera started</td>
 </tr>
 </tbody></table>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 310" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Inside the camera: 1, every two seconds the app, ov_values, reads the temperature, load, memory and uptime from Linux files in /proc and /sys. 2, it draws the panel and submits it to each stream's overlay. 3, when someone changes the Title, Position, TextColor or BackgroundOpacity setting, the camera tells the app. 4, it moves the overlays with axo_adjust_overlay and redraws them. The overlay service blends the panel into every stream.">
+  
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="860" height="286" rx="18"/>
+  <text class="k" x="32" y="40">AXIS CAMERA</text>
+  <rect class="box" x="25" y="55" width="150" height="105" rx="12"/>
+  <text class="t" x="100" y="85.5" text-anchor="middle">Linux files</text>
+  <text class="s c" x="100" y="104.5" text-anchor="middle">/proc  /sys</text>
+  <text class="s" x="100" y="122.5" text-anchor="middle">temperature, load,</text>
+  <text class="s" x="100" y="139.5" text-anchor="middle">memory, uptime</text>
+  <rect class="box" x="25" y="180" width="150" height="100" rx="12"/>
+  <text class="t" x="100" y="208" text-anchor="middle">Settings</text>
+  <text class="s" x="100" y="227" text-anchor="middle">Title, Position,</text>
+  <text class="s" x="100" y="244" text-anchor="middle">TextColor,</text>
+  <text class="s" x="100" y="261" text-anchor="middle">BackgroundOpacity</text>
+  <rect class="box" x="250" y="55" width="140" height="225" rx="12"/>
+  <text class="t" x="320" y="145.5" text-anchor="middle">Your app</text>
+  <text class="s c" x="320" y="164.5" text-anchor="middle">ov_values</text>
+  <text class="s" x="320" y="182.5" text-anchor="middle">draws the panel</text>
+  <text class="s" x="320" y="199.5" text-anchor="middle">with Cairo</text>
+  <rect class="box" x="540" y="55" width="130" height="225" rx="12"/>
+  <text class="t" x="605" y="145.5" text-anchor="middle">Overlay</text>
+  <text class="t" x="605" y="164.5" text-anchor="middle">service</text>
+  <text class="s" x="605" y="183.5" text-anchor="middle">one overlay</text>
+  <text class="s" x="605" y="200.5" text-anchor="middle">per stream</text>
+  <rect class="box" x="750" y="110" width="100" height="115" rx="12"/>
+  <text class="t" x="800" y="145.5" text-anchor="middle">The</text>
+  <text class="t" x="800" y="164.5" text-anchor="middle">stream</text>
+  <text class="s" x="800" y="183.5" text-anchor="middle">live view,</text>
+  <text class="s" x="800" y="200.5" text-anchor="middle">recording</text>
+  <path class="route-page" d="M175 110 H248" marker-end="url(#m1)"/>
+  <text class="s page-text" x="212" y="82" text-anchor="middle">1. read,</text>
+  <text class="s page-text" x="212" y="98" text-anchor="middle">every 2 s</text>
+  <path class="route-page" d="M175 230 H248" marker-end="url(#m1)"/>
+  <text class="s page-text" x="212" y="202" text-anchor="middle">3. setting</text>
+  <text class="s page-text" x="212" y="218" text-anchor="middle">changed</text>
+  <path class="route-page" d="M390 110 H538" marker-end="url(#m1)"/>
+  <text class="s page-text" x="464" y="98" text-anchor="middle">2. draw, submit</text>
+  <path class="route-page" d="M390 230 H538" marker-end="url(#m1)"/>
+  <text class="s page-text" x="464" y="218" text-anchor="middle">4. move, redraw</text>
+  <text class="s c" x="464" y="252" text-anchor="middle">axo_adjust_overlay</text>
+  <path class="route-page" d="M670 167 H748" marker-end="url(#m1)"/>
+  <text class="s page-text" x="709" y="157" text-anchor="middle">blend</text>
+</svg>
+</figure>
 <figure><img src="images/values.webp?v=981af2e3d6" alt="A see-through dark panel titled Camera with Temperature 53.0 °C, CPU load 2.84, Memory 87 % and Uptime 4d 09:50" loading="lazy"><figcaption>The panel on the live video</figcaption></figure>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>Overlays from different apps stack on the same video, so stop the earlier lessons&#39; apps first:</p>
@@ -117,12 +165,12 @@
 </div></div><p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/02-values
 ./build.sh
-cam.sh install build/Overlay_2_Values_1_1_1_aarch64.eap
+cam.sh install build/Overlay_2_Values_1_1_2_aarch64.eap
 cam.sh start ov_values
 cam.sh logs ov_values</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/02-values
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_2_Values_1_1_1_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_2_Values_1_1_2_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_values&quot;
@@ -207,7 +255,7 @@ cairo_move_to(cr, width - m - pad - e.x_advance, baseline);
 cairo_show_text(cr, app.values[i]);            // value, right-aligned</code></pre></div>
 <p><code>cairo_text_extents()</code> measures text before drawing it. <code>x_advance</code> is how far the text reaches, so starting it that far from the right edge lines all the values up on the right.</p>
 <h2 id="the-older-axoverlay-api"><a class="anchor" href="#the-older-axoverlay-api" aria-hidden="true">#</a>The older axoverlay API</h2>
-<p>The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/02-values/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written with the deprecated <strong>axoverlay</strong> API, for comparison with code you may meet elsewhere. Build it with <code>./build.sh</code> in that folder; it installs as <code>Overlay_2_Values_legacy_1_0_1_aarch64.eap</code>. Install and start it the same way as <a href="../01-clock/#the-older-axoverlay-api">lesson 1&#39;s legacy clock</a>, with <code>ov_values</code> as the app name; lesson 1 also explains the differences.</p>
+<p>The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/02-values/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written with the deprecated <strong>axoverlay</strong> API, for comparison with code you may meet elsewhere. Build it with <code>./build.sh</code> in that folder; it installs as <code>Overlay_2_Values_legacy_1_0_2_aarch64.eap</code>. Install and start it the same way as <a href="../01-clock/#the-older-axoverlay-api">lesson 1&#39;s legacy clock</a>, with <code>ov_values</code> as the app name; lesson 1 also explains the differences.</p>
 <p><strong>On AXIS OS 11, use this version:</strong> AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with <code>undefined symbol: axo_get_aligned_size</code>. The legacy version works there; we tested it on an ARTPEC-8 camera with AXIS OS 11.11.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>

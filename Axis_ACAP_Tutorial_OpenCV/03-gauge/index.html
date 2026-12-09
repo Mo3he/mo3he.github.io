@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="627">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=a22660ec8f">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=9826775b06">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -36,7 +36,7 @@
     <div class="kicker"><span class="k">OpenCV &middot; Lesson 3</span></div>
     <h1>Read a gauge</h1>
     <p>Turn a camera into a meter reader. Click the gauge&#39;s center and scale on the settings page; the app finds the needle with OpenCV and sends its value, and an event when it&#39;s too high.</p>
-    <div class="facts"><span>&#9201; 45 minutes</span><span>Needs: Lesson 2</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/tree/main/lessons/03-gauge" target="_blank" rel="noopener">Code on GitHub</a></div>
+    <div class="facts"><span>&#9201; 45 to 90 minutes</span><span>Needs: Lesson 2</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/tree/main/lessons/03-gauge" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
   <main class="wrap lesson">
@@ -92,13 +92,13 @@
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop ocv_color
 cd ~/acap/Axis_ACAP_Tutorial_OpenCV/lessons/03-gauge
 ./build.sh
-cam.sh install build/OpenCV_3_Gauge_1_0_1_aarch64.eap
+cam.sh install build/OpenCV_3_Gauge_1_0_2_aarch64.eap
 cam.sh start ocv_gauge</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=ocv_color&quot;
 cd ~/acap/Axis_ACAP_Tutorial_OpenCV/lessons/03-gauge
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/OpenCV_3_Gauge_1_0_1_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/OpenCV_3_Gauge_1_0_2_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ocv_gauge&quot;</code></pre></div>

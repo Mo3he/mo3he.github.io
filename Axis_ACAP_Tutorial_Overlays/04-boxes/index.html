@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="627">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=a22660ec8f">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=9826775b06">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -36,7 +36,7 @@
     <div class="kicker"><span class="k">Overlays &middot; Lesson 4</span></div>
     <h1>Draw what the detector sees</h1>
     <p>Run an object detector on the AI accelerator and draw a box around everything it finds, on the live video, with the Bounding Box API.</p>
-    <div class="facts"><span>&#9201; 30 minutes</span><span>Needs: Lesson 3, and lesson 3 of the computer vision track</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/04-boxes" target="_blank" rel="noopener">Code on GitHub</a></div>
+    <div class="facts"><span>&#9201; 30 to 60 minutes</span><span>Needs: Lesson 3, and lesson 3 of the computer vision track</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/04-boxes" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
   <main class="wrap lesson">
@@ -55,6 +55,49 @@
 <p>The <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_CV/03-detect/">computer vision track</a> built a detector that logs what it finds. This app runs the same detector and draws a box around each object, on the video, many times a second. On ARTPEC-8 and ARTPEC-9 cameras the detector runs on the AI accelerator; on others, such as ARTPEC-7 or Ambarella CV25 and CV75 cameras, it runs on the main processor, much more slowly, so the boxes update less often.</p>
 <figure><img src="images/boxes.webp?v=fdda740625" alt="A yellow box drawn around a potted plant in the live video of an office" loading="lazy"><figcaption>The detector&#39;s box around the plant, drawn by the camera on the live video</figcaption></figure>
 <p>You could draw boxes with Axoverlay 2, like lessons 1 to 3. But the camera has a simpler API made for exactly this: <strong>bbox</strong>. You give it rectangles in fractions of the picture, and the camera draws them in every stream, at every resolution, with no Cairo and no overlay per stream. bbox also works on more cameras: besides ARTPEC-7, -8 and -9, it runs on Ambarella CV25 and CV75 chips, which have no Axoverlay.</p>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 310" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Inside the camera: 1, VDO gives the app, ov_boxes, a wide 512x288 frame. 2, the app hands it to larod, which squeezes it into the model's 300x300 square and runs the SSD MobileNet v2 detector on the AI accelerator, or on the main processor when the camera has none. 3, the detector returns boxes, in fractions of the whole picture; the app keeps those above MinConfidence. 4, the app gives them to the Bounding Box API with bbox_clear, bbox_rectangle and bbox_commit. 5, the camera draws the boxes in every stream.">
+  
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="860" height="286" rx="18"/>
+  <text class="k" x="32" y="40">AXIS CAMERA</text>
+  <rect class="box" x="30" y="115" width="110" height="110" rx="12"/>
+  <text class="t" x="85" y="157" text-anchor="middle">VDO</text>
+  <text class="s" x="85" y="176" text-anchor="middle">512x288</text>
+  <text class="s" x="85" y="193" text-anchor="middle">NV12</text>
+  <rect class="box" x="220" y="55" width="160" height="230" rx="12"/>
+  <text class="t" x="300" y="139" text-anchor="middle">Your app</text>
+  <text class="s c" x="300" y="158" text-anchor="middle">ov_boxes</text>
+  <text class="s" x="300" y="176" text-anchor="middle">keeps objects</text>
+  <text class="s" x="300" y="193" text-anchor="middle">above</text>
+  <text class="s" x="300" y="210" text-anchor="middle">MinConfidence</text>
+  <rect class="box" x="470" y="45" width="170" height="115" rx="12"/>
+  <text class="t" x="555" y="71.5" text-anchor="middle">Detector</text>
+  <text class="s c" x="555" y="90.5" text-anchor="middle">larod</text>
+  <text class="s" x="555" y="108.5" text-anchor="middle">300x300 square,</text>
+  <text class="s" x="555" y="125.5" text-anchor="middle">SSD MobileNet v2,</text>
+  <text class="s" x="555" y="142.5" text-anchor="middle">accelerator or CPU</text>
+  <rect class="box" x="470" y="185" width="170" height="100" rx="12"/>
+  <text class="t" x="555" y="222" text-anchor="middle">bbox</text>
+  <text class="s c" x="555" y="241" text-anchor="middle">bbox_commit()</text>
+  <text class="s" x="555" y="259" text-anchor="middle">Bounding Box API</text>
+  <rect class="box" x="720" y="185" width="130" height="100" rx="12"/>
+  <text class="t" x="785" y="231" text-anchor="middle">The video</text>
+  <text class="s" x="785" y="250" text-anchor="middle">every stream</text>
+  <path class="route-page" d="M140 170 H218" marker-end="url(#m1)"/>
+  <text class="s page-text" x="179" y="160" text-anchor="middle">1. a frame</text>
+  <path class="route-page" d="M380 80 H468" marker-end="url(#m1)"/>
+  <text class="s page-text" x="424" y="70" text-anchor="middle">2. frame</text>
+  <path class="route-page" d="M468 130 H382" marker-end="url(#m1)"/>
+  <text class="s page-text" x="424" y="150" text-anchor="middle">3. boxes</text>
+  <path class="route-page" d="M380 235 H468" marker-end="url(#m1)"/>
+  <text class="s page-text" x="424" y="227" text-anchor="middle">4. boxes</text>
+  <path class="route-page" d="M640 235 H718" marker-end="url(#m1)"/>
+  <text class="s page-text" x="679" y="227" text-anchor="middle">5. drawn</text>
+</svg>
+</figure>
 <table>
 <thead>
 <tr>
@@ -148,11 +191,11 @@ bbox_destroy(boxes);</code></pre></div>
 <p>Build it in the <code>legacy</code> folder, then install and start it:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/04-boxes/legacy
 ./build.sh
-cam.sh install build/Overlay_4_Boxes_legacy_1_0_1_aarch64.eap
+cam.sh install build/Overlay_4_Boxes_legacy_1_0_2_aarch64.eap
 cam.sh start ov_boxes</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/04-boxes/legacy
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_4_Boxes_legacy_1_0_1_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_4_Boxes_legacy_1_0_2_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_boxes&quot;</code></pre></div>

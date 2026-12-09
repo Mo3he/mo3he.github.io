@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 310" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="On the settings page you drag a box and pick a color; it shows a picture from the camera's image.cgi. 1, the page saves the Area, Color and Tolerance settings in the camera. 2, the app, ocv_color, reads them, and gets frames from the video through VDO. Once a second it compares the area's average color with the target. 3, while it matches, for at least two seconds, the Color matches event is on. 4, a camera rule can act on it: record or send a notification.">
+  <style>
+    .frame { fill: #eef1f6; stroke: #c9cfd8; stroke-width: 1.5; }
+    .box { fill: #ffffff; stroke: #c9cfd8; stroke-width: 1.5; }
+    .t { fill: #1a1d27; font-weight: 700; font-size: 16px; }
+    .s { fill: #5f6577; font-size: 13.5px; }
+    .k { fill: #5f6577; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+    .c { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    .route-page { stroke: #15803d; fill: none; stroke-width: 2.5; }
+    .route-api { stroke: #2563eb; fill: none; stroke-width: 2.5; }
+    .wire { stroke: #5f6577; fill: none; stroke-width: 2; stroke-dasharray: 7 5; }
+    .page-text { fill: #15803d; font-weight: 600; }
+    .api-text { fill: #2563eb; font-weight: 600; }
+    .head-page { fill: #15803d; }
+    .head-api { fill: #2563eb; }
+  </style>
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="box" x="10" y="60" width="115" height="220" rx="12"/>
+  <text class="t" x="67.5" y="148" text-anchor="middle">Settings</text>
+  <text class="t" x="67.5" y="167" text-anchor="middle">page</text>
+  <text class="s" x="67.5" y="186" text-anchor="middle">drag a box,</text>
+  <text class="s" x="67.5" y="203" text-anchor="middle">pick a color</text>
+  <text class="s" x="67" y="300" text-anchor="middle">your browser</text>
+  <rect class="frame" x="150" y="12" width="720" height="286" rx="18"/>
+  <text class="k" x="172" y="40">AXIS CAMERA</text>
+  <rect class="box" x="205" y="60" width="140" height="100" rx="12"/>
+  <text class="t" x="275" y="97" text-anchor="middle">Settings</text>
+  <text class="s" x="275" y="116" text-anchor="middle">Area, Color,</text>
+  <text class="s" x="275" y="133" text-anchor="middle">Tolerance</text>
+  <rect class="box" x="205" y="190" width="140" height="90" rx="12"/>
+  <text class="t" x="275" y="213" text-anchor="middle">Video</text>
+  <text class="s" x="275" y="232" text-anchor="middle">VDO for the app,</text>
+  <text class="s" x="275" y="249" text-anchor="middle">image.cgi for</text>
+  <text class="s" x="275" y="266" text-anchor="middle">the page</text>
+  <rect class="box" x="405" y="60" width="150" height="220" rx="12"/>
+  <text class="t" x="480" y="139" text-anchor="middle">Your app</text>
+  <text class="s c" x="480" y="158" text-anchor="middle">ocv_color</text>
+  <text class="s" x="480" y="176" text-anchor="middle">compares the</text>
+  <text class="s" x="480" y="193" text-anchor="middle">area's color</text>
+  <text class="s" x="480" y="210" text-anchor="middle">with the target</text>
+  <rect class="box" x="615" y="115" width="120" height="110" rx="12"/>
+  <text class="t" x="675" y="148" text-anchor="middle">Event</text>
+  <text class="t" x="675" y="167" text-anchor="middle">system</text>
+  <text class="s" x="675" y="186" text-anchor="middle">“Color</text>
+  <text class="s" x="675" y="203" text-anchor="middle">matches”</text>
+  <rect class="box" x="765" y="115" width="95" height="110" rx="12"/>
+  <text class="t" x="812.5" y="157" text-anchor="middle">Rule</text>
+  <text class="s" x="812.5" y="176" text-anchor="middle">record,</text>
+  <text class="s" x="812.5" y="193" text-anchor="middle">notify</text>
+  <path class="route-api" d="M125 110 H203" marker-end="url(#m2)"/>
+  <text class="s api-text" x="165" y="100" text-anchor="middle">1. save</text>
+  <path class="route-api" d="M203 235 H127" marker-end="url(#m2)"/>
+  <text class="s api-text" x="165" y="225" text-anchor="middle">picture</text>
+  <path class="route-page" d="M345 110 H403" marker-end="url(#m1)"/>
+  <text class="s page-text" x="374" y="100" text-anchor="middle">2. read</text>
+  <path class="route-page" d="M345 235 H403" marker-end="url(#m1)"/>
+  <text class="s page-text" x="374" y="225" text-anchor="middle">frames</text>
+  <path class="route-page" d="M555 170 H613" marker-end="url(#m1)"/>
+  <text class="s page-text" x="585" y="160" text-anchor="middle">3. event</text>
+  <path class="route-page" d="M735 170 H763" marker-end="url(#m1)"/>
+  <text class="s page-text" x="750" y="258" text-anchor="middle">4. a rule acts</text>
+</svg>

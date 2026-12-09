@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="627">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=a22660ec8f">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=9826775b06">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -36,7 +36,7 @@
     <div class="kicker"><span class="k">IoT &middot; Lesson 5</span></div>
     <h1>REST API and live dashboard</h1>
     <p>Serve your own REST API from the camera, stream readings live with Server-Sent Events, and build a dashboard page that updates by itself. No broker needed.</p>
-    <div class="facts"><span>&#9201; 45 minutes</span><span>Needs: Lesson 3, and Foundations lesson 4</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/tree/main/lessons/05-rest-api" target="_blank" rel="noopener">Code on GitHub</a></div>
+    <div class="facts"><span>&#9201; 45 to 90 minutes</span><span>Needs: Lesson 3, and Foundations lesson 4</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/tree/main/lessons/05-rest-api" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
   <main class="wrap lesson">
@@ -55,6 +55,55 @@
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p>MQTT is great when many devices report to one place. Sometimes you just want to ask the camera directly: a script, another server or a web page sends an HTTP request, and gets JSON back. That&#39;s a <strong>REST API</strong>.</p>
 <p>This lesson&#39;s app serves one, through the camera&#39;s reverse proxy, as in <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/04-web-ui/">Foundations lesson 4</a>. The camera checks the login and handles HTTPS; the app only answers.</p>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="The app's dashboard page in your browser, or curl or a script, sends a request to /local/iot_api/api/ on the camera. The camera's web server checks the login and forwards it to your app iot_api on port 2305. The app answers api/readings and api/settings with JSON, and api/events with a live stream of readings, and the web server passes the answer back. No broker is needed.">
+  
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="190" height="276" rx="18"/>
+  <text class="k" x="32" y="40">YOUR COMPUTER</text>
+  <rect class="box" x="30" y="70" width="150" height="190" rx="12"/>
+  <text class="t" x="105" y="134" text-anchor="middle">Browser</text>
+  <text class="t" x="105" y="153" text-anchor="middle">or curl</text>
+  <text class="s" x="105" y="172" text-anchor="middle">the dashboard</text>
+  <text class="s" x="105" y="189" text-anchor="middle">page, or</text>
+  <text class="s" x="105" y="206" text-anchor="middle">a script</text>
+  <rect class="frame" x="220" y="12" width="650" height="276" rx="18"/>
+  <text class="k" x="242" y="40">AXIS CAMERA</text>
+  <rect class="box" x="290" y="70" width="170" height="190" rx="12"/>
+  <text class="t" x="375" y="116" text-anchor="middle">Camera's</text>
+  <text class="t" x="375" y="135" text-anchor="middle">web server</text>
+  <text class="s" x="375" y="154" text-anchor="middle">checks the login,</text>
+  <text class="s" x="375" y="171" text-anchor="middle">HTTPS</text>
+  <text class="s" x="375" y="188" text-anchor="middle"></text>
+  <text class="s" x="375" y="205" text-anchor="middle"></text>
+  <text class="s" x="375" y="222" text-anchor="middle"></text>
+  <text class="s c" x="375" y="222" text-anchor="middle">/local/iot_api/</text>
+  <text class="s c" x="375" y="240" text-anchor="middle">api/...</text>
+  <rect class="box" x="600" y="70" width="250" height="190" rx="12"/>
+  <text class="t" x="725" y="116" text-anchor="middle">Your app</text>
+  <text class="s c" x="725" y="135" text-anchor="middle">iot_api</text>
+  <text class="s" x="725" y="153" text-anchor="middle"></text>
+  <text class="s" x="725" y="170" text-anchor="middle"></text>
+  <text class="s" x="725" y="187" text-anchor="middle"></text>
+  <text class="s" x="725" y="204" text-anchor="middle"></text>
+  <text class="s" x="725" y="221" text-anchor="middle"></text>
+  <text class="s c" x="725" y="180" text-anchor="middle">GET api/readings</text>
+  <text class="s c" x="725" y="200" text-anchor="middle">GET, PUT api/settings</text>
+  <text class="s c" x="725" y="220" text-anchor="middle">GET api/events</text>
+  <text class="s" x="725" y="240" text-anchor="middle">a live stream (SSE)</text>
+  <path class="route-page" d="M180 130 H288" marker-end="url(#m1)"/>
+  <text class="s page-text" x="234" y="118" text-anchor="middle">1. request</text>
+  <path class="route-api" d="M288 200 H182" marker-end="url(#m2)"/>
+  <text class="s api-text" x="234" y="222" text-anchor="middle">4. answer</text>
+  <path class="route-page" d="M460 130 H598" marker-end="url(#m1)"/>
+  <text class="s page-text" x="529" y="118" text-anchor="middle">2. forward</text>
+  <text class="s c" x="529" y="168" text-anchor="middle">port 2305</text>
+  <path class="route-api" d="M598 200 H462" marker-end="url(#m2)"/>
+  <text class="s api-text" x="529" y="222" text-anchor="middle">3. JSON or stream</text>
+</svg>
+</figure>
 <table>
 <thead>
 <tr>
@@ -86,14 +135,14 @@
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop iot_control
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/05-rest-api
 ./build.sh
-cam.sh install build/IoT_5_REST_API_1_0_1_aarch64.eap
+cam.sh install build/IoT_5_REST_API_1_0_2_aarch64.eap
 cam.sh start iot_api
 cam.sh logs iot_api</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=iot_control&quot;
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/05-rest-api
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_5_REST_API_1_0_1_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_5_REST_API_1_0_2_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=iot_api&quot;

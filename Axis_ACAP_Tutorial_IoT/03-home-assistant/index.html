@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="627">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=a22660ec8f">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=9826775b06">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -36,7 +36,7 @@
     <div class="kicker"><span class="k">IoT &middot; Lesson 3</span></div>
     <h1>Home Assistant</h1>
     <p>Make the camera and its sensors appear in Home Assistant by themselves, with MQTT discovery, and build the messages with the Jansson JSON library.</p>
-    <div class="facts"><span>&#9201; 45 minutes</span><span>Needs: Lesson 2</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/tree/main/lessons/03-home-assistant" target="_blank" rel="noopener">Code on GitHub</a></div>
+    <div class="facts"><span>&#9201; 45 to 90 minutes</span><span>Needs: Lesson 2</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/tree/main/lessons/03-home-assistant" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
   <main class="wrap lesson">
@@ -56,6 +56,44 @@
 <p>The app is lesson 2&#39;s, with one new message. When it connects, it publishes:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>homeassistant/device/accc8e012345/config</code></pre></div>
 <p><code>accc8e012345</code> stands for the camera&#39;s network (MAC) address, which never changes, so Home Assistant recognizes the camera after a restart. The message describes three sensors, and tells Home Assistant to take their values from <code>camera1/readings</code>, and whether the camera is online from <code>camera1/status</code>.</p>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Your app iot_ha on the camera publishes three things to the broker on your computer: first a retained discovery message under homeassistant/, then online on camera1/status, then the readings on camera1/readings every IntervalSeconds. The broker passes them on to Home Assistant, which creates the device Axis camera with three sensors.">
+  
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="400" height="276" rx="18"/>
+  <text class="k" x="32" y="40">AXIS CAMERA</text>
+  <rect class="box" x="30" y="70" width="130" height="190" rx="12"/>
+  <text class="t" x="95" y="134" text-anchor="middle">Your app</text>
+  <text class="s c" x="95" y="153" text-anchor="middle">iot_ha</text>
+  <text class="s" x="95" y="171" text-anchor="middle">MQTT with</text>
+  <text class="s" x="95" y="188" text-anchor="middle">Paho, JSON</text>
+  <text class="s" x="95" y="205" text-anchor="middle">with Jansson</text>
+  <rect class="frame" x="430" y="12" width="440" height="276" rx="18"/>
+  <text class="k" x="452" y="40">YOUR COMPUTER</text>
+  <rect class="box" x="470" y="70" width="130" height="190" rx="12"/>
+  <text class="t" x="535" y="161" text-anchor="middle">Broker</text>
+  <text class="s" x="535" y="180" text-anchor="middle">Mosquitto</text>
+  <rect class="box" x="690" y="70" width="165" height="190" rx="12"/>
+  <text class="t" x="772.5" y="134" text-anchor="middle">Home</text>
+  <text class="t" x="772.5" y="153" text-anchor="middle">Assistant</text>
+  <text class="s" x="772.5" y="172" text-anchor="middle">device</text>
+  <text class="s" x="772.5" y="189" text-anchor="middle">“Axis camera”,</text>
+  <text class="s" x="772.5" y="206" text-anchor="middle">3 sensors</text>
+  <path class="route-page" d="M160 110 H468" marker-end="url(#m1)"/>
+  <text class="s page-text" x="314" y="101" text-anchor="middle">1. discovery, retained</text>
+  <text class="s c" x="314" y="129" text-anchor="middle">homeassistant/device/&lt;id&gt;/config</text>
+  <path class="route-page" d="M160 170 H468" marker-end="url(#m1)"/>
+  <text class="s page-text" x="314" y="161" text-anchor="middle">2. online</text>
+  <text class="s c" x="314" y="189" text-anchor="middle">camera1/status</text>
+  <path class="route-page" d="M160 230 H468" marker-end="url(#m1)"/>
+  <text class="s page-text" x="314" y="221" text-anchor="middle">3. readings</text>
+  <text class="s c" x="314" y="249" text-anchor="middle">camera1/readings</text>
+  <path class="route-page" d="M600 165 H688" marker-end="url(#m1)"/>
+  <text class="s page-text" x="644" y="142" text-anchor="middle">4. pass on</text>
+</svg>
+</figure>
 <h2 id="run-home-assistant"><a class="anchor" href="#run-home-assistant" aria-hidden="true">#</a>Run Home Assistant</h2>
 <p>If you already use Home Assistant with an MQTT broker, skip to the next step, and use that broker. It must be recent enough to take one discovery message for a whole device; this lesson was tested with Home Assistant 2026.11.</p>
 <p>Otherwise, run Home Assistant next to your broker, in a container:</p>
@@ -77,7 +115,7 @@ docker run -d --name homeassistant -p 8123:8123 -v ~/acap/homeassistant:/config 
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop iot_mqtt
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/03-home-assistant
 ./build.sh
-cam.sh install build/IoT_3_Home_Assistant_1_0_2_aarch64.eap
+cam.sh install build/IoT_3_Home_Assistant_1_0_3_aarch64.eap
 cam.sh start iot_ha
 cam.sh set iot_ha Username camera
 cam.sh set iot_ha Password camera-pass
@@ -86,7 +124,7 @@ cam.sh set iot_ha BrokerHost 192.168.1.20</code></pre></div>
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=iot_mqtt&quot;
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/03-home-assistant
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_3_Home_Assistant_1_0_2_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_3_Home_Assistant_1_0_3_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=iot_ha&quot;
@@ -177,7 +215,7 @@ json_decref(readings);</code></pre></div>
 <p>The result, formatted:</p>
 <div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>{
   &quot;device&quot;: { &quot;identifiers&quot;: [&quot;axis_accc8e012345&quot;], &quot;name&quot;: &quot;Axis camera&quot;, &quot;manufacturer&quot;: &quot;Axis Communications&quot; },
-  &quot;origin&quot;: { &quot;name&quot;: &quot;iot_ha&quot;, &quot;sw_version&quot;: &quot;1.0.2&quot; },
+  &quot;origin&quot;: { &quot;name&quot;: &quot;iot_ha&quot;, &quot;sw_version&quot;: &quot;1.0.3&quot; },
   &quot;state_topic&quot;: &quot;camera1/readings&quot;,
   &quot;availability_topic&quot;: &quot;camera1/status&quot;,
   &quot;qos&quot;: 1,

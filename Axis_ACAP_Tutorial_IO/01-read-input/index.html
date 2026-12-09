@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="627">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=a22660ec8f">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=9826775b06">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -36,7 +36,7 @@
     <div class="kicker"><span class="k">I/O &middot; Lesson 1</span></div>
     <h1>Read an input</h1>
     <p>Subscribe to the camera&#39;s input port event, and log when a door contact or a button becomes active. Set up the port on the camera&#39;s web page first.</p>
-    <div class="facts"><span>&#9201; 30 minutes</span><span>Needs: Foundations lessons 0 to 3, a camera with a digital input</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IO/tree/main/lessons/01-read-input" target="_blank" rel="noopener">Code on GitHub</a></div>
+    <div class="facts"><span>&#9201; 30 to 60 minutes</span><span>Needs: Foundations lessons 0 to 3, a camera with a digital input</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IO/tree/main/lessons/01-read-input" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
   <main class="wrap lesson">
@@ -56,7 +56,50 @@
 <p>A <strong>digital input</strong> is a pair of pins on the camera that it watches: a door contact, a push button, a motion detector&#39;s relay or a PIR sensor connects them, or doesn&#39;t. The circuit is either <strong>open</strong> (not connected) or <strong>closed</strong> (connected).</p>
 <p>Which of the two means &quot;something happened&quot; depends on what you wire up: a door contact may close when the door opens, or open. So each port has a <strong>normal state</strong>, the circuit state when nothing happens. When the circuit leaves its normal state, the input is <strong>active</strong>. Apps and rules only see active and inactive, so they work the same with either kind of contact.</p>
 <p>The camera already watches its inputs, and sends an event whenever one changes: the <strong>Digital input port</strong> event in the rule editor. In Foundations lesson 3 your app <em>sent</em> events; here it <strong>subscribes</strong>, and the camera calls the app whenever the event happens. That&#39;s all there is to reading an input:</p>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>door contact -&gt; input port -&gt; camera: &quot;Digital input port&quot; event -&gt; your app</code></pre></div>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="A door contact or button is wired to input port 1. When it changes, the camera's event system sends a Digital input port event to your app, io_input, which has subscribed to it. The app writes the state to the system log, such as Input 1: active, and you read it with cam.sh logs.">
+  
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="box" x="10" y="95" width="110" height="110" rx="12"/>
+  <text class="t" x="65" y="137" text-anchor="middle">Door</text>
+  <text class="t" x="65" y="156" text-anchor="middle">contact</text>
+  <text class="s" x="65" y="175" text-anchor="middle">or button</text>
+  <rect class="frame" x="140" y="12" width="600" height="276" rx="18"/>
+  <text class="k" x="162" y="40">AXIS CAMERA</text>
+  <rect class="box" x="160" y="95" width="100" height="110" rx="12"/>
+  <text class="t" x="210" y="146" text-anchor="middle">Input</text>
+  <text class="t" x="210" y="165" text-anchor="middle">port 1</text>
+  <rect class="box" x="300" y="95" width="120" height="110" rx="12"/>
+  <text class="t" x="360" y="128" text-anchor="middle">Event</text>
+  <text class="t" x="360" y="147" text-anchor="middle">system</text>
+  <text class="s" x="360" y="166" text-anchor="middle">“Digital</text>
+  <text class="s" x="360" y="183" text-anchor="middle">input port”</text>
+  <rect class="box" x="460" y="80" width="130" height="140" rx="12"/>
+  <text class="t" x="525" y="128" text-anchor="middle">Your app</text>
+  <text class="s c" x="525" y="147" text-anchor="middle">io_input</text>
+  <text class="s" x="525" y="165" text-anchor="middle">subscribes,</text>
+  <text class="s" x="525" y="182" text-anchor="middle">logs the state</text>
+  <rect class="box" x="630" y="95" width="90" height="110" rx="12"/>
+  <text class="t" x="675" y="128" text-anchor="middle">System</text>
+  <text class="t" x="675" y="147" text-anchor="middle">log</text>
+  <text class="s" x="675" y="166" text-anchor="middle">“Input 1:</text>
+  <text class="s" x="675" y="183" text-anchor="middle">active”</text>
+  <rect class="box" x="760" y="95" width="110" height="110" rx="12"/>
+  <text class="t" x="815" y="146" text-anchor="middle">You</text>
+  <text class="s c" x="815" y="165" text-anchor="middle">cam.sh logs</text>
+  <path class="wire" d="M120 150 H158"/>
+  <path class="wire" d="M720 150 H758"/>
+  <text class="s" x="139" y="236" text-anchor="middle">wire</text>
+  <text class="s" x="739" y="236" text-anchor="middle">network</text>
+  <path class="route-page" d="M260 150 H298" marker-end="url(#m1)"/>
+  <path class="route-page" d="M420 150 H458" marker-end="url(#m1)"/>
+  <path class="route-page" d="M590 150 H628" marker-end="url(#m1)"/>
+  <text class="s page-text" x="380" y="264" text-anchor="middle">1. an event when the input changes</text>
+  <text class="s page-text" x="610" y="70" text-anchor="middle">2. the app logs it</text>
+</svg>
+</figure>
 <p>The app has one setting, <code>InputPort</code>, the input to watch, numbered from 1 as on the web page, and logs its state: <code>Input&nbsp;1:&nbsp;active</code> or <code>Input&nbsp;1:&nbsp;inactive</code>.</p>
 <h2 id="1-set-up-the-input-port"><a class="anchor" href="#1-set-up-the-input-port" aria-hidden="true">#</a>1. Set up the input port</h2>
 <p>Before you write any code, check the port in the camera&#39;s web interface. Connect a switch, or a wire you can plug in and out, to the input&#39;s two pins: the camera&#39;s installation guide shows which they are.</p>

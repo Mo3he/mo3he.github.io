@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="627">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=a22660ec8f">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=9826775b06">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -36,7 +36,7 @@
     <div class="kicker"><span class="k">I/O &middot; Lesson 3</span></div>
     <h1>An input switches an output</h1>
     <p>The classic &quot;door contact turns on the light&quot;, with your own logic in between. Follow the input, invert it, or send a timed pulse each time it becomes active.</p>
-    <div class="facts"><span>&#9201; 30 minutes</span><span>Needs: Lessons 1 and 2, a camera with an input and an output</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IO/tree/main/lessons/03-input-drives-output" target="_blank" rel="noopener">Code on GitHub</a></div>
+    <div class="facts"><span>&#9201; 30 to 60 minutes</span><span>Needs: Lessons 1 and 2, a camera with an input and an output</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IO/tree/main/lessons/03-input-drives-output" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
   <main class="wrap lesson">
@@ -73,7 +73,49 @@
 <td>Is active for <code>PulseMs</code> each time the input becomes active: a buzzer that beeps once per visitor</td>
 </tr>
 </tbody></table>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>door contact -&gt; input port -&gt; event -&gt; app: follow, invert or pulse -&gt; VAPIX -&gt; output port -&gt; light</code></pre></div>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="A door contact is wired to input port 1. When it changes, the camera's event system sends a Digital input port event to your app, io_link, which decides with follow, invert or pulse, and sets output port 2 with a VAPIX request. The output is wired to a light, relay or buzzer.">
+  
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="box" x="10" y="95" width="110" height="110" rx="12"/>
+  <text class="t" x="65" y="137" text-anchor="middle">Door</text>
+  <text class="t" x="65" y="156" text-anchor="middle">contact</text>
+  <text class="s" x="65" y="175" text-anchor="middle">opens, closes</text>
+  <rect class="frame" x="140" y="12" width="600" height="276" rx="18"/>
+  <text class="k" x="162" y="40">AXIS CAMERA</text>
+  <rect class="box" x="160" y="95" width="100" height="110" rx="12"/>
+  <text class="t" x="210" y="146" text-anchor="middle">Input</text>
+  <text class="t" x="210" y="165" text-anchor="middle">port 1</text>
+  <rect class="box" x="300" y="95" width="120" height="110" rx="12"/>
+  <text class="t" x="360" y="128" text-anchor="middle">Event</text>
+  <text class="t" x="360" y="147" text-anchor="middle">system</text>
+  <text class="s" x="360" y="166" text-anchor="middle">“Digital</text>
+  <text class="s" x="360" y="183" text-anchor="middle">input port”</text>
+  <rect class="box" x="460" y="80" width="130" height="140" rx="12"/>
+  <text class="t" x="525" y="128" text-anchor="middle">Your app</text>
+  <text class="s c" x="525" y="147" text-anchor="middle">io_link</text>
+  <text class="s" x="525" y="165" text-anchor="middle">follow, invert</text>
+  <text class="s" x="525" y="182" text-anchor="middle">or pulse</text>
+  <rect class="box" x="630" y="95" width="90" height="110" rx="12"/>
+  <text class="t" x="675" y="146" text-anchor="middle">Output</text>
+  <text class="t" x="675" y="165" text-anchor="middle">port 2</text>
+  <rect class="box" x="760" y="95" width="110" height="110" rx="12"/>
+  <text class="t" x="815" y="137" text-anchor="middle">Light</text>
+  <text class="s" x="815" y="156" text-anchor="middle">or relay,</text>
+  <text class="s" x="815" y="173" text-anchor="middle">buzzer</text>
+  <path class="wire" d="M120 150 H158"/>
+  <path class="wire" d="M720 150 H758"/>
+  <text class="s" x="139" y="236" text-anchor="middle">wire</text>
+  <text class="s" x="739" y="236" text-anchor="middle">wire</text>
+  <path class="route-page" d="M260 150 H298" marker-end="url(#m1)"/>
+  <path class="route-page" d="M420 150 H458" marker-end="url(#m1)"/>
+  <text class="s page-text" x="380" y="264" text-anchor="middle">1. an event when the input changes</text>
+  <path class="route-api" d="M590 150 H628" marker-end="url(#m2)"/>
+  <text class="s api-text" x="610" y="70" text-anchor="middle">2. VAPIX: set the output</text>
+</svg>
+</figure>
 <div class="callout tip"><strong>Tip</strong><p>The camera can do the simple cases without any code: in <strong>System -&gt; Events -&gt; Rules</strong>, a rule with the condition <strong>Digital input</strong> and the action <strong>Toggle I/O while the rule is active</strong> is the <code>follow</code> mode. An app is worth it when the logic gets more interesting: only at night, only after the door has been open for a minute, only when the camera&#39;s analytics also see a person, or with a count kept between events. That&#39;s what the <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/builder/">solution builder</a> starts from: an input or an analytics result on one side, an output on the other, and your logic in between.</p>
 </div>
 <p>The settings:</p>

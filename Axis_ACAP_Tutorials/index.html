@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="627">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="assets/tutorial.css?v=51d273d55a">
+  <link rel="stylesheet" href="assets/tutorial.css?v=5f232a97b4">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -55,10 +55,88 @@
 <li>Draw live data, like temperatures or queue lengths, on the video</li>
 <li>Connect the camera to a VPN so it can be reached from anywhere</li>
 </ul>
+<p>How an app fits in the camera, and which part of the tutorials teaches each piece:</p>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 670" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Inside the camera, your app uses the camera's services: video frames, the AI accelerator, overlays, parameters, the web server, the event system, the system log and the I/O ports. A browser shows your app's page through the web server, your app sends data to an MQTT broker for Home Assistant, sensors and lights are wired to the I/O ports, and your computer builds the app and installs it. Each part names the track or lesson that teaches it.">
+  
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="590" height="526" rx="18"/>
+  <text class="k" x="32" y="40">AXIS CAMERA</text>
+  <rect class="box" x="30" y="60" width="140" height="80" rx="12"/>
+  <text class="t" x="100" y="96" text-anchor="middle">Video</text>
+  <text class="s" x="100" y="115" text-anchor="middle">frames from VDO</text>
+  <text class="s page-text" x="100" y="157" text-anchor="middle">CV, OpenCV</text>
+  <rect class="box" x="30" y="180" width="140" height="80" rx="12"/>
+  <text class="t" x="100" y="207" text-anchor="middle">AI</text>
+  <text class="t" x="100" y="226" text-anchor="middle">accelerator</text>
+  <text class="s" x="100" y="245" text-anchor="middle">runs models</text>
+  <text class="s page-text" x="100" y="277" text-anchor="middle">CV</text>
+  <rect class="box" x="30" y="300" width="140" height="80" rx="12"/>
+  <text class="t" x="100" y="336" text-anchor="middle">Overlays</text>
+  <text class="s" x="100" y="355" text-anchor="middle">draws on video</text>
+  <text class="s page-text" x="100" y="397" text-anchor="middle">Overlays</text>
+  <rect class="box" x="30" y="420" width="140" height="80" rx="12"/>
+  <text class="t" x="100" y="456" text-anchor="middle">Parameters</text>
+  <text class="s" x="100" y="475" text-anchor="middle">your settings</text>
+  <text class="s page-text" x="100" y="517" text-anchor="middle">Foundations 2</text>
+  <rect class="box" x="440" y="60" width="140" height="80" rx="12"/>
+  <text class="t" x="510" y="96" text-anchor="middle">Web server</text>
+  <text class="s" x="510" y="115" text-anchor="middle">your app’s page</text>
+  <text class="s page-text" x="510" y="157" text-anchor="middle">Foundations 4</text>
+  <rect class="box" x="440" y="180" width="140" height="80" rx="12"/>
+  <text class="t" x="510" y="207" text-anchor="middle">Event</text>
+  <text class="t" x="510" y="226" text-anchor="middle">system</text>
+  <text class="s" x="510" y="245" text-anchor="middle">sends, receives</text>
+  <text class="s page-text" x="510" y="277" text-anchor="middle">Foundations 3</text>
+  <rect class="box" x="440" y="300" width="140" height="80" rx="12"/>
+  <text class="t" x="510" y="336" text-anchor="middle">System log</text>
+  <text class="s" x="510" y="355" text-anchor="middle">your messages</text>
+  <text class="s page-text" x="510" y="397" text-anchor="middle">Foundations 5</text>
+  <rect class="box" x="440" y="420" width="140" height="80" rx="12"/>
+  <text class="t" x="510" y="456" text-anchor="middle">I/O ports</text>
+  <text class="s" x="510" y="475" text-anchor="middle">inputs, outputs</text>
+  <text class="s page-text" x="510" y="517" text-anchor="middle">Inputs and outputs</text>
+  <rect class="box" x="230" y="150" width="150" height="270" rx="12"/>
+  <text class="t" x="305" y="254" text-anchor="middle">Your app</text>
+  <text class="s" x="305" y="273" text-anchor="middle">your C or C++</text>
+  <text class="s" x="305" y="290" text-anchor="middle">program, using</text>
+  <text class="s" x="305" y="307" text-anchor="middle">the camera’s</text>
+  <text class="s" x="305" y="324" text-anchor="middle">services</text>
+  <path class="route-page" d="M170 100 L230 175"/>
+  <path class="route-page" d="M380 175 L440 100"/>
+  <path class="route-page" d="M170 220 L230 220"/>
+  <path class="route-page" d="M380 220 L440 220"/>
+  <path class="route-page" d="M170 340 L230 340"/>
+  <path class="route-page" d="M380 340 L440 340"/>
+  <path class="route-page" d="M170 460 L230 395"/>
+  <path class="route-page" d="M380 395 L440 460"/>
+  <rect class="box" x="650" y="60" width="220" height="80" rx="12"/>
+  <text class="t" x="760" y="96" text-anchor="middle">Browser</text>
+  <text class="s" x="760" y="115" text-anchor="middle">your settings page</text>
+  <rect class="box" x="650" y="180" width="220" height="80" rx="12"/>
+  <text class="t" x="760" y="216" text-anchor="middle">MQTT broker</text>
+  <text class="s" x="760" y="235" text-anchor="middle">Home Assistant, dashboards</text>
+  <text class="s page-text" x="760" y="277" text-anchor="middle">IoT</text>
+  <rect class="box" x="650" y="420" width="220" height="80" rx="12"/>
+  <text class="t" x="760" y="456" text-anchor="middle">Sensors, relays</text>
+  <text class="s" x="760" y="475" text-anchor="middle">door contact, light</text>
+  <rect class="box" x="205" y="570" width="200" height="70" rx="12"/>
+  <text class="t" x="305" y="601" text-anchor="middle">Your computer</text>
+  <text class="s" x="305" y="620" text-anchor="middle">builds with the SDK</text>
+  <text class="s page-text" x="305" y="660" text-anchor="middle">Foundations 0 and 1</text>
+  <path class="route-api" d="M580 100 H648" marker-start="url(#m2)" marker-end="url(#m2)"/>
+  <path class="route-api" d="M380 165 H620 V220 H648" marker-end="url(#m2)"/>
+  <path class="wire" d="M580 460 H648"/>
+  <path class="route-api" d="M305 568 V422" marker-end="url(#m2)"/>
+  <text class="s api-text" x="315" y="556" text-anchor="start">installs the app</text>
+</svg>
+</figure>
 <h2 id="how-these-tutorials-work"><a class="anchor" href="#how-these-tutorials-work" aria-hidden="true">#</a>How these tutorials work</h2>
 <p>The tutorials are <strong>hands-on</strong>. Every lesson is a small, complete app that you build on your computer and install on a real camera. You read the code, change it, and see what happens.</p>
 <ol>
-<li><strong>Foundations</strong> (this page). The skills every ACAP needs: setting up your computer, building and installing, settings, events, a web page, debugging, and working with an AI assistant. About an afternoon in total.</li>
+<li><strong>Foundations</strong> (this page). The skills every ACAP needs: setting up your computer, building and installing, settings, events, a web page, debugging, and working with an AI assistant. Plan a day or two in total; take each lesson at your own pace.</li>
 <li><strong>Tracks.</strong> Once you know the foundations, pick a topic and go deeper. Each track is its own set of lessons in its own repository.</li>
 </ol>
 <p>Most lesson pages have the same parts: <em>what you&#39;ll learn</em>, <em>build and run</em>, <em>what you should see</em>, <em>how the code works</em>, <em>try it yourself</em> (small exercises), <em>build it with AI</em> (prompts for an AI assistant, tested on a camera), and <em>if something goes wrong</em>.</p>
@@ -106,13 +184,13 @@
     <section class="path" id="lessons">
       <h2>Foundations: everyone starts here</h2>
       <ol class="lesson-cards">
-<li><a href="00-setup/"><span class="num">0</span><strong>Set up your computer and camera</strong><span>Install Docker or Podman, get the code, allow your own apps on the camera, and check that everything talks to each other.</span><small>30 to 60 minutes</small></a></li>
-<li><a href="01-hello/"><span class="num">1</span><strong>Your first app</strong><span>Build a tiny app, install it on the camera, start it, and read what it says in the app log. It also lists the camera&#39;s AI devices.</span><small>20 minutes</small></a></li>
-<li><a href="02-parameters/"><span class="num">2</span><strong>Settings with parameters</strong><span>Give your app settings that people can change in the camera&#39;s web page, and react to changes while the app runs.</span><small>30 minutes</small></a></li>
-<li><a href="03-events/"><span class="num">3</span><strong>Events the camera can act on</strong><span>Send your own events, then use the camera&#39;s built-in rules to react to them, with no extra code. Learn the difference between stateful and stateless events.</span><small>40 minutes</small></a></li>
-<li><a href="04-web-ui/"><span class="num">4</span><strong>A web page for your app</strong><span>Serve your own web page from the camera, and give it a small API that runs inside your app, safely behind the camera&#39;s login.</span><small>40 minutes</small></a></li>
-<li><a href="05-debugging/"><span class="num">5</span><strong>Debugging</strong><span>Learn to read an app&#39;s log like a detective. Switch on real bugs (a crash, an error exit, a hang), see what each looks like, and track them down.</span><small>40 minutes</small></a></li>
-<li><a href="06-ai/"><span class="num">6</span><strong>Code with an AI assistant</strong><span>Set up VS Code with GitHub Copilot for ACAP. Give it the real SDK headers and the project&#39;s rules, build and install from the editor, and change an app together, safely.</span><small>45 to 60 minutes</small></a></li>
+<li><a href="00-setup/"><span class="num">0</span><strong>Set up your computer and camera</strong><span>Install Docker or Podman, get the code, allow your own apps on the camera, and check that everything talks to each other.</span><small>1 to 2 hours</small></a></li>
+<li><a href="01-hello/"><span class="num">1</span><strong>Your first app</strong><span>Build a tiny app, install it on the camera, start it, and read what it says in the app log. It also lists the camera&#39;s AI devices.</span><small>20 to 40 minutes</small></a></li>
+<li><a href="02-parameters/"><span class="num">2</span><strong>Settings with parameters</strong><span>Give your app settings that people can change in the camera&#39;s web page, and react to changes while the app runs.</span><small>30 to 60 minutes</small></a></li>
+<li><a href="03-events/"><span class="num">3</span><strong>Events the camera can act on</strong><span>Send your own events, then use the camera&#39;s built-in rules to react to them, with no extra code. Learn the difference between stateful and stateless events.</span><small>45 to 90 minutes</small></a></li>
+<li><a href="04-web-ui/"><span class="num">4</span><strong>A web page for your app</strong><span>Serve your own web page from the camera, and give it a small API that runs inside your app, safely behind the camera&#39;s login.</span><small>45 to 90 minutes</small></a></li>
+<li><a href="05-debugging/"><span class="num">5</span><strong>Debugging</strong><span>Learn to read an app&#39;s log like a detective. Switch on real bugs (a crash, an error exit, a hang), see what each looks like, and track them down.</span><small>45 to 90 minutes</small></a></li>
+<li><a href="06-ai/"><span class="num">6</span><strong>Code with an AI assistant</strong><span>Set up VS Code with GitHub Copilot for ACAP. Give it the real SDK headers and the project&#39;s rules, build and install from the editor, and change an app together, safely.</span><small>1 to 2 hours</small></a></li>
       </ol>
     </section>
     <section class="path" id="tracks"><h2>Then pick a track</h2><ul class="track-cards"><li style="--hue:262"><a href="https://mo3he.github.io/Axis_ACAP_Tutorial_CV/"><strong>Computer vision</strong><span>Read video frames, run AI models on the camera&#39;s accelerator, detect objects, act on what you see, and train your own detector.</span><small>5 lessons</small></a></li>

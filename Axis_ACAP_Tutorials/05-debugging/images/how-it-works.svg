@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Several writers fill the camera's system log. 1. Your app, tut_debug, writes its own lines with syslog; setlogmask decides what it sends, and the camera leaves LOG_DEBUG lines out. 2. When the app crashes or exits, the kernel, systemd (sdktut_debug.service) and dbg-cgi (Core dump ID) report it, and with runMode respawn systemd restarts the app. 3. cam.sh logs or follow reads the system log with systemlog.cgi and keeps the lines about the app.">
+  <style>
+    .frame { fill: #eef1f6; stroke: #c9cfd8; stroke-width: 1.5; }
+    .box { fill: #ffffff; stroke: #c9cfd8; stroke-width: 1.5; }
+    .t { fill: #1a1d27; font-weight: 700; font-size: 16px; }
+    .s { fill: #5f6577; font-size: 13.5px; }
+    .k { fill: #5f6577; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+    .c { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    .route-page { stroke: #15803d; fill: none; stroke-width: 2.5; }
+    .route-api { stroke: #2563eb; fill: none; stroke-width: 2.5; }
+    .wire { stroke: #5f6577; fill: none; stroke-width: 2; stroke-dasharray: 7 5; }
+    .page-text { fill: #15803d; font-weight: 600; }
+    .api-text { fill: #2563eb; font-weight: 600; }
+    .head-page { fill: #15803d; }
+    .head-api { fill: #2563eb; }
+  </style>
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="570" height="306" rx="18"/>
+  <text class="k" x="32" y="40">AXIS CAMERA</text>
+  <rect class="box" x="30" y="50" width="180" height="100" rx="12"/>
+  <text class="t" x="120" y="87" text-anchor="middle">Your app</text>
+  <text class="s c" x="120" y="106" text-anchor="middle">tut_debug</text>
+  <text class="s" x="120" y="124" text-anchor="middle">syslog, setlogmask</text>
+  <rect class="box" x="30" y="190" width="180" height="110" rx="12"/>
+  <text class="t" x="120" y="232" text-anchor="middle">The system</text>
+  <text class="s" x="120" y="251" text-anchor="middle">kernel, systemd,</text>
+  <text class="s" x="120" y="268" text-anchor="middle">dbg-cgi, parhand</text>
+  <rect class="box" x="300" y="100" width="260" height="150" rx="12"/>
+  <text class="t" x="430" y="153" text-anchor="middle">System log</text>
+  <text class="s" x="430" y="172" text-anchor="middle">your lines and the</text>
+  <text class="s" x="430" y="189" text-anchor="middle">system's lines</text>
+  <text class="s" x="430" y="206" text-anchor="middle">LOG_DEBUG left out</text>
+  <path class="route-page" d="M210 100 H255 V150 H298" marker-end="url(#m1)"/>
+  <text class="s page-text" x="255" y="88" text-anchor="middle">1. your lines</text>
+  <path class="route-page" d="M210 245 H255 V200 H298" marker-end="url(#m1)"/>
+  <text class="s page-text" x="255" y="270" text-anchor="middle">2. crash, exit,</text>
+  <text class="s page-text" x="255" y="287" text-anchor="middle">restart</text>
+  <path class="route-page" d="M120 188 V152" marker-end="url(#m1)"/>
+  <text class="s" x="130" y="175" text-anchor="start">restarts</text>
+  <rect class="box" x="690" y="100" width="175" height="150" rx="12"/>
+  <text class="t" x="777.5" y="162" text-anchor="middle">Your computer</text>
+  <text class="s" x="777.5" y="181" text-anchor="middle">cam.sh logs</text>
+  <text class="s" x="777.5" y="198" text-anchor="middle">cam.sh follow</text>
+  <path class="route-api" d="M560 175 H688" marker-end="url(#m2)"/>
+  <text class="s api-text" x="635" y="160" text-anchor="middle">3. read</text>
+  <text class="s c" x="635" y="197" text-anchor="middle">systemlog.cgi</text>
+</svg>

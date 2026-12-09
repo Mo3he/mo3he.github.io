@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Inside the camera: 1, once a second the app, ocv_hello, takes one of the 640x360 NV12 frames VDO sends five times a second, and wraps it in cv::Mat images without copying it: gray from the Y plane and uv from the UV plane. 2, OpenCV measures the brightness with cv::mean of the gray image, the color of the middle square after cvtColorTwoPlane, and the edges with cv::Canny. 3, the app writes the three numbers to the app log.">
+  <style>
+    .frame { fill: #eef1f6; stroke: #c9cfd8; stroke-width: 1.5; }
+    .box { fill: #ffffff; stroke: #c9cfd8; stroke-width: 1.5; }
+    .t { fill: #1a1d27; font-weight: 700; font-size: 16px; }
+    .s { fill: #5f6577; font-size: 13.5px; }
+    .k { fill: #5f6577; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+    .c { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    .route-page { stroke: #15803d; fill: none; stroke-width: 2.5; }
+    .route-api { stroke: #2563eb; fill: none; stroke-width: 2.5; }
+    .wire { stroke: #5f6577; fill: none; stroke-width: 2; stroke-dasharray: 7 5; }
+    .page-text { fill: #15803d; font-weight: 600; }
+    .api-text { fill: #2563eb; font-weight: 600; }
+    .head-page { fill: #15803d; }
+    .head-api { fill: #2563eb; }
+  </style>
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="860" height="306" rx="18"/>
+  <text class="k" x="32" y="40">AXIS CAMERA</text>
+  <rect class="box" x="30" y="125" width="100" height="110" rx="12"/>
+  <text class="t" x="80" y="167" text-anchor="middle">VDO</text>
+  <text class="s" x="80" y="186" text-anchor="middle">640x360 NV12</text>
+  <text class="s" x="80" y="203" text-anchor="middle">5 a second</text>
+  <rect class="box" x="220" y="115" width="140" height="130" rx="12"/>
+  <text class="t" x="290" y="149" text-anchor="middle">The frame</text>
+  <text class="s c" x="290" y="168" text-anchor="middle">cv::Mat</text>
+  <text class="s" x="290" y="186" text-anchor="middle">gray: Y plane</text>
+  <text class="s" x="290" y="203" text-anchor="middle">uv: UV plane</text>
+  <text class="s" x="290" y="220" text-anchor="middle">no copy</text>
+  <rect class="box" x="430" y="60" width="200" height="70" rx="12"/>
+  <text class="t" x="530" y="91" text-anchor="middle">Brightness</text>
+  <text class="s c" x="530" y="110" text-anchor="middle">cv::mean(gray)</text>
+  <rect class="box" x="430" y="145" width="200" height="70" rx="12"/>
+  <text class="t" x="530" y="176" text-anchor="middle">Center color</text>
+  <text class="s c" x="530" y="195" text-anchor="middle">cvtColorTwoPlane</text>
+  <rect class="box" x="430" y="230" width="200" height="70" rx="12"/>
+  <text class="t" x="530" y="261" text-anchor="middle">Edges</text>
+  <text class="s c" x="530" y="280" text-anchor="middle">cv::Canny</text>
+  <rect class="box" x="710" y="115" width="140" height="130" rx="12"/>
+  <text class="t" x="780" y="158" text-anchor="middle">App log</text>
+  <text class="s" x="780" y="177" text-anchor="middle">brightness 126</text>
+  <text class="s" x="780" y="194" text-anchor="middle">center #666a6e</text>
+  <text class="s" x="780" y="211" text-anchor="middle">edges 16.6%</text>
+  <path class="route-page" d="M130 180 H218" marker-end="url(#m1)"/>
+  <text class="s page-text" x="175" y="160" text-anchor="middle">1. a frame</text>
+  <text class="s page-text" x="175" y="210" text-anchor="middle">each second</text>
+  <text class="s page-text" x="530" y="48" text-anchor="middle">2. measure with OpenCV</text>
+  <path class="route-page" d="M360 180 H428" marker-end="url(#m1)"/>
+  <path class="route-page" d="M395 180 V95 H428" marker-end="url(#m1)"/>
+  <path class="route-page" d="M395 180 V265 H428" marker-end="url(#m1)"/>
+  <path class="route-page" d="M630 95 H660 V265 H630"/>
+  <path class="route-page" d="M630 180 H708" marker-end="url(#m1)"/>
+  <text class="s page-text" x="684" y="170" text-anchor="middle">3. log</text>
+</svg>

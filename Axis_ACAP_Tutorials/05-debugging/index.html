@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="627">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=51d273d55a">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=5f232a97b4">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -36,7 +36,7 @@
     <div class="kicker"><span class="k">ACAP Foundations &middot; Lesson 5</span></div>
     <h1>Debugging</h1>
     <p>Learn to read an app&#39;s log like a detective. Switch on real bugs (a crash, an error exit, a hang), see what each looks like, and track them down.</p>
-    <div class="facts"><span>&#9201; 40 minutes</span><span>Needs: Lesson 2</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/tree/main/lessons/05-debugging" target="_blank" rel="noopener">Code on GitHub</a></div>
+    <div class="facts"><span>&#9201; 45 to 90 minutes</span><span>Needs: Lesson 2</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/tree/main/lessons/05-debugging" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
   <main class="wrap lesson">
@@ -56,16 +56,53 @@
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p>Your app runs on a device with no screen and no debugger attached. Most of the time, <strong>the log is all you have</strong>. The good news: when you know what to look for, the log tells you a lot more than your own <code>syslog</code> lines. The kernel and <strong>systemd</strong>, the service manager that starts and stops apps, report every crash and restart.</p>
 <p>This lesson&#39;s app has a setting called <strong>Bug</strong> that switches on a real bug. You&#39;ll switch each one on, read what happens, and learn to recognize it.</p>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Several writers fill the camera's system log. 1. Your app, tut_debug, writes its own lines with syslog; setlogmask decides what it sends, and the camera leaves LOG_DEBUG lines out. 2. When the app crashes or exits, the kernel, systemd (sdktut_debug.service) and dbg-cgi (Core dump ID) report it, and with runMode respawn systemd restarts the app. 3. cam.sh logs or follow reads the system log with systemlog.cgi and keeps the lines about the app.">
+  
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="570" height="306" rx="18"/>
+  <text class="k" x="32" y="40">AXIS CAMERA</text>
+  <rect class="box" x="30" y="50" width="180" height="100" rx="12"/>
+  <text class="t" x="120" y="87" text-anchor="middle">Your app</text>
+  <text class="s c" x="120" y="106" text-anchor="middle">tut_debug</text>
+  <text class="s" x="120" y="124" text-anchor="middle">syslog, setlogmask</text>
+  <rect class="box" x="30" y="190" width="180" height="110" rx="12"/>
+  <text class="t" x="120" y="232" text-anchor="middle">The system</text>
+  <text class="s" x="120" y="251" text-anchor="middle">kernel, systemd,</text>
+  <text class="s" x="120" y="268" text-anchor="middle">dbg-cgi, parhand</text>
+  <rect class="box" x="300" y="100" width="260" height="150" rx="12"/>
+  <text class="t" x="430" y="153" text-anchor="middle">System log</text>
+  <text class="s" x="430" y="172" text-anchor="middle">your lines and the</text>
+  <text class="s" x="430" y="189" text-anchor="middle">system's lines</text>
+  <text class="s" x="430" y="206" text-anchor="middle">LOG_DEBUG left out</text>
+  <path class="route-page" d="M210 100 H255 V150 H298" marker-end="url(#m1)"/>
+  <text class="s page-text" x="255" y="88" text-anchor="middle">1. your lines</text>
+  <path class="route-page" d="M210 245 H255 V200 H298" marker-end="url(#m1)"/>
+  <text class="s page-text" x="255" y="270" text-anchor="middle">2. crash, exit,</text>
+  <text class="s page-text" x="255" y="287" text-anchor="middle">restart</text>
+  <path class="route-page" d="M120 188 V152" marker-end="url(#m1)"/>
+  <text class="s" x="130" y="175" text-anchor="start">restarts</text>
+  <rect class="box" x="690" y="100" width="175" height="150" rx="12"/>
+  <text class="t" x="777.5" y="162" text-anchor="middle">Your computer</text>
+  <text class="s" x="777.5" y="181" text-anchor="middle">cam.sh logs</text>
+  <text class="s" x="777.5" y="198" text-anchor="middle">cam.sh follow</text>
+  <path class="route-api" d="M560 175 H688" marker-end="url(#m2)"/>
+  <text class="s api-text" x="635" y="160" text-anchor="middle">3. read</text>
+  <text class="s c" x="635" y="197" text-anchor="middle">systemlog.cgi</text>
+</svg>
+</figure>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/05-debugging
 ./build.sh
-cam.sh install build/Tutorial_Debugging_1_0_0_aarch64.eap
+cam.sh install build/Tutorial_Debugging_1_0_1_aarch64.eap
 cam.sh start tut_debug
 cam.sh follow tut_debug</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/05-debugging
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Debugging_1_0_0_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Debugging_1_0_1_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=tut_debug&quot;

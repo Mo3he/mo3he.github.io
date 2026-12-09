@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="The app's dashboard page in your browser, or curl or a script, sends a request to /local/iot_api/api/ on the camera. The camera's web server checks the login and forwards it to your app iot_api on port 2305. The app answers api/readings and api/settings with JSON, and api/events with a live stream of readings, and the web server passes the answer back. No broker is needed.">
+  <style>
+    .frame { fill: #eef1f6; stroke: #c9cfd8; stroke-width: 1.5; }
+    .box { fill: #ffffff; stroke: #c9cfd8; stroke-width: 1.5; }
+    .t { fill: #1a1d27; font-weight: 700; font-size: 16px; }
+    .s { fill: #5f6577; font-size: 13.5px; }
+    .k { fill: #5f6577; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+    .c { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    .route-page { stroke: #15803d; fill: none; stroke-width: 2.5; }
+    .route-api { stroke: #2563eb; fill: none; stroke-width: 2.5; }
+    .wire { stroke: #5f6577; fill: none; stroke-width: 2; stroke-dasharray: 7 5; }
+    .page-text { fill: #15803d; font-weight: 600; }
+    .api-text { fill: #2563eb; font-weight: 600; }
+    .head-page { fill: #15803d; }
+    .head-api { fill: #2563eb; }
+  </style>
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="190" height="276" rx="18"/>
+  <text class="k" x="32" y="40">YOUR COMPUTER</text>
+  <rect class="box" x="30" y="70" width="150" height="190" rx="12"/>
+  <text class="t" x="105" y="134" text-anchor="middle">Browser</text>
+  <text class="t" x="105" y="153" text-anchor="middle">or curl</text>
+  <text class="s" x="105" y="172" text-anchor="middle">the dashboard</text>
+  <text class="s" x="105" y="189" text-anchor="middle">page, or</text>
+  <text class="s" x="105" y="206" text-anchor="middle">a script</text>
+  <rect class="frame" x="220" y="12" width="650" height="276" rx="18"/>
+  <text class="k" x="242" y="40">AXIS CAMERA</text>
+  <rect class="box" x="290" y="70" width="170" height="190" rx="12"/>
+  <text class="t" x="375" y="116" text-anchor="middle">Camera's</text>
+  <text class="t" x="375" y="135" text-anchor="middle">web server</text>
+  <text class="s" x="375" y="154" text-anchor="middle">checks the login,</text>
+  <text class="s" x="375" y="171" text-anchor="middle">HTTPS</text>
+  <text class="s" x="375" y="188" text-anchor="middle"></text>
+  <text class="s" x="375" y="205" text-anchor="middle"></text>
+  <text class="s" x="375" y="222" text-anchor="middle"></text>
+  <text class="s c" x="375" y="222" text-anchor="middle">/local/iot_api/</text>
+  <text class="s c" x="375" y="240" text-anchor="middle">api/...</text>
+  <rect class="box" x="600" y="70" width="250" height="190" rx="12"/>
+  <text class="t" x="725" y="116" text-anchor="middle">Your app</text>
+  <text class="s c" x="725" y="135" text-anchor="middle">iot_api</text>
+  <text class="s" x="725" y="153" text-anchor="middle"></text>
+  <text class="s" x="725" y="170" text-anchor="middle"></text>
+  <text class="s" x="725" y="187" text-anchor="middle"></text>
+  <text class="s" x="725" y="204" text-anchor="middle"></text>
+  <text class="s" x="725" y="221" text-anchor="middle"></text>
+  <text class="s c" x="725" y="180" text-anchor="middle">GET api/readings</text>
+  <text class="s c" x="725" y="200" text-anchor="middle">GET, PUT api/settings</text>
+  <text class="s c" x="725" y="220" text-anchor="middle">GET api/events</text>
+  <text class="s" x="725" y="240" text-anchor="middle">a live stream (SSE)</text>
+  <path class="route-page" d="M180 130 H288" marker-end="url(#m1)"/>
+  <text class="s page-text" x="234" y="118" text-anchor="middle">1. request</text>
+  <path class="route-api" d="M288 200 H182" marker-end="url(#m2)"/>
+  <text class="s api-text" x="234" y="222" text-anchor="middle">4. answer</text>
+  <path class="route-page" d="M460 130 H598" marker-end="url(#m1)"/>
+  <text class="s page-text" x="529" y="118" text-anchor="middle">2. forward</text>
+  <text class="s c" x="529" y="168" text-anchor="middle">port 2305</text>
+  <path class="route-api" d="M598 200 H462" marker-end="url(#m2)"/>
+  <text class="s api-text" x="529" y="222" text-anchor="middle">3. JSON or stream</text>
+</svg>

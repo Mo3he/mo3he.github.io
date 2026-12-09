@@ -727,6 +727,7 @@ td code {
 .diagram-svg .route-page { stroke: var(--c); fill: none; stroke-width: 2.5; }
 .diagram-svg .route-api { stroke: var(--accent); fill: none; stroke-width: 2.5; }
 .diagram-svg .blocked { stroke: #ef4444; fill: none; stroke-width: 2; stroke-dasharray: 6 5; }
+.diagram-svg .wire { stroke: var(--muted); fill: none; stroke-width: 2; stroke-dasharray: 7 5; }
 .diagram-svg .page-text { fill: var(--c); font-weight: 600; }
 .diagram-svg .api-text { fill: var(--accent); font-weight: 600; }
 .diagram-svg .blocked-text { fill: #ef4444; font-weight: 600; }

@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="627">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=51d273d55a">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=5f232a97b4">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -36,7 +36,7 @@
     <div class="kicker"><span class="k">ACAP Foundations &middot; Lesson 3</span></div>
     <h1>Events the camera can act on</h1>
     <p>Send your own events, then use the camera&#39;s built-in rules to react to them, with no extra code. Learn the difference between stateful and stateless events.</p>
-    <div class="facts"><span>&#9201; 40 minutes</span><span>Needs: Lesson 2</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/tree/main/lessons/03-events" target="_blank" rel="noopener">Code on GitHub</a></div>
+    <div class="facts"><span>&#9201; 45 to 90 minutes</span><span>Needs: Lesson 2</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/tree/main/lessons/03-events" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
   <main class="wrap lesson">
@@ -75,20 +75,62 @@
 <td>Every <code>HeartbeatSeconds</code>, with a counter. Rules act <em>once per pulse</em>.</td>
 </tr>
 </tbody></table>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 290" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="1. You set the app's Switch setting to yes, with cam.sh set or param.cgi. 2. The app, tut_events, sends its Switch event (stateful, on or off) to the camera's event system; it also sends a Heartbeat event (stateless) on a timer. 3. A rule you made, Tutorial switch, has Switch as its condition. 4. While the rule is active, its action shows the overlay text Switch is ON. Other actions could publish MQTT or flash the status LED.">
+  
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="box" x="10" y="85" width="110" height="120" rx="12"/>
+  <text class="t" x="65" y="132" text-anchor="middle">You</text>
+  <text class="s" x="65" y="151" text-anchor="middle">cam.sh set</text>
+  <text class="s" x="65" y="168" text-anchor="middle">Switch yes</text>
+  <rect class="frame" x="140" y="12" width="730" height="266" rx="18"/>
+  <text class="k" x="162" y="40">AXIS CAMERA</text>
+  <rect class="box" x="160" y="70" width="140" height="150" rx="12"/>
+  <text class="t" x="230" y="123" text-anchor="middle">Your app</text>
+  <text class="s c" x="230" y="142" text-anchor="middle">tut_events</text>
+  <text class="s" x="230" y="160" text-anchor="middle">sends Switch</text>
+  <text class="s" x="230" y="177" text-anchor="middle">and Heartbeat</text>
+  <rect class="box" x="340" y="70" width="130" height="150" rx="12"/>
+  <text class="t" x="405" y="114" text-anchor="middle">Event</text>
+  <text class="t" x="405" y="133" text-anchor="middle">system</text>
+  <text class="s" x="405" y="152" text-anchor="middle">Application:</text>
+  <text class="s" x="405" y="169" text-anchor="middle">Switch,</text>
+  <text class="s" x="405" y="186" text-anchor="middle">Heartbeat</text>
+  <rect class="box" x="510" y="70" width="130" height="150" rx="12"/>
+  <text class="t" x="575" y="132" text-anchor="middle">Rule</text>
+  <text class="s" x="575" y="151" text-anchor="middle">Tutorial switch</text>
+  <text class="s" x="575" y="168" text-anchor="middle">if Switch is on</text>
+  <rect class="box" x="680" y="70" width="170" height="150" rx="12"/>
+  <text class="t" x="765" y="123" text-anchor="middle">Action</text>
+  <text class="s" x="765" y="142" text-anchor="middle">overlay text</text>
+  <text class="s" x="765" y="159" text-anchor="middle">“Switch is ON”</text>
+  <text class="s" x="765" y="176" text-anchor="middle">or MQTT, LED</text>
+  <path class="route-api" d="M120 145 H158" marker-end="url(#m2)"/>
+  <path class="route-page" d="M300 145 H338" marker-end="url(#m1)"/>
+  <path class="route-page" d="M470 145 H508" marker-end="url(#m1)"/>
+  <path class="route-page" d="M640 145 H678" marker-end="url(#m1)"/>
+  <text class="s api-text" x="65" y="230" text-anchor="middle">1. set</text>
+  <text class="s page-text" x="320" y="250" text-anchor="middle">2. send event</text>
+  <text class="s page-text" x="490" y="250" text-anchor="middle">3. condition</text>
+  <text class="s page-text" x="660" y="250" text-anchor="middle">4. action</text>
+</svg>
+</figure>
 <div class="callout tip"><strong>Tip</strong><p><strong>Which kind should I use?</strong> If it has a <em>state</em> that lasts (a door is open, a person is in the zone, a temperature is too high), use a <strong>stateful</strong> event. If it&#39;s a moment (a button was pressed, a car crossed a line, a barcode was read), use a <strong>stateless</strong> event.</p>
 </div>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/03-events
 ./build.sh
-cam.sh install build/Tutorial_Events_1_0_0_aarch64.eap
+cam.sh install build/Tutorial_Events_1_0_1_aarch64.eap
 cam.sh start tut_events
 cam.sh set tut_events HeartbeatSeconds 5
 cam.sh set tut_events Switch yes
 cam.sh logs tut_events</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/03-events
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Events_1_0_0_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Tutorial_Events_1_0_1_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=tut_events&quot;

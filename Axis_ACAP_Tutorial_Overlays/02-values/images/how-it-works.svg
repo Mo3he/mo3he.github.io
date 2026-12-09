@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 310" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Inside the camera: 1, every two seconds the app, ov_values, reads the temperature, load, memory and uptime from Linux files in /proc and /sys. 2, it draws the panel and submits it to each stream's overlay. 3, when someone changes the Title, Position, TextColor or BackgroundOpacity setting, the camera tells the app. 4, it moves the overlays with axo_adjust_overlay and redraws them. The overlay service blends the panel into every stream.">
+  <style>
+    .frame { fill: #eef1f6; stroke: #c9cfd8; stroke-width: 1.5; }
+    .box { fill: #ffffff; stroke: #c9cfd8; stroke-width: 1.5; }
+    .t { fill: #1a1d27; font-weight: 700; font-size: 16px; }
+    .s { fill: #5f6577; font-size: 13.5px; }
+    .k { fill: #5f6577; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+    .c { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    .route-page { stroke: #15803d; fill: none; stroke-width: 2.5; }
+    .route-api { stroke: #2563eb; fill: none; stroke-width: 2.5; }
+    .wire { stroke: #5f6577; fill: none; stroke-width: 2; stroke-dasharray: 7 5; }
+    .page-text { fill: #15803d; font-weight: 600; }
+    .api-text { fill: #2563eb; font-weight: 600; }
+    .head-page { fill: #15803d; }
+    .head-api { fill: #2563eb; }
+  </style>
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="860" height="286" rx="18"/>
+  <text class="k" x="32" y="40">AXIS CAMERA</text>
+  <rect class="box" x="25" y="55" width="150" height="105" rx="12"/>
+  <text class="t" x="100" y="85.5" text-anchor="middle">Linux files</text>
+  <text class="s c" x="100" y="104.5" text-anchor="middle">/proc  /sys</text>
+  <text class="s" x="100" y="122.5" text-anchor="middle">temperature, load,</text>
+  <text class="s" x="100" y="139.5" text-anchor="middle">memory, uptime</text>
+  <rect class="box" x="25" y="180" width="150" height="100" rx="12"/>
+  <text class="t" x="100" y="208" text-anchor="middle">Settings</text>
+  <text class="s" x="100" y="227" text-anchor="middle">Title, Position,</text>
+  <text class="s" x="100" y="244" text-anchor="middle">TextColor,</text>
+  <text class="s" x="100" y="261" text-anchor="middle">BackgroundOpacity</text>
+  <rect class="box" x="250" y="55" width="140" height="225" rx="12"/>
+  <text class="t" x="320" y="145.5" text-anchor="middle">Your app</text>
+  <text class="s c" x="320" y="164.5" text-anchor="middle">ov_values</text>
+  <text class="s" x="320" y="182.5" text-anchor="middle">draws the panel</text>
+  <text class="s" x="320" y="199.5" text-anchor="middle">with Cairo</text>
+  <rect class="box" x="540" y="55" width="130" height="225" rx="12"/>
+  <text class="t" x="605" y="145.5" text-anchor="middle">Overlay</text>
+  <text class="t" x="605" y="164.5" text-anchor="middle">service</text>
+  <text class="s" x="605" y="183.5" text-anchor="middle">one overlay</text>
+  <text class="s" x="605" y="200.5" text-anchor="middle">per stream</text>
+  <rect class="box" x="750" y="110" width="100" height="115" rx="12"/>
+  <text class="t" x="800" y="145.5" text-anchor="middle">The</text>
+  <text class="t" x="800" y="164.5" text-anchor="middle">stream</text>
+  <text class="s" x="800" y="183.5" text-anchor="middle">live view,</text>
+  <text class="s" x="800" y="200.5" text-anchor="middle">recording</text>
+  <path class="route-page" d="M175 110 H248" marker-end="url(#m1)"/>
+  <text class="s page-text" x="212" y="82" text-anchor="middle">1. read,</text>
+  <text class="s page-text" x="212" y="98" text-anchor="middle">every 2 s</text>
+  <path class="route-page" d="M175 230 H248" marker-end="url(#m1)"/>
+  <text class="s page-text" x="212" y="202" text-anchor="middle">3. setting</text>
+  <text class="s page-text" x="212" y="218" text-anchor="middle">changed</text>
+  <path class="route-page" d="M390 110 H538" marker-end="url(#m1)"/>
+  <text class="s page-text" x="464" y="98" text-anchor="middle">2. draw, submit</text>
+  <path class="route-page" d="M390 230 H538" marker-end="url(#m1)"/>
+  <text class="s page-text" x="464" y="218" text-anchor="middle">4. move, redraw</text>
+  <text class="s c" x="464" y="252" text-anchor="middle">axo_adjust_overlay</text>
+  <path class="route-page" d="M670 167 H748" marker-end="url(#m1)"/>
+  <text class="s page-text" x="709" y="157" text-anchor="middle">blend</text>
+</svg>

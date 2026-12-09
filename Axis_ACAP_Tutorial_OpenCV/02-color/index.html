@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="627">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=a22660ec8f">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=9826775b06">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -36,7 +36,7 @@
     <div class="kicker"><span class="k">OpenCV &middot; Lesson 2</span></div>
     <h1>Check a color</h1>
     <p>Pick an area and its color on the app&#39;s own settings page, and send an event when the color changes. A warning light, a colored part, a door left open.</p>
-    <div class="facts"><span>&#9201; 40 minutes</span><span>Needs: Lesson 1</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/tree/main/lessons/02-color" target="_blank" rel="noopener">Code on GitHub</a></div>
+    <div class="facts"><span>&#9201; 45 to 90 minutes</span><span>Needs: Lesson 1</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/tree/main/lessons/02-color" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
   <main class="wrap lesson">
@@ -83,18 +83,70 @@
 <td>Set by the app: the size of its frames, so the page shows the same picture</td>
 </tr>
 </tbody></table>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 310" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="On the settings page you drag a box and pick a color; it shows a picture from the camera's image.cgi. 1, the page saves the Area, Color and Tolerance settings in the camera. 2, the app, ocv_color, reads them, and gets frames from the video through VDO. Once a second it compares the area's average color with the target. 3, while it matches, for at least two seconds, the Color matches event is on. 4, a camera rule can act on it: record or send a notification.">
+  
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="box" x="10" y="60" width="115" height="220" rx="12"/>
+  <text class="t" x="67.5" y="148" text-anchor="middle">Settings</text>
+  <text class="t" x="67.5" y="167" text-anchor="middle">page</text>
+  <text class="s" x="67.5" y="186" text-anchor="middle">drag a box,</text>
+  <text class="s" x="67.5" y="203" text-anchor="middle">pick a color</text>
+  <text class="s" x="67" y="300" text-anchor="middle">your browser</text>
+  <rect class="frame" x="150" y="12" width="720" height="286" rx="18"/>
+  <text class="k" x="172" y="40">AXIS CAMERA</text>
+  <rect class="box" x="205" y="60" width="140" height="100" rx="12"/>
+  <text class="t" x="275" y="97" text-anchor="middle">Settings</text>
+  <text class="s" x="275" y="116" text-anchor="middle">Area, Color,</text>
+  <text class="s" x="275" y="133" text-anchor="middle">Tolerance</text>
+  <rect class="box" x="205" y="190" width="140" height="90" rx="12"/>
+  <text class="t" x="275" y="213" text-anchor="middle">Video</text>
+  <text class="s" x="275" y="232" text-anchor="middle">VDO for the app,</text>
+  <text class="s" x="275" y="249" text-anchor="middle">image.cgi for</text>
+  <text class="s" x="275" y="266" text-anchor="middle">the page</text>
+  <rect class="box" x="405" y="60" width="150" height="220" rx="12"/>
+  <text class="t" x="480" y="139" text-anchor="middle">Your app</text>
+  <text class="s c" x="480" y="158" text-anchor="middle">ocv_color</text>
+  <text class="s" x="480" y="176" text-anchor="middle">compares the</text>
+  <text class="s" x="480" y="193" text-anchor="middle">area's color</text>
+  <text class="s" x="480" y="210" text-anchor="middle">with the target</text>
+  <rect class="box" x="615" y="115" width="120" height="110" rx="12"/>
+  <text class="t" x="675" y="148" text-anchor="middle">Event</text>
+  <text class="t" x="675" y="167" text-anchor="middle">system</text>
+  <text class="s" x="675" y="186" text-anchor="middle">“Color</text>
+  <text class="s" x="675" y="203" text-anchor="middle">matches”</text>
+  <rect class="box" x="765" y="115" width="95" height="110" rx="12"/>
+  <text class="t" x="812.5" y="157" text-anchor="middle">Rule</text>
+  <text class="s" x="812.5" y="176" text-anchor="middle">record,</text>
+  <text class="s" x="812.5" y="193" text-anchor="middle">notify</text>
+  <path class="route-api" d="M125 110 H203" marker-end="url(#m2)"/>
+  <text class="s api-text" x="165" y="100" text-anchor="middle">1. save</text>
+  <path class="route-api" d="M203 235 H127" marker-end="url(#m2)"/>
+  <text class="s api-text" x="165" y="225" text-anchor="middle">picture</text>
+  <path class="route-page" d="M345 110 H403" marker-end="url(#m1)"/>
+  <text class="s page-text" x="374" y="100" text-anchor="middle">2. read</text>
+  <path class="route-page" d="M345 235 H403" marker-end="url(#m1)"/>
+  <text class="s page-text" x="374" y="225" text-anchor="middle">frames</text>
+  <path class="route-page" d="M555 170 H613" marker-end="url(#m1)"/>
+  <text class="s page-text" x="585" y="160" text-anchor="middle">3. event</text>
+  <path class="route-page" d="M735 170 H763" marker-end="url(#m1)"/>
+  <text class="s page-text" x="750" y="258" text-anchor="middle">4. a rule acts</text>
+</svg>
+</figure>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>If you opened a new terminal, load <code>camera.env</code> first. Then stop lesson 1&#39;s app, and build, install and start this one:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop ocv_hello
 cd ~/acap/Axis_ACAP_Tutorial_OpenCV/lessons/02-color
 ./build.sh
-cam.sh install build/OpenCV_2_Color_1_0_1_aarch64.eap
+cam.sh install build/OpenCV_2_Color_1_0_2_aarch64.eap
 cam.sh start ocv_color</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=ocv_hello&quot;
 cd ~/acap/Axis_ACAP_Tutorial_OpenCV/lessons/02-color
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/OpenCV_2_Color_1_0_1_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/OpenCV_2_Color_1_0_2_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ocv_color&quot;</code></pre></div>

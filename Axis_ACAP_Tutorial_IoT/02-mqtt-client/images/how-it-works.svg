@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Inside the camera, your app iot_mqtt reads the temperature, load and memory every IntervalSeconds and hands the JSON to the Paho MQTT client, which is linked into the app. Paho publishes camera1/status and camera1/readings over the network to the Mosquitto broker on your computer, which passes them on to mosquitto_sub. If the camera disappears, the broker publishes the app's last will, offline, for it.">
+  <style>
+    .frame { fill: #eef1f6; stroke: #c9cfd8; stroke-width: 1.5; }
+    .box { fill: #ffffff; stroke: #c9cfd8; stroke-width: 1.5; }
+    .t { fill: #1a1d27; font-weight: 700; font-size: 16px; }
+    .s { fill: #5f6577; font-size: 13.5px; }
+    .k { fill: #5f6577; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+    .c { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    .route-page { stroke: #15803d; fill: none; stroke-width: 2.5; }
+    .route-api { stroke: #2563eb; fill: none; stroke-width: 2.5; }
+    .wire { stroke: #5f6577; fill: none; stroke-width: 2; stroke-dasharray: 7 5; }
+    .page-text { fill: #15803d; font-weight: 600; }
+    .api-text { fill: #2563eb; font-weight: 600; }
+    .head-page { fill: #15803d; }
+    .head-api { fill: #2563eb; }
+  </style>
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="400" height="276" rx="18"/>
+  <text class="k" x="32" y="40">AXIS CAMERA</text>
+  <rect class="box" x="30" y="70" width="130" height="190" rx="12"/>
+  <text class="t" x="95" y="116" text-anchor="middle">Your app</text>
+  <text class="s c" x="95" y="135" text-anchor="middle">iot_mqtt</text>
+  <text class="s" x="95" y="153" text-anchor="middle">reads the</text>
+  <text class="s" x="95" y="170" text-anchor="middle">temperature,</text>
+  <text class="s" x="95" y="187" text-anchor="middle">load, memory</text>
+  <text class="s" x="95" y="204" text-anchor="middle">every</text>
+  <text class="s" x="95" y="221" text-anchor="middle">IntervalSeconds</text>
+  <rect class="box" x="240" y="70" width="150" height="190" rx="12"/>
+  <text class="t" x="315" y="143" text-anchor="middle">Paho</text>
+  <text class="t" x="315" y="162" text-anchor="middle">MQTT client</text>
+  <text class="s" x="315" y="181" text-anchor="middle">linked into</text>
+  <text class="s" x="315" y="198" text-anchor="middle">your app</text>
+  <rect class="frame" x="430" y="12" width="440" height="276" rx="18"/>
+  <text class="k" x="452" y="40">YOUR COMPUTER</text>
+  <rect class="box" x="470" y="70" width="140" height="190" rx="12"/>
+  <text class="t" x="540" y="125" text-anchor="middle">Broker</text>
+  <text class="s" x="540" y="144" text-anchor="middle">Mosquitto</text>
+  <text class="s" x="540" y="161" text-anchor="middle"></text>
+  <text class="s" x="540" y="178" text-anchor="middle">will: offline</text>
+  <text class="s" x="540" y="195" text-anchor="middle">if the camera</text>
+  <text class="s" x="540" y="212" text-anchor="middle">disappears</text>
+  <rect class="box" x="690" y="70" width="165" height="190" rx="12"/>
+  <text class="t" x="772.5" y="134" text-anchor="middle">Subscriber</text>
+  <text class="s c" x="772.5" y="153" text-anchor="middle">mosquitto_sub</text>
+  <text class="s" x="772.5" y="171" text-anchor="middle">prints</text>
+  <text class="s" x="772.5" y="188" text-anchor="middle"></text>
+  <text class="s" x="772.5" y="205" text-anchor="middle"></text>
+  <text class="s c" x="772" y="202" text-anchor="middle">camera1/status</text>
+  <text class="s c" x="772" y="220" text-anchor="middle">camera1/readings</text>
+  <path class="route-api" d="M160 165 H238" marker-end="url(#m2)"/>
+  <text class="s api-text" x="199" y="142" text-anchor="middle">1. JSON</text>
+  <path class="route-page" d="M390 165 H468" marker-end="url(#m1)"/>
+  <text class="s page-text" x="429" y="142" text-anchor="middle">2. publish</text>
+  <text class="s page-text" x="429" y="190" text-anchor="middle">over the</text>
+  <text class="s page-text" x="429" y="206" text-anchor="middle">network</text>
+  <path class="route-page" d="M610 165 H688" marker-end="url(#m1)"/>
+  <text class="s page-text" x="649" y="142" text-anchor="middle">3. pass on</text>
+</svg>

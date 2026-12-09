@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Your app, io_output, first asks the camera over D-Bus for its own VAPIX service account, io-output. Then it sends a setPorts request with that account to the I/O port management API, portmanagement.cgi on 127.0.0.12. The camera switches output port 2, which is wired to a light or relay.">
+  <style>
+    .frame { fill: #eef1f6; stroke: #c9cfd8; stroke-width: 1.5; }
+    .box { fill: #ffffff; stroke: #c9cfd8; stroke-width: 1.5; }
+    .t { fill: #1a1d27; font-weight: 700; font-size: 16px; }
+    .s { fill: #5f6577; font-size: 13.5px; }
+    .k { fill: #5f6577; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+    .c { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    .route-page { stroke: #15803d; fill: none; stroke-width: 2.5; }
+    .route-api { stroke: #2563eb; fill: none; stroke-width: 2.5; }
+    .wire { stroke: #5f6577; fill: none; stroke-width: 2; stroke-dasharray: 7 5; }
+    .page-text { fill: #15803d; font-weight: 600; }
+    .api-text { fill: #2563eb; font-weight: 600; }
+    .head-page { fill: #15803d; }
+    .head-api { fill: #2563eb; }
+  </style>
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="730" height="306" rx="18"/>
+  <text class="k" x="32" y="40">AXIS CAMERA</text>
+  <rect class="box" x="30" y="150" width="140" height="130" rx="12"/>
+  <text class="t" x="100" y="193" text-anchor="middle">Your app</text>
+  <text class="s c" x="100" y="212" text-anchor="middle">io_output</text>
+  <text class="s" x="100" y="230" text-anchor="middle">on, off</text>
+  <text class="s" x="100" y="247" text-anchor="middle">or pulse</text>
+  <rect class="box" x="290" y="50" width="190" height="90" rx="12"/>
+  <text class="t" x="385" y="82" text-anchor="middle">Service</text>
+  <text class="t" x="385" y="101" text-anchor="middle">account</text>
+  <text class="s c" x="385" y="120" text-anchor="middle">io-output</text>
+  <rect class="box" x="290" y="160" width="190" height="110" rx="12"/>
+  <text class="t" x="385" y="193" text-anchor="middle">I/O port</text>
+  <text class="t" x="385" y="212" text-anchor="middle">management</text>
+  <text class="s c" x="385" y="231" text-anchor="middle">portmanagement.cgi</text>
+  <text class="s" x="385" y="249" text-anchor="middle">VAPIX</text>
+  <rect class="box" x="630" y="160" width="90" height="110" rx="12"/>
+  <text class="t" x="675" y="211" text-anchor="middle">Output</text>
+  <text class="t" x="675" y="230" text-anchor="middle">port 2</text>
+  <rect class="box" x="760" y="160" width="110" height="110" rx="12"/>
+  <text class="t" x="815" y="202" text-anchor="middle">Light</text>
+  <text class="s" x="815" y="221" text-anchor="middle">or relay,</text>
+  <text class="s" x="815" y="238" text-anchor="middle">lock</text>
+  <path class="route-api" d="M100 148 V95 H288" marker-start="url(#m2)" marker-end="url(#m2)"/>
+  <text class="s api-text" x="195" y="85" text-anchor="middle">1. D-Bus: get it</text>
+  <path class="route-api" d="M170 215 H288" marker-end="url(#m2)"/>
+  <text class="s api-text" x="229" y="205" text-anchor="middle">2. setPorts</text>
+  <text class="s c" x="229" y="236" text-anchor="middle">127.0.0.12</text>
+  <path class="route-page" d="M480 215 H628" marker-end="url(#m1)"/>
+  <text class="s page-text" x="554" y="205" text-anchor="middle">3. switches it</text>
+  <path class="wire" d="M720 215 H758"/>
+  <text class="s" x="739" y="246" text-anchor="middle">wire</text>
+</svg>

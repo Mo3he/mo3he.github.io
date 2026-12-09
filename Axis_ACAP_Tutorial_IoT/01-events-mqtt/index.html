@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="627">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=a22660ec8f">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=9826775b06">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -36,7 +36,7 @@
     <div class="kicker"><span class="k">IoT &middot; Lesson 1</span></div>
     <h1>Events over MQTT</h1>
     <p>Send the camera&#39;s readings as events, and let the camera&#39;s own MQTT client publish them to a broker on your computer. No MQTT code in the app.</p>
-    <div class="facts"><span>&#9201; 45 minutes</span><span>Needs: Foundations lessons 0 to 3</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/tree/main/lessons/01-events-mqtt" target="_blank" rel="noopener">Code on GitHub</a></div>
+    <div class="facts"><span>&#9201; 45 to 90 minutes</span><span>Needs: Foundations lessons 0 to 3</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/tree/main/lessons/01-events-mqtt" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
   <main class="wrap lesson">
@@ -156,14 +156,14 @@ docker run -d --name mosquitto -p 1883:1883 \
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT.git
 cd Axis_ACAP_Tutorial_IoT/lessons/01-events-mqtt
 ./build.sh
-cam.sh install build/IoT_1_Events_1_0_0_aarch64.eap
+cam.sh install build/IoT_1_Events_1_0_1_aarch64.eap
 cam.sh start iot_events
 cam.sh logs iot_events</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT.git
 cd Axis_ACAP_Tutorial_IoT/lessons/01-events-mqtt
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_1_Events_1_0_0_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_1_Events_1_0_1_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=iot_events&quot;

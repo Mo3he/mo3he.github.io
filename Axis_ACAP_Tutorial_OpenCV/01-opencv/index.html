@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="627">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=a22660ec8f">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=9826775b06">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -36,7 +36,7 @@
     <div class="kicker"><span class="k">OpenCV &middot; Lesson 1</span></div>
     <h1>Add OpenCV</h1>
     <p>Build the OpenCV library for the camera, link it into an app, and use it on live video frames. Everything after this builds on it.</p>
-    <div class="facts"><span>&#9201; 30 minutes</span><span>Needs: Foundations lessons 0 to 3</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/tree/main/lessons/01-opencv" target="_blank" rel="noopener">Code on GitHub</a></div>
+    <div class="facts"><span>&#9201; 30 to 60 minutes</span><span>Needs: Foundations lessons 0 to 3</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/tree/main/lessons/01-opencv" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
   <main class="wrap lesson">
@@ -75,6 +75,50 @@
 <td>How much of the picture is edges: the outlines of things</td>
 </tr>
 </tbody></table>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Inside the camera: 1, once a second the app, ocv_hello, takes one of the 640x360 NV12 frames VDO sends five times a second, and wraps it in cv::Mat images without copying it: gray from the Y plane and uv from the UV plane. 2, OpenCV measures the brightness with cv::mean of the gray image, the color of the middle square after cvtColorTwoPlane, and the edges with cv::Canny. 3, the app writes the three numbers to the app log.">
+  
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="860" height="306" rx="18"/>
+  <text class="k" x="32" y="40">AXIS CAMERA</text>
+  <rect class="box" x="30" y="125" width="100" height="110" rx="12"/>
+  <text class="t" x="80" y="167" text-anchor="middle">VDO</text>
+  <text class="s" x="80" y="186" text-anchor="middle">640x360 NV12</text>
+  <text class="s" x="80" y="203" text-anchor="middle">5 a second</text>
+  <rect class="box" x="220" y="115" width="140" height="130" rx="12"/>
+  <text class="t" x="290" y="149" text-anchor="middle">The frame</text>
+  <text class="s c" x="290" y="168" text-anchor="middle">cv::Mat</text>
+  <text class="s" x="290" y="186" text-anchor="middle">gray: Y plane</text>
+  <text class="s" x="290" y="203" text-anchor="middle">uv: UV plane</text>
+  <text class="s" x="290" y="220" text-anchor="middle">no copy</text>
+  <rect class="box" x="430" y="60" width="200" height="70" rx="12"/>
+  <text class="t" x="530" y="91" text-anchor="middle">Brightness</text>
+  <text class="s c" x="530" y="110" text-anchor="middle">cv::mean(gray)</text>
+  <rect class="box" x="430" y="145" width="200" height="70" rx="12"/>
+  <text class="t" x="530" y="176" text-anchor="middle">Center color</text>
+  <text class="s c" x="530" y="195" text-anchor="middle">cvtColorTwoPlane</text>
+  <rect class="box" x="430" y="230" width="200" height="70" rx="12"/>
+  <text class="t" x="530" y="261" text-anchor="middle">Edges</text>
+  <text class="s c" x="530" y="280" text-anchor="middle">cv::Canny</text>
+  <rect class="box" x="710" y="115" width="140" height="130" rx="12"/>
+  <text class="t" x="780" y="158" text-anchor="middle">App log</text>
+  <text class="s" x="780" y="177" text-anchor="middle">brightness 126</text>
+  <text class="s" x="780" y="194" text-anchor="middle">center #666a6e</text>
+  <text class="s" x="780" y="211" text-anchor="middle">edges 16.6%</text>
+  <path class="route-page" d="M130 180 H218" marker-end="url(#m1)"/>
+  <text class="s page-text" x="175" y="160" text-anchor="middle">1. a frame</text>
+  <text class="s page-text" x="175" y="210" text-anchor="middle">each second</text>
+  <text class="s page-text" x="530" y="48" text-anchor="middle">2. measure with OpenCV</text>
+  <path class="route-page" d="M360 180 H428" marker-end="url(#m1)"/>
+  <path class="route-page" d="M395 180 V95 H428" marker-end="url(#m1)"/>
+  <path class="route-page" d="M395 180 V265 H428" marker-end="url(#m1)"/>
+  <path class="route-page" d="M630 95 H660 V265 H630"/>
+  <path class="route-page" d="M630 180 H708" marker-end="url(#m1)"/>
+  <text class="s page-text" x="684" y="170" text-anchor="middle">3. log</text>
+</svg>
+</figure>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>This track builds on the <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/">ACAP Foundations</a>: do lessons 0 to 3 there first. They set up Docker or Podman, <code>camera.env</code> and <code>cam.sh</code>, and teach settings and events. The frames come from VDO, the camera&#39;s video API; <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_CV/01-frames/">computer vision lesson 1</a> explains VDO in detail, but you don&#39;t need it for this track.</p>
 <p>Open a terminal and load your camera settings, so <code>cam.sh</code> works:</p>
@@ -84,14 +128,14 @@
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV.git
 cd Axis_ACAP_Tutorial_OpenCV/lessons/01-opencv
 ./build.sh
-cam.sh install build/OpenCV_1_Hello_1_0_1_aarch64.eap
+cam.sh install build/OpenCV_1_Hello_1_0_2_aarch64.eap
 cam.sh start ocv_hello
 cam.sh follow ocv_hello</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV.git
 cd Axis_ACAP_Tutorial_OpenCV/lessons/01-opencv
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/OpenCV_1_Hello_1_0_1_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/OpenCV_1_Hello_1_0_2_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ocv_hello&quot;

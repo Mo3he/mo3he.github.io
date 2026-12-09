@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="627">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=a22660ec8f">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=9826775b06">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -36,7 +36,7 @@
     <div class="kicker"><span class="k">Overlays &middot; Lesson 3</span></div>
     <h1>Graphics on the video</h1>
     <p>Draw a live graph, a gauge and a vector icon with Cairo paths. Shapes that scale to any stream and need no image files.</p>
-    <div class="facts"><span>&#9201; 30 minutes</span><span>Needs: Lesson 2</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/03-graphics" target="_blank" rel="noopener">Code on GitHub</a></div>
+    <div class="facts"><span>&#9201; 30 to 60 minutes</span><span>Needs: Lesson 2</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/03-graphics" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
   <main class="wrap lesson">
@@ -59,6 +59,52 @@
 <li>a thermometer icon</li>
 <li>a gauge for the chip temperature, green when cool and red when hot</li>
 </ul>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 320" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Inside the camera, every second the app, ov_graphics: 1, reads the CPU load from /proc/loadavg and the temperature from /sys, and keeps the last 60 load values. 2, draws one panel with Cairo: a line graph of the load history, a thermometer icon, and a gauge of the temperature. 3, submits it to each stream's overlay. 4, the overlay service blends it into the stream.">
+  
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="860" height="296" rx="18"/>
+  <text class="k" x="32" y="40">AXIS CAMERA</text>
+  <rect class="box" x="25" y="70" width="120" height="95" rx="12"/>
+  <text class="t" x="85" y="113.5" text-anchor="middle">CPU load</text>
+  <text class="s c" x="85" y="132.5" text-anchor="middle">/proc/loadavg</text>
+  <rect class="box" x="25" y="200" width="120" height="95" rx="12"/>
+  <text class="t" x="85" y="243.5" text-anchor="middle">Temperature</text>
+  <text class="s c" x="85" y="262.5" text-anchor="middle">/sys/.../temp</text>
+  <rect class="frame" x="165" y="45" width="370" height="255" rx="18"/>
+  <text class="k" x="187" y="73">YOUR APP, EVERY SECOND</text>
+  <rect class="box" x="220" y="75" width="100" height="85" rx="12"/>
+  <text class="t" x="270" y="104.5" text-anchor="middle">History</text>
+  <text class="s" x="270" y="123.5" text-anchor="middle">last 60</text>
+  <text class="s" x="270" y="140.5" text-anchor="middle">values</text>
+  <rect class="box" x="395" y="75" width="120" height="210" rx="12"/>
+  <text class="t" x="455" y="149" text-anchor="middle">The panel</text>
+  <text class="s" x="455" y="168" text-anchor="middle">with Cairo:</text>
+  <text class="s" x="455" y="185" text-anchor="middle">line graph,</text>
+  <text class="s" x="455" y="202" text-anchor="middle">thermometer,</text>
+  <text class="s" x="455" y="219" text-anchor="middle">gauge</text>
+  <rect class="box" x="600" y="105" width="110" height="150" rx="12"/>
+  <text class="t" x="655" y="158" text-anchor="middle">Overlay</text>
+  <text class="t" x="655" y="177" text-anchor="middle">service</text>
+  <text class="s" x="655" y="196" text-anchor="middle">one overlay</text>
+  <text class="s" x="655" y="213" text-anchor="middle">per stream</text>
+  <rect class="box" x="775" y="120" width="80" height="120" rx="12"/>
+  <text class="t" x="815" y="176" text-anchor="middle">The</text>
+  <text class="t" x="815" y="195" text-anchor="middle">stream</text>
+  <path class="route-page" d="M145 117 H218" marker-end="url(#m1)"/>
+  <text class="s page-text" x="186" y="107" text-anchor="middle">1. read</text>
+  <path class="route-page" d="M145 247 H393" marker-end="url(#m1)"/>
+  <text class="s page-text" x="186" y="237" text-anchor="middle">1. read</text>
+  <path class="route-page" d="M320 117 H393" marker-end="url(#m1)"/>
+  <text class="s page-text" x="357" y="107" text-anchor="middle">2. draw</text>
+  <path class="route-page" d="M515 180 H598" marker-end="url(#m1)"/>
+  <text class="s page-text" x="562" y="170" text-anchor="middle">3. submit</text>
+  <path class="route-page" d="M710 180 H773" marker-end="url(#m1)"/>
+  <text class="s page-text" x="742" y="170" text-anchor="middle">4. blend</text>
+</svg>
+</figure>
 <figure><img src="images/graphics.webp?v=c18a542f89" alt="A dark panel with a green line graph titled CPU load, last minute, a red and white thermometer, and a round gauge reading 53°" loading="lazy"><figcaption>The panel on the live video</figcaption></figure>
 <p>Everything in Cairo is drawn the same way:</p>
 <ol>
@@ -123,7 +169,7 @@ cairo_arc(cr, x, y + h - bulb, bulb, 0, 2 * G_PI);            // the bulb
 cairo_fill(cr);</code></pre></div>
 <p>A white tube and a white circle, then a smaller red tube and circle inside them. Drawn like this, the icon stays sharp at any size and needs no image file in the package.</p>
 <h2 id="the-older-axoverlay-api"><a class="anchor" href="#the-older-axoverlay-api" aria-hidden="true">#</a>The older axoverlay API</h2>
-<p>The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/03-graphics/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written with the deprecated <strong>axoverlay</strong> API, for comparison with code you may meet elsewhere. Build it with <code>./build.sh</code> in that folder; it installs as <code>Overlay_3_Graphics_legacy_1_0_1_aarch64.eap</code>. Install and start it the same way as <a href="../01-clock/#the-older-axoverlay-api">lesson 1&#39;s legacy clock</a>, with <code>ov_graphics</code> as the app name; lesson 1 also explains the differences.</p>
+<p>The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/03-graphics/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written with the deprecated <strong>axoverlay</strong> API, for comparison with code you may meet elsewhere. Build it with <code>./build.sh</code> in that folder; it installs as <code>Overlay_3_Graphics_legacy_1_0_2_aarch64.eap</code>. Install and start it the same way as <a href="../01-clock/#the-older-axoverlay-api">lesson 1&#39;s legacy clock</a>, with <code>ov_graphics</code> as the app name; lesson 1 also explains the differences.</p>
 <p><strong>On AXIS OS 11, use this version:</strong> AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with <code>undefined symbol: axo_get_aligned_size</code>. The legacy version works there; we tested it on an ARTPEC-8 camera with AXIS OS 11.11.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
