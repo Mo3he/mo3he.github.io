@@ -42,7 +42,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">ACAP Foundations</a>
-      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li class="current"><a href="../03-events/" aria-current="page"><span class="num">3</span>Events the camera can act on</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#make-a-rule-show-text-on-the-video-while-the-switch-is-on">Make a rule: show text on the video while the switch is on</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li><li><a href="../06-ai/"><span class="num">6</span>Code with an AI assistant</a></li></ol>
+      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li class="current"><a href="../03-events/" aria-current="page"><span class="num">3</span>Events the camera can act on</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#make-a-rule-show-text-on-the-video-while-the-switch-is-on">Make a rule: show text on the video while the switch is on</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-yourself">Build it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li><li><a href="../06-ai/"><span class="num">6</span>Code with an AI assistant</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -50,6 +50,7 @@
 <li>What events are, and why they&#39;re the most useful thing an app can send</li>
 <li>The difference between <strong>stateful</strong> events (on/off) and <strong>stateless</strong> events (a pulse)</li>
 <li>How to declare and send events with the <strong>axevent</strong> library</li>
+<li>How one event can cover several things of the same kind with a <strong>source</strong> field, such as which door</li>
 <li>How to use them in the camera&#39;s <strong>rules</strong> to show text on the video, publish MQTT, record, and more</li>
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
@@ -203,12 +204,40 @@ ax_event_handler_send_event(app-&gt;events, app-&gt;switch_id, event, &amp;error
 </div>
 <blockquote><p><strong>A VMS that subscribes later gets the current state at once</strong> (ONVIF &quot;Initialized&quot;), as long as it subscribes to your app&#39;s topic (<code>tnsaxis:CameraApplicationPlatform/tut_events//.</code>). A subscriber to <em>everything</em> gets the state of at most 50 stateful events, so on a camera with many apps it may not get yours.</p>
 </blockquote>
+<h3 id="4-one-event-several-sources"><a class="anchor" href="#4-one-event-several-sources" aria-hidden="true">#</a>4. One event, several sources</h3>
+<p>Some apps watch several things of the same kind: two doors, four zones, eight sensors. Instead of declaring <code>Door1</code> and <code>Door2</code>, declare one <code>Door</code> event with a <strong>source</strong> field that says which door, once for each door. The camera&#39;s own events work this way: <strong>Digital input</strong> is one event, and its port is the source.</p>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>const char* names[] = {&quot;Front door&quot;, &quot;Back door&quot;};
+for (gint door = 1; door &lt;= 2; door++) {
+    set = new_topic(&quot;Door&quot;, &quot;Door&quot;);
+    ax_event_key_value_set_add_key_value(set, &quot;door&quot;, NULL, &amp;door, AX_VALUE_TYPE_INT, NULL);
+    ax_event_key_value_set_mark_as_source(set, &quot;door&quot;, NULL, NULL);
+    ax_event_key_value_set_add_nice_names(set, &quot;door&quot;, NULL, &quot;Door&quot;, names[door - 1], NULL);
+    ax_event_key_value_set_add_key_value(set, &quot;open&quot;, NULL, &amp;off, AX_VALUE_TYPE_BOOL, NULL);
+    ax_event_key_value_set_mark_as_data(set, &quot;open&quot;, NULL, NULL);
+    app.door_id[door - 1] = declare(app.events, set, FALSE);
+}</code></pre></div>
+<p>Each declaration gets its own id, so send each door&#39;s state with its id, and include the source field: <code>door</code> and <code>open</code> in the key-value set. The camera then lists one <strong>Door</strong> event with a <strong>Door</strong> field whose values are <em>Front door</em> and <em>Back door</em>, the same shape as its own <strong>Digital input</strong> event and its port. We checked the declaration on an AXIS P3288-LV with AXIS OS 13.0.</p>
+<p>Use a source for <em>which one</em>, and a data field for <em>what happened</em>: the door is a source, open or closed is data.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>Add a field.</strong> Give <code>Heartbeat</code> a second data field, such as <code>&quot;uptime&quot;</code> in seconds (<code>AX_VALUE_TYPE_INT</code>). Declare it, send it, and check that the rule editor lets you filter on it.</li>
 <li><strong>A real state.</strong> Replace the <code>Switch</code> setting with something real: for example, make the event active between 08:00 and 17:00 (&quot;office hours&quot;). Use a timer to check the clock every minute.</li>
 <li><strong>Chain lessons.</strong> Combine lesson 2 and 3: add a <code>Threshold</code> setting, generate a random number every second, and send a stateful <code>TooHigh</code> event while the number is above the threshold.</li>
+<li><strong>Two switches, one event.</strong> Add a second setting, <code>Switch2</code>, and turn the two settings into one <code>Switch</code> event with a source field, as in section 4. Make a rule that only reacts to the second switch.</li>
 </ol>
+<h2 id="build-it-yourself"><a class="anchor" href="#build-it-yourself" aria-hidden="true">#</a>Build it yourself</h2>
+<p>Would you rather write the code than read it? The <code>exercise</code> folder is this lesson&#39;s app with the important pieces taken out, and a <code>TODO</code> comment where each one was. Fill them in, with <em>How the code works</em> above as your guide, then build and install it as before:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/03-events/exercise
+./build.sh</code></pre></div>
+<!-- exercise-steps --><ol>
+<li><code>app/Makefile</code>: Add axevent to the libraries the app uses.</li>
+<li><code>app/main.c</code>: Add the event&#39;s own name as topic2 in the tnsaxis namespace, like topic1 above, with label as its nice name.</li>
+<li><code>app/main.c</code>: Declare the stateful Switch event: new_topic(&quot;Switch&quot;, &quot;Switch&quot;), a bool field active (FALSE to start) marked as data, then declare() it as not stateless into app.switch_id.</li>
+<li><code>app/main.c</code>: Declare the stateless Heartbeat event the same way, with an int field count (0 to start) marked as data, into app.heartbeat_id.</li>
+<li><code>app/main.c</code>: Make an AXEvent from values with ax_event_new2() and send it with ax_event_handler_send_event(). Log a warning if that fails, then free the event.</li>
+<li><code>app/main.c</code>: Put active in the set as the bool field active and send it with send(app, app-&gt;switch_id, set).</li>
+</ol>
+<!-- /exercise-steps --><p>TODO 1 is in the Makefile: until it&#39;s done, the build ends with <code>undefined reference to &#39;ax_event_key_value_set_new&#39;</code>. The header is found, but the library isn&#39;t linked: the error you&#39;d get in your own app if you forgot it. Stuck? The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/tree/main/lessons/03-events/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="../06-ai/">Lesson 6</a> sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven&#39;t done it yet, come back to this section afterwards. The prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>

@@ -42,7 +42,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">ACAP Foundations</a>
-      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li class="current"><a href="../02-parameters/" aria-current="page"><span class="num">2</span>Settings with parameters</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#change-a-setting-while-it-runs">Change a setting while it runs</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li><li><a href="../06-ai/"><span class="num">6</span>Code with an AI assistant</a></li></ol>
+      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li class="current"><a href="../02-parameters/" aria-current="page"><span class="num">2</span>Settings with parameters</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#change-a-setting-while-it-runs">Change a setting while it runs</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-yourself">Build it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li><li><a href="../06-ai/"><span class="num">6</span>Code with an AI assistant</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -51,6 +51,7 @@
 <li>How to read them from C with the <strong>axparameter</strong> library</li>
 <li>How to react the moment someone changes a setting, without restarting the app</li>
 <li>How to run code on a timer with a <strong>GLib main loop</strong>, the backbone of almost every ACAP</li>
+<li>Which settings survive an upgrade, and which camera accounts can read and change them</li>
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p>Most apps need some configuration: a server address, a threshold, an on/off switch. ACAP <strong>parameters</strong> handle this for you. You list them in the manifest; the camera stores their values, survives reboots and upgrades with them, shows them in the web interface, and lets scripts change them through the camera&#39;s API.</p>
@@ -197,12 +198,73 @@ g_main_loop_run(loop);</code></pre></div>
     }
 }</code></pre></div>
 <p><code>g_timeout_add</code> runs <code>apply_settings</code> on the main loop 300 milliseconds later. When several settings change at once, which happens when you save the web form, the camera reports them one at a time and waits for each callback to return. Reading the settings while it&#39;s still reporting would deadlock as well, so the app waits until it&#39;s done. The <code>apply_pending</code> flag makes sure the app then applies them once instead of three times.</p>
+<h3 id="4-where-the-values-live-and-who-can-see-them"><a class="anchor" href="#4-where-the-values-live-and-who-can-see-them" aria-hidden="true">#</a>4. Where the values live, and who can see them</h3>
+<p>The camera keeps the values, not your app, so they outlast the app&#39;s process:</p>
+<table>
+<thead>
+<tr>
+<th>You do this</th>
+<th>The values</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Restart the app or the camera</td>
+<td>Are kept</td>
+</tr>
+<tr>
+<td>Install a newer version of the app, or the same one again</td>
+<td>Are kept</td>
+</tr>
+<tr>
+<td>Uninstall the app</td>
+<td>Are deleted; the next install starts from the defaults in the manifest</td>
+</tr>
+</tbody></table>
+<p>The camera&#39;s user accounts decide who can see them, through <code>param.cgi</code> and the web page:</p>
+<table>
+<thead>
+<tr>
+<th>Account</th>
+<th>Can read the settings</th>
+<th>Can change them</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Viewer</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Operator</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Administrator</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+</tbody></table>
+<p>So an operator account can read every value your app stores. Keep that in mind before you put a password or an API key in a parameter. We checked both tables on an AXIS P3288-LV with AXIS OS 13.0.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>Add a setting.</strong> Add <code>{ &quot;name&quot;: &quot;Prefix&quot;, &quot;default&quot;: &quot;[tut]&quot;, &quot;type&quot;: &quot;string&quot; }</code> to the manifest and log it in front of the message. Register a callback for it too. Reinstall and change it from the web page.</li>
 <li><strong>Use an enum.</strong> Change <code>Enabled</code> to <code>&quot;type&quot;: &quot;enum:off|Off,quiet|Every minute,on|At the interval&quot;</code> and make the app behave differently for each choice. What does the web form look like now?</li>
-<li><strong>Watch what happens on upgrade.</strong> Change <code>Message</code>, then reinstall the <em>same</em> package. Does your value survive? Now change the <code>default</code> in the manifest and reinstall. Which value wins?</li>
+<li><strong>Change a default.</strong> Change <code>Message</code> on the camera, then change its <code>default</code> in the manifest, raise the version and install the new package. Which value does the app use now, yours or the new default? And a setting you add in the new version?</li>
 </ol>
+<h2 id="build-it-yourself"><a class="anchor" href="#build-it-yourself" aria-hidden="true">#</a>Build it yourself</h2>
+<p>Would you rather write the code than read it? The <code>exercise</code> folder is this lesson&#39;s app with the important pieces taken out, and a <code>TODO</code> comment where each one was. Fill them in, with <em>How the code works</em> above as your guide, then build and install it as before:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/02-parameters/exercise
+./build.sh</code></pre></div>
+<!-- exercise-steps --><ol>
+<li><code>app/manifest.json</code>: Declare a third setting, IntervalSeconds: a whole number from 1 to 3600, 10 by default. Add it after Message in paramConfig.</li>
+<li><code>app/Makefile</code>: Add axparameter to the libraries the app uses.</li>
+<li><code>app/main.c</code>: Open the app&#39;s parameters with ax_parameter_new(APP_NAME, &amp;error) into app.params. If it fails, log the error and return EXIT_FAILURE.</li>
+<li><code>app/main.c</code>: Read the setting called name with ax_parameter_get() and return its value. If that fails, log a warning, free the error and return g_strdup(&quot;&quot;).</li>
+<li><code>app/main.c</code>: Call ax_parameter_register_callback() for Enabled, Message and IntervalSeconds, so on_param_changed runs when one changes.</li>
+<li><code>app/main.c</code>: Run apply_settings() on the main loop 300 ms from now with g_timeout_add(), only once even if several settings change: use the apply_pending flag.</li>
+</ol>
+<!-- /exercise-steps --><p>TODO 2 is in the Makefile: until it&#39;s done, the build ends with <code>undefined reference to &#39;ax_parameter_free&#39;</code>. The header is found, but the library isn&#39;t linked: the error you&#39;d get in your own app if you forgot it. Stuck? The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/tree/main/lessons/02-parameters/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="../06-ai/">Lesson 6</a> sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven&#39;t done it yet, come back to this section afterwards. The prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
