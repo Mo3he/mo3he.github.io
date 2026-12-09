@@ -4,7 +4,7 @@
 //
 // Everything happens in the browser, with the same generator the site's
 // build and CI use (generate.mjs) and the catalogue made by the site build.
-import { generate, resolve } from "./generate.mjs?v=87a7b96866";
+import { generate, resolve } from "./generate.mjs?v=33ab9055c1";
 import { Marked } from "./marked.esm.js?v=bf0068ef0c";
 import { zip } from "./zip.mjs?v=91b58c1451";
 
@@ -12,7 +12,8 @@ const root = document.getElementById("builder");
 const catalogue = await (await fetch(root.dataset.catalogue)).json();
 const components = Object.values(catalogue.components).map((c) => c.json);
 
-const SOCS = { "": "Any camera", artpec7: "ARTPEC-7", artpec8: "ARTPEC-8", artpec9: "ARTPEC-9", cv25: "CV25 (Ambarella)", cv75: "CV75 (Ambarella)" };
+const SOCS = { artpec7: "ARTPEC-7", artpec8: "ARTPEC-8", artpec9: "ARTPEC-9", cv25: "CV25 (Ambarella)", cv75: "CV75 (Ambarella)" };
+const CAMERAS = catalogue.cameras ?? [];
 // Groups by what a part does for the reader, not by how it's built.
 const GROUPS = [
   { id: "video", title: "Watch the video", hint: "Analyzers: they look at the camera's picture." },
@@ -46,6 +47,7 @@ function readHash() {
   return {
     components: (p.get("c") || "").split(",").filter((id) => catalogue.components[id]),
     soc: SOCS[p.get("soc")] ? p.get("soc") : "",
+    camera: CAMERAS.some((m) => m.id === p.get("cam")) ? p.get("cam") : "",
     appName: /^[a-z][a-z0-9_]{0,30}$/.test(p.get("name") || "") ? p.get("name") : "",
   };
 }
@@ -53,7 +55,8 @@ function readHash() {
 function stateQuery(state) {
   const p = new URLSearchParams();
   if (state.components.length) p.set("c", state.components.join(","));
-  if (state.soc) p.set("soc", state.soc);
+  if (state.camera) p.set("cam", state.camera);
+  else if (state.soc) p.set("soc", state.soc);
   if (state.appName) p.set("name", state.appName);
   p.set("v", catalogue.version);
   return p.toString();
@@ -122,15 +125,34 @@ function filesOf(prefix, files) {
 
 // --- Drawing the page ----------------------------------------------------------------------
 
+// The reader's camera (a model, or only its chip) as resolve() takes it.
+function where() {
+  return state.camera ? { camera: state.camera } : state.soc ? { soc: state.soc } : {};
+}
+
 // Why a part can't be added to the current selection, or "" when it can:
 // only clashes count; a part that needs another one can still be picked.
 function blockedReason(c) {
-  if (state.soc && c.compat?.soc && !c.compat.soc.includes(state.soc)) {
-    return c.unsupportedReason?.[state.soc] ?? `Not supported on ${SOCS[state.soc]}.`;
-  }
-  const before = new Set(resolve(catalogue, { components: state.components, soc: state.soc || undefined }).conflicts);
-  const after = resolve(catalogue, { components: [...state.components, c.id], soc: state.soc || undefined }).conflicts;
+  const alone = resolve(catalogue, { components: [c.id], ...where() }).conflicts;
+  if (alone.length) return alone[0];
+  const before = new Set(resolve(catalogue, { components: state.components, ...where() }).conflicts);
+  const after = resolve(catalogue, { components: [...state.components, c.id], ...where() }).conflicts;
   return after.find((p) => !before.has(p)) ?? "";
+}
+
+// Parts that would give a picked part what it still needs: the parts it
+// requires, or a few that produce the kind of result it needs.
+function fixesFor(c) {
+  const missing = (c.requires ?? []).filter((id) => !state.components.includes(id));
+  if (missing.length) return missing;
+  const makes = {
+    states: (p) => (p.produces?.states ?? []).length,
+    signals: (p) => !!p.produces,
+    numbers: (p) => (p.produces?.observations ?? []).some((o) => o.type === "number"),
+    detections: (p) => (p.produces?.detections ?? []).length,
+  }[c.needs];
+  if (!makes || state.components.some((id) => id !== c.id && makes(catalogue.components[id].json))) return [];
+  return components.filter((p) => p.id !== c.id && makes(p) && !blockedReason(p)).slice(0, 3).map((p) => p.id);
 }
 
 // What a part still waits for in this selection, such as a detector for boxes.
@@ -166,17 +188,24 @@ function picker() {
   const chosen = state.components.map((id) => catalogue.components[id].json)
     .map((c) => `<button type="button" class="chip" data-group="${groupOf(c)}" data-remove="${c.id}" title="Remove">${esc(c.title)} <span aria-hidden="true">&times;</span></button>`)
     .join("");
+  // An idea replaces the selection; its "+" adds its parts to it.
   const ideas = (catalogue.recipes || [])
-    .map((r, i) => `<button type="button" class="idea" data-idea="${i}">${esc(r.title)}</button>`)
+    .map((r, i) => `<span class="idea-pair"><button type="button" class="idea" data-idea="${i}">${esc(r.title)}</button>${state.components.length ? `<button type="button" class="idea-add" data-add-idea="${i}" title="Add its parts to your solution" aria-label="Add ${esc(r.title)} to your solution">+</button>` : ""}</span>`)
     .join("");
-  const socs = Object.entries(SOCS).map(([v, t]) => `<option value="${v}"${v === state.soc ? " selected" : ""}>${esc(t)}</option>`).join("");
+  const current = state.camera ? `cam:${state.camera}` : state.soc ? `chip:${state.soc}` : "";
+  const option = (v, t) => `<option value="${v}"${v === current ? " selected" : ""}>${esc(t)}</option>`;
+  const cameras = [
+    option("", "Any camera"),
+    `<optgroup label="Camera models">${CAMERAS.map((m) => option(`cam:${m.id}`, m.title)).join("")}</optgroup>`,
+    `<optgroup label="Another camera: its chip">${Object.entries(SOCS).map(([v, t]) => option(`chip:${v}`, t)).join("")}</optgroup>`,
+  ].join("");
   return `${ideas ? `<details class="ideas"${state.components.length ? "" : " open"}><summary>Ideas to start from (${catalogue.recipes.length})</summary><div>${ideas}</div></details>` : ""}
     <div class="bar">
       <div class="chosen"><span class="label">Your solution:</span> ${chosen || `<span class="hint">nothing picked yet</span>`}
         ${state.components.length ? `<button type="button" class="clear" data-clear>Clear</button>` : ""}</div>
       <div class="options">
         <input type="search" id="filter" placeholder="Filter, e.g. MQTT or overlay" aria-label="Filter the components" value="${esc(filterText)}">
-        <label>Camera chip <select id="soc">${socs}</select></label>
+        <label>Your camera <select id="camera">${cameras}</select></label>
         <label>App name <input id="appName" value="${esc(state.appName)}" placeholder="my_solution" pattern="[a-z][a-z0-9_]*" maxlength="31"></label>
       </div>
     </div>
@@ -212,15 +241,18 @@ function render() {
   const title = idea ? idea.title : named.length > 1 ? `${named.slice(0, -1).join(", ")} and ${named.at(-1)}` : named[0];
   const result = generate(catalogue, {
     components: state.components,
-    soc: state.soc || undefined,
+    ...where(),
     appName,
     title,
     defaults: idea?.defaults,
   });
   if (!result.ok) {
-    const { conflicts } = resolve(catalogue, { components: state.components, soc: state.soc || undefined });
+    const { conflicts } = resolve(catalogue, { components: state.components, ...where() });
     const heading = conflicts.length ? "These don't work together" : "Almost there";
-    out.innerHTML = `<div class="callout ${conflicts.length ? "warning" : "note"}"><strong>${heading}</strong><ul>${result.problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>`;
+    const fixes = [...new Set(state.components.flatMap((id) => fixesFor(catalogue.components[id].json)))]
+      .map((id) => `<button type="button" class="btn btn-outline fix" data-fix="${id}">Add ${esc(catalogue.components[id].json.title)}</button>`)
+      .join("");
+    out.innerHTML = `<div class="callout ${conflicts.length ? "warning" : "note"}"><strong>${heading}</strong><ul>${result.problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>${fixes ? `<p class="fixes">${fixes}</p>` : ""}</div>`;
     return;
   }
   out.innerHTML = `<div class="downloads">
@@ -263,8 +295,10 @@ root.addEventListener("change", (e) => {
   if (e.target.matches("input[type=checkbox]")) {
     const id = e.target.value;
     state.components = e.target.checked ? [...state.components, id] : state.components.filter((x) => x !== id);
-  } else if (e.target.id === "soc") {
-    state.soc = e.target.value;
+  } else if (e.target.id === "camera") {
+    const [kind, value] = e.target.value.split(":");
+    state.camera = kind === "cam" ? value : "";
+    state.soc = kind === "chip" ? value : "";
   } else if (e.target.id === "appName") {
     state.appName = e.target.validity.valid ? e.target.value : "";
   } else return;
@@ -287,6 +321,19 @@ root.addEventListener("click", (e) => {
   }
   if (e.target.closest("[data-clear]")) {
     state.components = [];
+    render();
+    return;
+  }
+  const fix = e.target.closest("[data-fix]");
+  if (fix) {
+    state.components = [...state.components, fix.dataset.fix];
+    render();
+    return;
+  }
+  const add = e.target.closest("[data-add-idea]");
+  if (add) {
+    const r = catalogue.recipes[Number(add.dataset.addIdea)];
+    state = { ...state, components: [...new Set([...state.components, ...r.components])], appName: state.appName || r.appName };
     render();
     return;
   }

@@ -132,13 +132,23 @@ export function resolve(catalogue, selection) {
   }
   if (socs && socs.length === 0) clash("No camera chip supports all of these components together.");
   if (versionKey(min) > versionKey(max)) clash(`These components need different AXIS OS versions (${min} or later, but ${max} or earlier).`);
-  const target = selection.soc;
-  if (target && socs && !socs.includes(target)) {
+  // A chosen camera: its chip, and the hardware the parts need.
+  const camera = selection.camera ? (catalogue.cameras ?? []).find((m) => m.id === selection.camera) : null;
+  const target = camera?.soc ?? selection.soc;
+  if (target) {
     for (const c of ordered) {
       if (c.json.compat?.soc && !c.json.compat.soc.includes(target)) {
-        const why = c.json.unsupportedReason?.[target] ?? `it doesn't support ${target}`;
+        const why = c.json.unsupportedReason?.[target] ?? "it isn't made or tested for this camera's chip";
         clash(`${c.json.title} can't be used on this camera: ${why}.`);
       }
+    }
+  }
+  if (camera) {
+    for (const c of ordered) {
+      const needs = [...(c.json.hardware ?? []), ...(c.json.role === "analyzer" ? ["video"] : [])];
+      if (needs.includes("video") && !camera.video) clash(`${c.json.title} needs video, and the ${camera.title} has none.`);
+      if (needs.includes("input") && !camera.inputs) clash(`${c.json.title} needs a digital input, and the ${camera.title} has none.`);
+      if (needs.includes("output") && !camera.outputs) clash(`${c.json.title} needs an output port, and the ${camera.title} has none.`);
     }
   }
   return { ordered, problems, conflicts, compat: { os: { min, max }, soc: socs } };
@@ -655,6 +665,7 @@ export function generate(baseCatalogue, selection) {
     title: selection.title ?? "My solution",
     components: selection.components ?? [],
     soc: selection.soc,
+    camera: selection.camera,
   };
   const resolved = resolve(catalogue, sel);
   if (resolved.problems.length) return { ok: false, problems: resolved.problems, steps: [], guide: "", project: {} };
