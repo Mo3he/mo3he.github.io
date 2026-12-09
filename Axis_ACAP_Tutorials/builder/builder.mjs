@@ -4,7 +4,7 @@
 //
 // Everything happens in the browser, with the same generator the site's
 // build and CI use (generate.mjs) and the catalogue made by the site build.
-import { generate, resolve } from "./generate.mjs?v=33ab9055c1";
+import { generate, resolve, signalsOf } from "./generate.mjs?v=6d82b0170c";
 import { Marked } from "./marked.esm.js?v=bf0068ef0c";
 import { zip } from "./zip.mjs?v=91b58c1451";
 
@@ -49,6 +49,8 @@ function readHash() {
     soc: SOCS[p.get("soc")] ? p.get("soc") : "",
     camera: CAMERAS.some((m) => m.id === p.get("cam")) ? p.get("cam") : "",
     appName: /^[a-z][a-z0-9_]{0,30}$/.test(p.get("name") || "") ? p.get("name") : "",
+    // The wiring: settings such as Mqtt_Send or Output_Follows, as set.<name>.
+    settings: Object.fromEntries([...p].filter(([k]) => /^set\.[A-Z][A-Za-z]*_[A-Za-z]+$/.test(k)).map(([k, v]) => [k.slice(4), v])),
   };
 }
 
@@ -58,6 +60,7 @@ function stateQuery(state) {
   if (state.camera) p.set("cam", state.camera);
   else if (state.soc) p.set("soc", state.soc);
   if (state.appName) p.set("name", state.appName);
+  for (const [name, value] of Object.entries(state.settings ?? {})) p.set(`set.${name}`, value);
   p.set("v", catalogue.version);
   return p.toString();
 }
@@ -209,7 +212,50 @@ function picker() {
         <label>App name <input id="appName" value="${esc(state.appName)}" placeholder="my_solution" pattern="[a-z][a-z0-9_]*" maxlength="31"></label>
       </div>
     </div>
-    <div class="picker">${groups}</div>`;
+    <div class="picker">${groups}</div>
+    ${wiring()}`;
+}
+
+// --- The wiring: which results go where -------------------------------------------
+
+const picked = () => state.components.map((id) => catalogue.components[id]);
+
+// A route's current value: the reader's choice, a ready-made idea's, or "*".
+function routeValue(c) {
+  return state.settings[c.json.route.param] ?? currentIdea()?.defaults?.[c.json.route.param] ?? "*";
+}
+
+function wiring() {
+  const parts = picked();
+  const signals = signalsOf(parts);
+  const routed = parts.filter((c) => c.json.route);
+  const chosen = parts.filter((c) => c.json.choose);
+  if (!signals.length || (!routed.length && !chosen.length)) return "";
+  const ha = state.components.includes("home-assistant");
+  const head = routed.map((c) => `<th>${esc(c.json.route.label)}${c.json.id === "mqtt-publish" && ha ? "<small>and Home Assistant</small>" : ""}</th>`).join("");
+  const rows = signals.map((sig) => {
+    const cells = routed.map((c) => {
+      if (!c.json.route.kinds.includes(sig.kind)) return `<td class="na" title="${esc(c.json.route.label)} takes only ${c.json.route.kinds.join(" and ")}">&ndash;</td>`;
+      const value = routeValue(c);
+      const on = value === "*" || value.split(",").includes(sig.ref);
+      return `<td><input type="checkbox" data-wire-route="${c.json.route.param}" value="${esc(sig.ref)}"${on ? " checked" : ""} aria-label="${esc(sig.label)} to ${esc(c.json.route.label)}"></td>`;
+    }).join("");
+    return `<tr><th scope="row">${esc(sig.label)} <small>${sig.kind === "states" ? "on/off" : "reading"} &middot; <code>${esc(sig.ref)}</code></small></th>${cells}</tr>`;
+  }).join("");
+  const table = routed.length ? `<div class="wire-table"><table><thead><tr><th>Result</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>` : "";
+  const choices = chosen.map((c) => {
+    const ch = c.json.choose;
+    const options = signals.filter((sig) => (ch.kind === "numbers" ? sig.number : sig.kind === ch.kind));
+    const value = state.settings[ch.param] ?? currentIdea()?.defaults?.[ch.param] ?? "";
+    return `<label>${esc(ch.label)} <select data-wire-choose="${ch.param}"><option value="">the first one</option>${options.map((sig) => `<option value="${esc(sig.ref)}"${sig.ref === value ? " selected" : ""}>${esc(sig.label)}</option>`).join("")}</select></label>`;
+  }).join("");
+  return `<details class="wiring" open><summary>Connections <small>which result goes where; these become the app's settings, and you can change them later on its settings page</small></summary>
+    ${table}${choices ? `<div class="choices">${choices}</div>` : ""}</details>`;
+}
+
+function currentIdea() {
+  const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+  return (catalogue.recipes || []).find((r) => same(r.components, state.components));
 }
 
 let filterText = "";
@@ -244,7 +290,7 @@ function render() {
     ...where(),
     appName,
     title,
-    defaults: idea?.defaults,
+    defaults: { ...idea?.defaults, ...state.settings },
   });
   if (!result.ok) {
     const { conflicts } = resolve(catalogue, { components: state.components, ...where() });
@@ -292,7 +338,14 @@ function render() {
 }
 
 root.addEventListener("change", (e) => {
-  if (e.target.matches("input[type=checkbox]")) {
+  if (e.target.dataset.wireRoute) {
+    const param = e.target.dataset.wireRoute;
+    const boxes = [...root.querySelectorAll(`[data-wire-route="${param}"]`)];
+    const on = boxes.filter((b) => b.checked).map((b) => b.value);
+    state.settings = { ...state.settings, [param]: on.length === boxes.length ? "*" : on.join(",") };
+  } else if (e.target.dataset.wireChoose) {
+    state.settings = { ...state.settings, [e.target.dataset.wireChoose]: e.target.value };
+  } else if (e.target.matches("input[type=checkbox]")) {
     const id = e.target.value;
     state.components = e.target.checked ? [...state.components, id] : state.components.filter((x) => x !== id);
   } else if (e.target.id === "camera") {
@@ -321,6 +374,7 @@ root.addEventListener("click", (e) => {
   }
   if (e.target.closest("[data-clear]")) {
     state.components = [];
+    state.settings = {};
     render();
     return;
   }
@@ -340,7 +394,7 @@ root.addEventListener("click", (e) => {
   const idea = e.target.closest("[data-idea]");
   if (idea) {
     const r = catalogue.recipes[Number(idea.dataset.idea)];
-    state = { ...state, components: [...r.components], appName: r.appName };
+    state = { ...state, components: [...r.components], appName: r.appName, settings: {} };
     render();
   }
   const copy = e.target.closest(".code .copy");

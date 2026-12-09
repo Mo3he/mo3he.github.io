@@ -289,3 +289,64 @@
   font-size: 0.85rem;
   padding: 0.3rem 0.8rem;
 }
+
+/* Connections: which result goes where. */
+.builder .wiring {
+  margin: 0.5rem 0 1.5rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.builder .wiring summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.builder .wiring summary small {
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 0.4rem;
+}
+.builder .wire-table {
+  overflow-x: auto;
+  margin-top: 0.8rem;
+}
+.builder .wire-table table {
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+.builder .wire-table th,
+.builder .wire-table td {
+  padding: 0.35rem 0.7rem;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+.builder .wire-table th[scope="row"],
+.builder .wire-table thead th:first-child {
+  text-align: left;
+  font-weight: 600;
+}
+.builder .wire-table th small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+}
+.builder .wire-table td.na {
+  color: var(--muted);
+}
+.builder .wiring .choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  margin-top: 0.9rem;
+  font-size: 0.9rem;
+}
+.builder .wiring select {
+  font: inherit;
+  margin-left: 0.4rem;
+  padding: 0.2rem 0.4rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}

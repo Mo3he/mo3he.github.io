@@ -218,7 +218,9 @@ function mainCpp(sel, all) {
     L.push("    // Sinks: where results go.");
     for (const c of sinks) {
       L.push(`    ${c.json.class} ${varName(c)}${ctorArgs(c, all)};`);
-      L.push(`    auto ${varName(c)}_registration = app.add_sink(${varName(c)});`);
+      // A route: the setting that says which results this sink gets.
+      const route = c.json.route ? `, "${c.json.route.param}"` : "";
+      L.push(`    auto ${varName(c)}_registration = app.add_sink(${varName(c)}${route});`);
     }
   }
   if (rules.length) {
@@ -274,10 +276,32 @@ function ctorArgs(c, all) {
   return c.json.ctor.replace("{{states}}", list).replace("{{signals}}", signalList);
 }
 
+// Everything the parts produce that a route can send: readings and states,
+// each with its "source/name" (ref).
+export function signalsOf(included) {
+  return included.flatMap((c) => [
+    ...(c.json.produces?.observations ?? []).map((o) => ({ ref: `${c.json.instance}/${o.name}`, label: o.label, kind: "readings", number: o.type === "number" })),
+    ...(c.json.produces?.states ?? []).map((st) => ({ ref: `${c.json.instance}/${st.name}`, label: st.label, kind: "states", number: false })),
+  ]);
+}
+
+// A part's settings, with its route setting ("which results it gets").
+function paramsOf(c) {
+  const r = c.json.route;
+  if (!r) return c.json.params;
+  return [...c.json.params, {
+    name: r.param,
+    default: r.default ?? "*",
+    type: "string",
+    help: `which results go to ${r.label}: * for all, or a list such as color/match,health/temperature`,
+    route: r,
+  }];
+}
+
 function paramList(included) {
   const list = [];
   if (included.some((c) => c.json.role === "analyzer")) list.push(CAMERA_PARAM);
-  for (const c of included) list.push(...c.json.params);
+  for (const c of included) list.push(...paramsOf(c));
   return list;
 }
 
@@ -454,12 +478,45 @@ function field(p) {
   return `${label}\n        <input id="${id}" type="text" data-param="${p.name}" />`;
 }
 
+// A route on the settings page: a box per result, kept in a hidden field
+// that holds the setting ("*" when every box is on).
+function routeField(p, signals) {
+  const wanted = signals.filter((sig) => p.route.kinds.includes(sig.kind));
+  const boxes = wanted.map((sig) => `          <label class="route"><input type="checkbox" data-route="${p.name}" value="${escHtml(sig.ref)}" /> ${escHtml(sig.label)} <code>${escHtml(sig.ref)}</code></label>`);
+  return [`        <fieldset class="routes"><legend>What goes to ${escHtml(p.route.label)}</legend>`, ...boxes,
+    `          <input type="hidden" data-param="${p.name}" />`, "        </fieldset>"].join("\n");
+}
+
+// One result to follow, such as the state that switches an output.
+function chooseField(p, choose, signals) {
+  const wanted = signals.filter((sig) => (choose.kind === "numbers" ? sig.number : sig.kind === choose.kind));
+  const options = [`<option value="">(the first one)</option>`, ...wanted.map((sig) => `<option value="${escHtml(sig.ref)}">${escHtml(sig.label)} (${escHtml(sig.ref)})</option>`)];
+  return `        <label for="f-${p.name}">${escHtml(choose.label)}</label>\n        <select id="f-${p.name}" data-param="${p.name}">${options.join("")}</select>`;
+}
+
+const ROUTE_SCRIPT = `      // Routes: the boxes show the hidden setting, and write it back.
+      ready.push(() => {
+        for (const hidden of document.querySelectorAll("fieldset.routes input[type=hidden]")) {
+          const boxes = [...document.querySelectorAll(\`[data-route="\${hidden.dataset.param}"]\`)];
+          const list = hidden.value.split(",").map((k) => k.trim());
+          for (const box of boxes) {
+            box.checked = hidden.value === "*" || list.includes(box.value);
+            box.onchange = () => {
+              const on = boxes.filter((b) => b.checked).map((b) => b.value);
+              hidden.value = on.length === boxes.length ? "*" : on.join(",");
+            };
+          }
+        }
+      });`;
+
 function settingsPage(sel, page, included) {
   const sections = [];
   const scripts = [];
+  const signals = signalsOf(included);
   let cameraDone = false;
+  if (included.some((c) => c.json.route)) scripts.push(ROUTE_SCRIPT);
   for (const c of included.filter((x) => x.json.role !== "page")) {
-    const params = [...c.json.params];
+    const params = [...paramsOf(c)];
     if (c.json.role === "analyzer" && !cameraDone) {
       params.unshift(CAMERA_PARAM);
       cameraDone = true;
@@ -472,7 +529,7 @@ function settingsPage(sel, page, included) {
       `        <h2>${escHtml(c.json.title)}</h2>`,
       `        <p class="muted">${escHtml(c.json.summary)}</p>`,
       ...(custom ? [custom.trimEnd()] : []),
-      ...plain.map(field),
+      ...plain.map((p) => (p.route ? routeField(p, signals) : c.json.choose?.param === p.name ? chooseField(p, c.json.choose, signals) : field(p))),
       `        <div><button class="save" type="button">Save</button><span class="saved"></span></div>`,
       `      </section>`,
     ].join("\n"));
@@ -602,7 +659,7 @@ function guide(catalogue, sel, steps, resolved) {
     if (s.component) {
       const c = catalogue.components[s.component].json;
       const params = s.n === steps.find((x) => x.component && catalogue.components[x.component].json.role === "analyzer")?.n
-        ? [CAMERA_PARAM, ...c.params] : c.params;
+        ? [CAMERA_PARAM, ...paramsOf(catalogue.components[s.component])] : paramsOf(catalogue.components[s.component]);
       if (params.length) {
         G.push("New settings in `app/manifest.json`:");
         G.push("");
@@ -618,6 +675,26 @@ function guide(catalogue, sel, steps, resolved) {
     if (sec["how it works"]) G.push("### How it works", "", fill(sec["how it works"], sel), "");
     if (sec["how it connects"]) G.push("### How it connects", "", fill(sec["how it connects"], sel), "");
     if (sec["try it"]) G.push("### Try it", "", fill(sec["try it"], sel), "");
+  }
+  // How the parts are connected: the routes and the one-result choices.
+  const routed = comps.filter((c) => c.json.route);
+  const chosen = comps.filter((c) => c.json.choose);
+  if (routed.length || chosen.length) {
+    const all = signalsOf(comps);
+    const name = (ref) => all.find((sig) => sig.ref === ref)?.label ?? ref;
+    const list = (value) => (value === "*" ? "everything" : value ? value.split(",").map((r) => `${name(r.trim())} (\`${r.trim()}\`)`).join(", ") : "nothing");
+    G.push("## How the parts are connected");
+    G.push("");
+    G.push("By default every result goes to every part that passes results on. In this app:");
+    G.push("");
+    for (const c of routed) G.push(`- **${c.json.route.label}** gets ${list(c.json.route.default ?? "*")}: setting \`${c.json.route.param}\`.`);
+    for (const c of chosen) {
+      const p = c.json.params.find((x) => x.name === c.json.choose.param);
+      G.push(`- **${c.json.choose.label}** ${p?.default ? `${name(p.default)} (\`${p.default}\`)` : "the first one that arrives"}: setting \`${c.json.choose.param}\`.`);
+    }
+    G.push("");
+    G.push("Where this happens in the code: `main.cpp` registers each of these sinks with the setting that is its route, such as `app.add_sink(mqtt, \"Mqtt_Send\")`, and `App::deliver()` (`app.cpp`, section 4) hands a message only to the sinks whose route lets it through. The routes are settings, so you can change them while the app runs, on the settings page or with `cam.sh set`, without building again.");
+    G.push("");
   }
   G.push("## Test it all together");
   G.push("");
@@ -653,7 +730,8 @@ function withDefaults(catalogue, defaults) {
   const components = {};
   for (const [id, c] of Object.entries(catalogue.components)) {
     const params = c.json.params.map((p) => (p.name in defaults ? { ...p, default: String(defaults[p.name]) } : p));
-    components[id] = { ...c, json: { ...c.json, params } };
+    const route = c.json.route && c.json.route.param in defaults ? { ...c.json.route, default: String(defaults[c.json.route.param]) } : c.json.route;
+    components[id] = { ...c, json: { ...c.json, params, route } };
   }
   return { ...catalogue, components };
 }
