@@ -27,7 +27,7 @@
   <text class="s" x="105" y="189" text-anchor="middle">page, or</text>
   <text class="s" x="105" y="206" text-anchor="middle">a script</text>
   <rect class="frame" x="220" y="12" width="650" height="276" rx="18"/>
-  <text class="k" x="242" y="40">AXIS CAMERA</text>
+  <text class="k" x="242" y="40">AXIS DEVICE</text>
   <rect class="box" x="290" y="70" width="170" height="190" rx="12"/>
   <text class="t" x="375" y="116" text-anchor="middle">Camera's</text>
   <text class="t" x="375" y="135" text-anchor="middle">web server</text>

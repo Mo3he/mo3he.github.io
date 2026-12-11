@@ -26,7 +26,7 @@
   <text class="s" x="92.5" y="176" text-anchor="middle">plant.sh read,</text>
   <text class="s" x="92.5" y="193" text-anchor="middle">plant.sh write</text>
   <rect class="frame" x="260" y="12" width="610" height="296" rx="18"/>
-  <text class="k" x="282" y="40">AXIS CAMERA</text>
+  <text class="k" x="282" y="40">AXIS DEVICE</text>
   <rect class="box" x="280" y="105" width="140" height="110" rx="12"/>
   <text class="t" x="350" y="129" text-anchor="middle">Modbus server</text>
   <text class="s c" x="350" y="148" text-anchor="middle">ind_modbus</text>

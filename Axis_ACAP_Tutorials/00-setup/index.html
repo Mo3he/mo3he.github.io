@@ -54,7 +54,7 @@
 <li>Allow your own apps on the camera (and on AXIS OS 13, turn on Developer Mode).</li>
 </ul>
 <p>You do this once. Every later lesson reuses this setup.</p>
-<div class="callout note"><strong>Note</strong><p><strong>Why containers?</strong> Axis cameras run Linux on ARM processors. To build programs for them you need a <em>cross compiler</em> and the right libraries. Axis ships all of that as a ready-made container image, the <strong>ACAP Native SDK</strong>. Docker or Podman runs that image for you, the same way on every operating system.</p>
+<div class="callout note"><strong>Note</strong><p><strong>Why containers?</strong> Axis devices run Linux on ARM processors. To build programs for them you need a <em>cross compiler</em> and the right libraries. Axis ships all of that as a ready-made container image, the <strong>ACAP Native SDK</strong>. Docker or Podman runs that image for you, the same way on every operating system.</p>
 </div>
 <figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="On your computer, Docker or Podman runs the ACAP Native SDK container, and the tutorial code comes from git clone. cam.sh reads the camera's address and login from camera.env and talks to the camera over the network through VAPIX, the camera's HTTP API. On the camera you allow your own apps: Allow unsigned apps on AXIS OS 11 and 12, Developer Mode on AXIS OS 13. From lesson 1 on, the SDK builds the code into an .eap package that cam.sh installs.">
   
@@ -93,7 +93,7 @@
   <text class="s page-text" x="540" y="184" text-anchor="start">install</text>
   <path class="route-page" d="M410 245 H448" marker-end="url(#m1)"/>
   <rect class="frame" x="650" y="12" width="220" height="306" rx="18"/>
-  <text class="k" x="672" y="40">AXIS CAMERA</text>
+  <text class="k" x="672" y="40">AXIS DEVICE</text>
   <rect class="box" x="670" y="60" width="180" height="100" rx="12"/>
   <text class="t" x="760" y="97" text-anchor="middle">Apps</text>
   <text class="s" x="760" y="116" text-anchor="middle">allow unsigned,</text>

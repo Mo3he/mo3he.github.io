@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Inputs and outputs on Axis cameras | Learn ACAP</title>
+  <title>Inputs and outputs on Axis devices | Learn ACAP</title>
   <meta name="description" content="Read a door contact or a button on the camera&#39;s digital input, switch a relay on its output, and connect the two with your own logic. Every lesson is a small app in C.">
   <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_IO/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_IO/">
-  <meta property="og:title" content="Inputs and outputs on Axis cameras | Learn ACAP">
+  <meta property="og:title" content="Inputs and outputs on Axis devices | Learn ACAP">
   <meta property="og:description" content="Read a door contact or a button on the camera&#39;s digital input, switch a relay on its output, and connect the two with your own logic. Every lesson is a small app in C.">
   <meta property="og:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_IO/images/og-image.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -55,7 +55,7 @@
 </ol>
 <h2 id="before-you-start"><a class="anchor" href="#before-you-start" aria-hidden="true">#</a>Before you start</h2>
 <p>Do <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/">Foundations lessons</a> 0 to 3 first (lesson 5, debugging, and lesson 6, coding with an AI assistant, are recommended too). This track uses the same computer setup, <code>build.sh</code>, <code>cam.sh</code> and <code>camera.env</code>, and builds on settings and events.</p>
-<p>You need an Axis camera or I/O device with AXIS OS 11.11 up to 13 and I/O ports: a digital input for lessons 1 and 3, an output for lessons 2 and 3. Many cameras have one input and one output on a small terminal block; the datasheet lists them under <em>I/O</em> or <em>Connectors</em>. If your camera only accepts HTTPS, as new AXIS OS 13 cameras do, use <code>https://</code> and <code>-k</code> in the <code>curl</code> commands, as <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/00-setup/">Foundations lesson 0</a> explains.</p>
+<p>You need an Axis device with AXIS OS 11.11 up to 13 and I/O ports: a digital input for lessons 1 and 3, an output for lessons 2 and 3. Many cameras have one input and one output on a small terminal block; the datasheet lists them under <em>I/O</em> or <em>Connectors</em>. If your camera only accepts HTTPS, as new AXIS OS 13 cameras do, use <code>https://</code> and <code>-k</code> in the <code>curl</code> commands, as <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/00-setup/">Foundations lesson 0</a> explains.</p>
 <p>For the input, a switch or a piece of wire is enough. For the output, a small lamp or an LED with its own power supply, or just the port&#39;s state on the camera&#39;s web page.</p>
 <h2 id="input-output-active"><a class="anchor" href="#input-output-active" aria-hidden="true">#</a>Input, output, active</h2>
 <table>

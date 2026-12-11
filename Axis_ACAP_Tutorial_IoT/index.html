@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IoT and integrations on Axis cameras | Learn ACAP</title>
-  <meta name="description" content="Send camera data over MQTT, show it in Home Assistant, take commands back, and build your own REST API with a live dashboard. Every lesson is a small app in C, tested on real Axis cameras.">
+  <title>IoT and integrations on Axis devices | Learn ACAP</title>
+  <meta name="description" content="Send camera data over MQTT, show it in Home Assistant, take commands back, and build your own REST API with a live dashboard. Every lesson is a small app in C, tested on real Axis devices.">
   <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/">
-  <meta property="og:title" content="IoT and integrations on Axis cameras | Learn ACAP">
-  <meta property="og:description" content="Send camera data over MQTT, show it in Home Assistant, take commands back, and build your own REST API with a live dashboard. Every lesson is a small app in C, tested on real Axis cameras.">
+  <meta property="og:title" content="IoT and integrations on Axis devices | Learn ACAP">
+  <meta property="og:description" content="Send camera data over MQTT, show it in Home Assistant, take commands back, and build your own REST API with a live dashboard. Every lesson is a small app in C, tested on real Axis devices.">
   <meta property="og:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/images/og-image.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
@@ -36,7 +36,7 @@
   <header class="hero">
     <div class="kicker"><span class="k">Learn ACAP · IoT track</span></div>
     <h1>Connect your camera to <span>everything else</span></h1>
-    <p>Send camera data over MQTT, show it in Home Assistant, take commands back, and build your own REST API with a live dashboard. Every lesson is a small app in C, tested on real Axis cameras.</p>
+    <p>Send camera data over MQTT, show it in Home Assistant, take commands back, and build your own REST API with a live dashboard. Every lesson is a small app in C, tested on real Axis devices.</p>
     <p class="notice"><strong>Disclaimer:</strong> Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
     <div class="hero-buttons">
       <a href="01-events-mqtt/" class="btn btn-primary">Start lesson 1: events over MQTT</a>
@@ -59,7 +59,7 @@
 <h2 id="before-you-start"><a class="anchor" href="#before-you-start" aria-hidden="true">#</a>Before you start</h2>
 <p>Do <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/">Foundations lessons</a> 0 to 3 first (lesson 5, debugging, and lesson 6, coding with an AI assistant, are recommended too). This track uses the same computer setup, <code>build.sh</code>, <code>cam.sh</code> and <code>camera.env</code>, and builds on settings and events. Lesson 5 also builds on Foundations lesson 4, the web page.</p>
 <p>The broker and Home Assistant run in Docker or Podman on your computer, next to the build tools. If you already run them, you can use yours instead.</p>
-<p>Any Axis camera with AXIS OS 11.11 up to 13 works. If your camera only accepts HTTPS, as new AXIS OS 13 cameras do, use <code>https://</code> and <code>-k</code> in the <code>curl</code> commands, as <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/00-setup/">Foundations lesson 0</a> explains.</p>
+<p>Any Axis device with AXIS OS 11.11 up to 13 works. If your camera only accepts HTTPS, as new AXIS OS 13 cameras do, use <code>https://</code> and <code>-k</code> in the <code>curl</code> commands, as <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/00-setup/">Foundations lesson 0</a> explains.</p>
 <h2 id="mqtt-or-http"><a class="anchor" href="#mqtt-or-http" aria-hidden="true">#</a>MQTT or HTTP?</h2>
 <table>
 <thead>

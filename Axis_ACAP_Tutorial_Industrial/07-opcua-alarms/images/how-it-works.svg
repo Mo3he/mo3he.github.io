@@ -19,7 +19,7 @@
     <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
   </defs>
   <rect class="frame" x="10" y="12" width="690" height="306" rx="18"/>
-  <text class="k" x="32" y="40">AXIS CAMERA</text>
+  <text class="k" x="32" y="40">AXIS DEVICE</text>
   <rect class="box" x="30" y="105" width="150" height="130" rx="12"/>
   <text class="t" x="105" y="148" text-anchor="middle">Event</text>
   <text class="t" x="105" y="167" text-anchor="middle">system</text>

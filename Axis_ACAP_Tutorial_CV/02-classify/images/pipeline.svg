@@ -14,7 +14,7 @@
     <marker id="hp2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
   </defs>
   <rect class="frame" x="10" y="20" width="860" height="215" rx="18"/>
-  <text class="k" x="32" y="48">AXIS CAMERA</text>
+  <text class="k" x="32" y="48">AXIS DEVICE</text>
 
   <rect class="box" x="30" y="75" width="165" height="120" rx="12"/>
   <text class="t" x="112" y="108" text-anchor="middle">1. Camera video</text>

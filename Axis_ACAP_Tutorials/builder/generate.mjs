@@ -9,7 +9,7 @@
 
 const ROLE_ORDER = { source: 0, analyzer: 0, rule: 1, sink: 2, page: 3 };
 const PKG_ORDER = ["vdostream", "liblarod", "axparameter", "axevent", "axoverlay2", "bbox", "cairo", "gio-2.0", "glib-2.0", "libcurl", "jansson"];
-const DEP_ORDER = ["opencv", "paho"];
+const DEP_ORDER = ["opencv", "paho", "open62541"];
 const CAMERA_PARAM = { name: "Video_Camera", default: "1", type: "int:min=1;max=8", help: "which view to analyze: 1, or a view area such as 2" };
 
 // --- Checking a selection ----------------------------------------------------

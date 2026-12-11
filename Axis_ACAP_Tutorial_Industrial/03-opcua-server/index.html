@@ -104,7 +104,9 @@
     ├── TooHotAbove   Int32     the temperature limit, °C: writable, the app&#39;s setting
     ├── TooHot        Boolean   the temperature is above TooHotAbove
     └── Input1, ...   Boolean   the camera&#39;s digital inputs</code></pre></div>
-<p>Writing OPC UA yourself, as lesson 1 did with Modbus, would take months: the standard has thousands of pages. So this app uses <strong>open62541</strong>, an open-source OPC UA library in C, under the Mozilla Public License 2.0. The SDK doesn&#39;t include it, so the lesson&#39;s Dockerfile builds it.</p>
+<p>The OPC UA standard is large: sessions, security, browsing, subscriptions, types, alarms, spread over many parts. Writing it yourself, as lesson 1 did with Modbus, would take months. So this app uses <strong>open62541</strong>, an open-source OPC UA library in C, under the Mozilla Public License 2.0. The SDK doesn&#39;t include it, so the lesson&#39;s Dockerfile builds it.</p>
+<p>Large standard, but not a heavy library. open62541 is written to be small and to run on devices with little computing power; its <a href="https://open62541.org/doc/1.5/" target="_blank" rel="noopener">documentation</a> says a server can be well under 100 KB, depending on its address space. It&#39;s also a safe choice for real plants: it&#39;s widely used in industrial automation, an example server built with it <a href="https://open62541.org/certification/" target="_blank" rel="noopener">was certified by the OPC Foundation</a> for the <em>Standard Server 2017</em> profile, and Axis&#39;s own OPC UA apps use it too (see <a href="#axiss-examples"><em>Axis&#39;s examples</em></a>).</p>
+<p>On a camera, you won&#39;t notice it. We measured this lesson&#39;s app on an AXIS P3288-LV: the program is 1.7 MB, built with subscriptions and events turned on, and the whole package 465 KB. Running, it used about 11 MB of memory and less than 1% of the processor, also while a client subscribed to all six values ten times a second.</p>
 <figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 310" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="1, an OPC UA client, such as plant.sh opcua or UaExpert on your computer, connects to the camera's port 4840, browses the address space, reads, subscribes and writes. 2, inside the camera, the open62541 server holds the Camera object and its variables, and runs on the app's main loop, which gives it a turn every 50 ms and writes new readings every second. 3, a write to TooHotAbove is saved as the app's setting, and a change of the settings is applied. 4, the camera's digital input events become the Input variables.">
   
   <defs>
@@ -120,7 +122,7 @@
   <text class="s" x="102.5" y="185" text-anchor="middle">browse, read,</text>
   <text class="s" x="102.5" y="202" text-anchor="middle">watch, write</text>
   <rect class="frame" x="275" y="12" width="595" height="286" rx="18"/>
-  <text class="k" x="297" y="40">AXIS CAMERA</text>
+  <text class="k" x="297" y="40">AXIS DEVICE</text>
   <rect class="box" x="295" y="90" width="150" height="140" rx="12"/>
   <text class="t" x="370" y="129" text-anchor="middle">open62541</text>
   <text class="t" x="370" y="148" text-anchor="middle">server</text>
@@ -207,7 +209,7 @@ tools/plant.sh opcua write TooHotAbove 70</code></pre></div>
 tools/plant.sh opcua write Temperature 3</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The camera said no: BadOutOfRange, The value was out of range.(BadOutOfRange)
 The camera said no: BadNotWritable, The access level does not allow writing to the Node.(BadNotWritable)</code></pre></div>
-<p>Any OPC UA client works the same way, such as UaExpert, free from Unified Automation, or the OPC UA nodes in Node-RED. Connect to <code>opc.tcp://&lt;camera address&gt;:4840</code>, with security <strong>None</strong> and an <strong>anonymous</strong> user.</p>
+<p>Any OPC UA client works the same way, such as <a href="https://www.unified-automation.com/products/development-tools/uaexpert.html" target="_blank" rel="noopener">UaExpert</a>, free from Unified Automation, or the OPC UA nodes in Node-RED. Connect to <code>opc.tcp://&lt;camera address&gt;:4840</code>, with security <strong>None</strong> and an <strong>anonymous</strong> user.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_opcua[528332]: open62541: AccessControl: Unconfigured AccessControl. Users have all permissions.
 ind_opcua[528332]: open62541: x509 Certificate Authentication configured, but no encrypting SecurityPolicy. This can leak credentials on the network.
@@ -225,7 +227,33 @@ ind_opcua[528332]: TooHotAbove set to 70 °C by an OPC UA client</code></pre></d
 <div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>RUN curl -fsSL -o open62541.tar.gz &quot;https://github.com/open62541/open62541/archive/refs/tags/v${OPEN62541_VERSION}.tar.gz&quot; &amp;&amp; \
     echo &quot;${OPEN62541_SHA256}  open62541.tar.gz&quot; | sha256sum -c - &amp;&amp; \</code></pre></div>
 <p>The version is fixed, and the download is checked against its <strong>checksum</strong>, so the build is the same every time, and a changed file stops it. CMake builds a <strong>static</strong> library, <code>libopen62541.a</code>, into the SDK&#39;s sysroot. The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/03-opcua-server/app/Makefile" target="_blank" rel="noopener"><code>Makefile</code></a> asks <code>pkg-config&nbsp;--static</code> for its flags, and the library becomes part of the app&#39;s program: there&#39;s no extra file to install on the camera.</p>
-<p>Linking someone&#39;s code into your app means shipping their license. The camera shows the package&#39;s <code>LICENSE</code> file under <strong>Apps</strong>, so the Dockerfile appends open62541&#39;s license, and the notices of the small libraries it bundles, after the app&#39;s own.</p>
+<p>Linking someone&#39;s code into your app means shipping their license. The camera shows the package&#39;s <code>LICENSE</code> file under <strong>Apps</strong>, so the Dockerfile appends open62541&#39;s license, and the notices of the small libraries it bundles, after the app&#39;s own, with the address of its source.</p>
+<p><strong>Static or dynamic?</strong> This app links open62541 <strong>statically</strong>: the library&#39;s code is copied into the app&#39;s program. The other way is <strong>dynamic</strong> linking: the library stays a separate file (a <code>.so</code>) in the package, and the program loads it when it starts. For some licenses, that difference decides how much you must hand over:</p>
+<table>
+<thead>
+<tr>
+<th>License</th>
+<th>Static linking</th>
+<th>Dynamic linking</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>LGPL, such as libmodbus</td>
+<td>People must be able to relink your app with their own copy of the library, so you also ship your app&#39;s object files, or its source</td>
+<td>People can swap the <code>.so</code> file; you ship the library&#39;s license and source, not yours</td>
+</tr>
+<tr>
+<td>MPL 2.0, such as open62541</td>
+<td>Its license, where its source is, and any changes you made to open62541&#39;s own files</td>
+<td>The same: the MPL works file by file, so how you link doesn&#39;t matter</td>
+</tr>
+<tr>
+<td>MIT, BSD, Apache 2.0</td>
+<td>Their license and notices</td>
+<td>The same</td>
+</tr>
+</tbody></table>
+<p>So for open62541, static linking costs nothing and keeps the package to one program. For an LGPL library, dynamic linking is usually the easier choice. This is a guide, not legal advice: read the license of every library you use.</p>
 <h3 id="2-the-server-on-the-main-loop"><a class="anchor" href="#2-the-server-on-the-main-loop" aria-hidden="true">#</a>2. The server on the main loop</h3>
 <p>A server usually waits for connections in a loop of its own. open62541 can also take one short <strong>turn</strong> at a time: accept a connection, answer what&#39;s waiting, and return. The app gives it a turn every 50 ms from a GLib timer, so the server runs on the main loop, beside the settings and events, with no threads and no locks:</p>
 <div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>static gboolean on_iterate(gpointer user_data) {

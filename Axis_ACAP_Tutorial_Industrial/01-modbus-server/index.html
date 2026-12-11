@@ -134,7 +134,7 @@
   <text class="s" x="92.5" y="176" text-anchor="middle">plant.sh read,</text>
   <text class="s" x="92.5" y="193" text-anchor="middle">plant.sh write</text>
   <rect class="frame" x="260" y="12" width="610" height="296" rx="18"/>
-  <text class="k" x="282" y="40">AXIS CAMERA</text>
+  <text class="k" x="282" y="40">AXIS DEVICE</text>
   <rect class="box" x="280" y="105" width="140" height="110" rx="12"/>
   <text class="t" x="350" y="129" text-anchor="middle">Modbus server</text>
   <text class="s c" x="350" y="148" text-anchor="middle">ind_modbus</text>
@@ -313,6 +313,15 @@ g_idle_add(save_too_hot_above, new std::pair&lt;App*, std::string&gt;(&amp;app, 
 <p>Saving the setting calls the app&#39;s own change callback, as a change from the web page would, so there&#39;s one path for every change, wherever it came from. The value survives a restart, and the web page shows what the PLC set.</p>
 <h3 id="6-port-1502-not-502"><a class="anchor" href="#6-port-1502-not-502" aria-hidden="true">#</a>6. Port 1502, not 502</h3>
 <p>Modbus TCP&#39;s own port is 502. Ports below 1024 are for programs that run as root, and ACAP apps don&#39;t, so the app listens on <strong>1502</strong> by default. Most PLCs and SCADA systems let you set the port per device. If yours can&#39;t, a small gateway or a port forward in the network does it. Change <code>Port</code> in the settings, and the app moves to the new port at once, without a restart: <code>listen_on()</code> closes the old listener and opens a new one.</p>
+<h3 id="7-why-no-modbus-library"><a class="anchor" href="#7-why-no-modbus-library" aria-hidden="true">#</a>7. Why no Modbus library?</h3>
+<p>There is a well-known C library for Modbus, <a href="https://libmodbus.org/" target="_blank" rel="noopener">libmodbus</a>, and Axis&#39;s <a href="https://github.com/AxisCommunications/modbus-acap" target="_blank" rel="noopener"><code>modbus-acap</code></a> uses it. This lesson doesn&#39;t, for three reasons:</p>
+<ul>
+<li><strong>You see the protocol.</strong> Modbus TCP is small: a 7-byte header, a function code, an address and a count. Packing and reading those bytes yourself, as <code>answer()</code> does, shows exactly what a PLC sends and what it gets back. With a library, all of that is one call, and the bytes stay hidden.</li>
+<li><strong>Nothing extra to build.</strong> libmodbus isn&#39;t part of the ACAP SDK, so the build would first have to download and compile it, as the OPC UA lessons do with open62541.</li>
+<li><strong>Its license.</strong> libmodbus is under the LGPL. You may use it in an app, but an app that has it built in must let people swap in their own copy of the library, which needs some care to get right.</li>
+</ul>
+<p>OPC UA is a different story. It&#39;s a large protocol, with sessions, security, browsing and subscriptions, and nobody writes it by hand, so lessons 3 to 5 and 7 use a library.</p>
+<p>A library earns its place for <strong>Modbus RTU</strong> on a serial <strong>RS-485</strong> line, where the timing between bytes matters and libmodbus already handles it well. A later serial lesson is the natural place to use it.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>More registers.</strong> Add input register 4: free memory in MB, from <code>/proc/meminfo</code>. Update the register map in the comment at the top, and read it with <code>plant.sh</code> (it reads 4 registers; change <code>count</code>).</li>

@@ -49,7 +49,7 @@
   <text class="s page-text" x="540" y="184" text-anchor="start">install</text>
   <path class="route-page" d="M410 245 H448" marker-end="url(#m1)"/>
   <rect class="frame" x="650" y="12" width="220" height="306" rx="18"/>
-  <text class="k" x="672" y="40">AXIS CAMERA</text>
+  <text class="k" x="672" y="40">AXIS DEVICE</text>
   <rect class="box" x="670" y="60" width="180" height="100" rx="12"/>
   <text class="t" x="760" y="97" text-anchor="middle">Apps</text>
   <text class="s" x="760" y="116" text-anchor="middle">allow unsigned,</text>

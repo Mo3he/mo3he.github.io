@@ -4,7 +4,7 @@
 //
 // Everything happens in the browser, with the same generator the site's
 // build and CI use (generate.mjs) and the catalogue made by the site build.
-import { generate, resolve, signalsOf } from "./generate.mjs?v=6d82b0170c";
+import { generate, resolve, signalsOf } from "./generate.mjs?v=8faf60a91d";
 import { Marked } from "./marked.esm.js?v=bf0068ef0c";
 import { zip } from "./zip.mjs?v=91b58c1451";
 

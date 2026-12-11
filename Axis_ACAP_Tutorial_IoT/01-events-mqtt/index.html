@@ -55,7 +55,7 @@
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p><strong>MQTT</strong> is the most common way for devices to share small messages. Every device connects to one server, the <strong>broker</strong>, and either <strong>publishes</strong> messages under a <strong>topic</strong>, such as <code>home/kitchen/temperature</code>, or <strong>subscribes</strong> to topics it wants to hear about. The devices never talk to each other directly, so a camera, a dashboard and a home automation system only need to know where the broker is.</p>
-<p>Every Axis camera has an MQTT client built in. It can publish any <strong>event</strong>: motion, a digital input, a scheduled event, and the events your own apps send. So the shortest way from your app to MQTT is the one you already know from <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>: send an event, and let the camera do the rest.</p>
+<p>Every Axis device has an MQTT client built in. It can publish any <strong>event</strong>: motion, a digital input, a scheduled event, and the events your own apps send. So the shortest way from your app to MQTT is the one you already know from <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>: send an event, and let the camera do the rest.</p>
 <p>This lesson&#39;s app reads the camera&#39;s temperature, CPU load and memory use, and sends them:</p>
 <ul>
 <li><strong>Reading</strong>, a stateless event every <code>IntervalSeconds</code> (10 by default), with the three values as data.</li>
@@ -68,7 +68,7 @@
     <marker id="hi2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
   </defs>
   <rect class="frame" x="10" y="12" width="420" height="276" rx="18"/>
-  <text class="k" x="32" y="40">AXIS CAMERA</text>
+  <text class="k" x="32" y="40">AXIS DEVICE</text>
 
   <rect class="box" x="30" y="70" width="140" height="190" rx="12"/>
   <text class="t" x="100" y="112" text-anchor="middle">Your app</text>
