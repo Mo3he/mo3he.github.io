@@ -143,28 +143,31 @@
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop ocv_gauge
 cd ~/acap/Axis_ACAP_Tutorial_OpenCV/lessons/04-change
 ./build.sh
-cam.sh install build/OpenCV_4_Change_1_0_2_aarch64.eap
+cam.sh install build/OpenCV_4_Change_1_0_3_aarch64.eap
 cam.sh start ocv_change</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=ocv_gauge&quot;
 cd ~/acap/Axis_ACAP_Tutorial_OpenCV/lessons/04-change
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/OpenCV_4_Change_1_0_2_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/OpenCV_4_Change_1_0_3_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ocv_change&quot;</code></pre></div>
 </div></div><p>Open the settings page (<strong>Apps</strong> -&gt; <strong>OpenCV 4 Change</strong> -&gt; <strong>Open</strong>), drag a box over an area, such as a table or a chair, and press <strong>Save</strong>. Make sure the area looks as it should, and press <strong>This is normal</strong>.</p>
-<figure><img src="images/page.webp?v=00547fc6a0" alt="The settings page, with the area drawn on a test picture" loading="lazy"></figure>
+<figure><img src="images/page.webp?v=da3ce09f45" alt="The settings page: a picture of the Industrial track&#39;s control panel from the camera, with the area drawn around its gauge, the event at 20%, the Save and This is normal buttons, and the log saying 0% of the area differs" loading="lazy"></figure>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<p>We tested it with the Industrial track&#39;s <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_Industrial/panel/">control panel</a> on a screen in front of an AXIS P1465-LE, with the area around its gauge, as in the picture above. After <strong>This is normal</strong>:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Saved this view as the reference
 0% of the area differs from the reference (event at 20%)
 0% of the area differs from the reference (event at 20%)</code></pre></div>
-<p>Now put something in the area, take something away, or switch off a lamp that lights it. We tested it with a laptop screen in the area, which went from white to black. After two seconds:</p>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>100% of the area differs from the reference (event at 20%)
-100% of the area differs from the reference (event at 20%)
-Event: the area changed</code></pre></div>
-<p>And when the screen was white again:</p>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>4% of the area differs from the reference (event at 20%)
+<p>Now put something in the area, take something away, or switch off a lamp that lights it. On a phone or tablet, the panel is an easy test. Moving the needle from 5 to 8.5 changed only a little of the area:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>2% of the area differs from the reference (event at 20%)</code></pre></div>
+<p>Taking the gauge away (<strong>Stack light</strong> in the panel&#39;s controls) changed much more. After two seconds:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>41% of the area differs from the reference (event at 20%)
+Event: the area changed
+41% of the area differs from the reference (event at 20%)</code></pre></div>
+<p>Not 100%: the area also covers some of the gray panel around the gauge, which stayed the same. And with the gauge back:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>0% of the area differs from the reference (event at 20%)
 Event: the area is back to normal</code></pre></div>
 <p>Restart the app: it says <code>Loaded&nbsp;the&nbsp;reference</code>, and carries on with the same reference.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
@@ -187,14 +190,14 @@ percent = 100 * cv::countNonZero(different) / (int)config.area.area();</code></p
     g_strdup_printf(LOCALDATA &quot;/reference-%u-%dx%d.gray&quot;, camera, width, height);
 ...
 g_file_set_contents(path, (const gchar*)reference.data, reference.total(), &amp;error)</code></pre></div>
-<p>Every app has its own folder on the camera, <code>localdata</code>, where it may keep files. The camera keeps it when the app is upgraded, and removes it with the app. The reference is the whole gray picture, 640x360 bytes, saved as it is. So you can move the area later without a new reference.</p>
-<p>The file name has the camera view and the frame size in it, such as <code>reference-1-640x360.gray</code>: a reference of another view is no use. When you change <code>Camera</code>, the app looks for that view&#39;s own reference, or takes a new one. <code>g_file_set_contents()</code> from GLib writes the whole file in one go, and <code>g_file_get_contents()</code> reads it back.</p>
+<p>Every app has its own folder on the camera, <code>localdata</code>, where it may keep files. The camera keeps it when the app is upgraded, and removes it with the app. The reference is the whole gray picture, one byte per pixel, saved as it is: 640x360 bytes on a camera that offers that size, 1920x1080 on the AXIS P1465-LE. So you can move the area later without a new reference.</p>
+<p>The file name has the camera view and the frame size in it, such as <code>reference-1-640x360.gray</code>: a reference of another view or size is no use. When you change <code>Camera</code>, the app looks for that view&#39;s own reference, or takes a new one. <code>g_file_set_contents()</code> from GLib writes the whole file in one go, and <code>g_file_get_contents()</code> reads it back.</p>
 <h3 id="3-do-this-once-with-a-setting"><a class="anchor" href="#3-do-this-once-with-a-setting" aria-hidden="true">#</a>3. &quot;Do this once&quot; with a setting</h3>
 <div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>if (config.new_reference || !have_reference) {
     now.copyTo(reference);
     save_reference(reference);
     if (config.new_reference) {
-        ax_parameter_set(params, &quot;NewReference&quot;, &quot;no&quot;, TRUE, NULL);
+        save_setting(params, &quot;NewReference&quot;, &quot;no&quot;, NULL);
     }</code></pre></div>
 <p>The page&#39;s <strong>This is normal</strong> button sets <code>NewReference</code> to <code>yes</code>. The app takes the reference, and sets it back to <code>no</code>. The page needs no server in the app, as in lesson 2, and <code>cam.sh set ocv_change NewReference yes</code> does the same.</p>
 <p><code>copyTo</code> copies the picture. A plain <code>reference&nbsp;=&nbsp;now</code> would only share it: OpenCV images share their pixels until you copy them.</p>

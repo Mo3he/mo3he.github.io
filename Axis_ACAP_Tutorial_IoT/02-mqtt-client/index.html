@@ -43,7 +43,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">IoT</a>
-      <ol><li><a href="../01-events-mqtt/"><span class="num">1</span>Events over MQTT</a></li><li class="current"><a href="../02-mqtt-client/" aria-current="page"><span class="num">2</span>Your own MQTT client</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-build-works-adding-a-library">How the build works: adding a library</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../03-home-assistant/"><span class="num">3</span>Home Assistant</a></li><li><a href="../04-commands/"><span class="num">4</span>Commands from Home Assistant</a></li><li><a href="../05-rest-api/"><span class="num">5</span>REST API and live dashboard</a></li></ol>
+      <ol><li><a href="../01-events-mqtt/"><span class="num">1</span>Events over MQTT</a></li><li class="current"><a href="../02-mqtt-client/" aria-current="page"><span class="num">2</span>Your own MQTT client</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-build-works-adding-a-library">How the build works: adding a library</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-yourself">Build it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../03-home-assistant/"><span class="num">3</span>Home Assistant</a></li><li><a href="../04-commands/"><span class="num">4</span>Commands from Home Assistant</a></li><li><a href="../05-rest-api/"><span class="num">5</span>REST API and live dashboard</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -262,6 +262,36 @@ opts.will      = &amp;will;</code></pre></div>
 <li><strong>Pull the plug.</strong> Unplug the camera&#39;s network cable, and watch <code>camera1/status</code> in the second terminal. How long until <code>offline</code> arrives?</li>
 <li><strong>Encrypted.</strong> Build Paho with <code>PAHO_WITH_SSL=TRUE</code>, link <code>libpaho-mqtt3cs.a</code> and the SDK&#39;s OpenSSL (<code>pkg-config</code> package <code>openssl</code>), and connect to <code>ssl://</code> on port 8883. You&#39;ll need a broker with a certificate.</li>
 </ol>
+<h2 id="build-it-yourself"><a class="anchor" href="#build-it-yourself" aria-hidden="true">#</a>Build it yourself</h2>
+<p>Would you rather write the code than read it? The <code>exercise</code> folder is this lesson&#39;s app with the important pieces taken out, and a <code>TODO</code> comment where each one was. Fill them in, with <em>How the code works</em> above as your guide, then build and install it as before:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/02-mqtt-client/exercise
+./build.sh</code></pre></div>
+<!-- exercise-steps --><ol>
+<li><p><code>app/Makefile</code>: Link Paho: add its static library, $(PAHO)/lib/libpaho-mqtt3c.a, and -lpthread, which it needs, before the pkg-config libraries.</p>
+<details><summary>Hint</summary><p>The Dockerfile built Paho into /opt/paho, which the Makefile calls $(PAHO). A static library is linked by naming its .a file, like a source file.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Create the client with MQTTClient_create(): into app.client, for app.server, with client_id, and without persistence. Keep its result in rc.</p>
+<details><summary>Hint</summary><p>Without persistence means MQTTCLIENT_PERSISTENCE_NONE, and NULL for the persistence context: messages in flight are kept in memory only.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Fill in the last will: if the camera disappears without saying goodbye, the broker publishes &quot;offline&quot; on the status topic, retained, with QoS 1.</p>
+<details><summary>Hint</summary><p>MQTTClient_willOptions has topicName, message, retained and qos. status already holds the topic, <TopicPrefix>/status.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Give the connection options the last will.</p>
+<details><summary>Hint</summary><p>opts.will takes a pointer to the will options; they must live until MQTTClient_connect() returns, which they do here.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Publish payload on topic with MQTTClient_publish(): its length, QoS 1, retained as asked, and &amp;token. Keep its result in rc.</p>
+<details><summary>Hint</summary><p>Paho wants the payload length as an int: (int)strlen(payload). With QoS 1 the broker confirms it got the message.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Paho calls this on its own thread: hand the work to the main loop with g_idle_add(), so on_lost runs there with context.</p>
+<details><summary>Hint</summary><p>context is the client&#39;s generation, given to MQTTClient_setCallbacks(). on_lost uses it to ignore a report from a client that has been replaced.</p>
+</details></li>
+</ol>
+<!-- /exercise-steps --><p>TODO 1 is in the Makefile: until it&#39;s done, the build ends with <code>undefined&nbsp;reference</code> errors for Paho&#39;s functions, such as <code>MQTTClient_disconnect</code>. After that it builds, with warnings such as <code>unused&nbsp;variable&nbsp;&#39;will&#39;</code> that point at the other TODOs. Set <code>BrokerHost</code>, and until TODO 2 the app logs <code>Could not create the MQTT client for tcp://...: Failure</code>. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/tree/main/lessons/02-mqtt-client/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>

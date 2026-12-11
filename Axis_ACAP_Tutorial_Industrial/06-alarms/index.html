@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" style="--hue:15">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Camera alarms over Modbus | Industrial</title>
+  <meta name="description" content="Serve any of the camera&#39;s events, such as an input, tampering or a failed disk, to a PLC as Modbus discrete inputs and counters, chosen on a settings page that lists the camera&#39;s own events.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/06-alarms/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/06-alarms/">
+  <meta property="og:title" content="Camera alarms over Modbus | Industrial">
+  <meta property="og:description" content="Serve any of the camera&#39;s events, such as an input, tampering or a failed disk, to a PLC as Modbus discrete inputs and counters, chosen on a settings page that lists the camera&#39;s own events.">
+  <meta property="og:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/06-alarms/images/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/06-alarms/images/og-image.jpg">
+  <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=9826775b06">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="../">&larr; Industrial</a>
+    <div class="links">
+      <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="lesson-hero">
+    <div class="kicker"><span class="k">Industrial &middot; Lesson 6</span></div>
+    <h1>Camera alarms over Modbus</h1>
+    <p>Serve any of the camera&#39;s events, such as an input, tampering or a failed disk, to a PLC as Modbus discrete inputs and counters, chosen on a settings page that lists the camera&#39;s own events.</p>
+    <div class="facts"><span>&#9201; 1 to 2 hours</span><span>Needs: Lesson 1; Foundations lesson 3 (events)</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/tree/main/lessons/06-alarms" target="_blank" rel="noopener">Code on GitHub</a></div>
+  </header>
+  </div></div>
+  <main class="wrap lesson">
+    <aside class="lesson-nav" aria-label="Lessons">
+      <a class="track-home" href=".././">Industrial</a>
+      <ol><li><a href="../01-modbus-server/"><span class="num">1</span>A Modbus TCP server</a></li><li><a href="../02-modbus-client/"><span class="num">2</span>A Modbus client</a></li><li><a href="../03-opcua-server/"><span class="num">3</span>An OPC UA server</a></li><li><a href="../04-stack-light/"><span class="num">4</span>A stack light over OPC UA</a></li><li><a href="../05-gauge/"><span class="num">5</span>A gauge over OPC UA</a></li><li class="current"><a href="../06-alarms/" aria-current="page"><span class="num">6</span>Camera alarms over Modbus</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#read-it-like-a-plc">Read it like a PLC</a></li><li><a href="#choose-your-own-events">Choose your own events</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../07-opcua-alarms/"><span class="num">7</span>Camera alarms over OPC UA</a></li></ol>
+    </aside>
+    <article class="prose">
+<h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
+<ul>
+<li>How to <strong>subscribe</strong> to any camera event with axevent: its topic, and a filter on its source, such as input port 1</li>
+<li>Where the list of events comes from: the camera&#39;s <strong>event service</strong>, the same list its rule editor shows</li>
+<li>How to serve events to a PLC as Modbus <strong>discrete inputs</strong> (the state) and <strong>input registers</strong> (a count)</li>
+<li>Why a <strong>counter</strong> is the safe way to hand a polling PLC an event that only lasts a moment</li>
+<li>How to keep a <strong>register map</strong> a PLC programmer can rely on</li>
+</ul>
+<h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
+<p>A camera knows things a plant wants in its alarm list: a door contact on its input opened, someone covered or turned the camera, a disk failed, the network went down, the casing was opened. The camera&#39;s own rules can act on these, but a PLC or a SCADA system can&#39;t see them.</p>
+<p>This app takes any events you choose and serves them over Modbus TCP, as lesson 1 served the camera&#39;s readings. Each chosen event gets the next address, from 0:</p>
+<table>
+<thead>
+<tr>
+<th>Event N</th>
+<th>Function</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Discrete input N</td>
+<td>2, read discrete inputs</td>
+<td>1 while the event is on, 0 when it&#39;s off</td>
+</tr>
+<tr>
+<td>Input register N</td>
+<td>4, read input registers</td>
+<td>How many times it happened, or turned on, since the app started: 0 to 65535, then 0 again</td>
+</tr>
+</tbody></table>
+<p>Some events have a state: an input is open or closed, a disk has failed or not. Others only happen: tampering is a moment, not a state. A PLC asks for its registers now and then, every 100 ms or every few seconds, and can miss a moment completely. So every event also gets a count. The PLC compares it with the count it saw last time: if it went up, the event happened, however short it was.</p>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="1, inside the camera, things happen: an input opens, the view is tampered with, a disk fails. The camera's event system sends an event for each. 2, the app subscribes to the events chosen on its settings page, and keeps each one's state and how many times it happened. 3, its Modbus TCP server serves them: event N's state as discrete input N, its count as input register N. 4, a PLC or SCADA system polls them over port 1502, and never misses an event, because it sees the count go up.">
+  
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="690" height="306" rx="18"/>
+  <text class="k" x="32" y="40">AXIS CAMERA</text>
+  <rect class="box" x="30" y="105" width="130" height="130" rx="12"/>
+  <text class="t" x="95" y="157" text-anchor="middle">Events</text>
+  <text class="s" x="95" y="176" text-anchor="middle">inputs, tampering,</text>
+  <text class="s" x="95" y="193" text-anchor="middle">disks, network</text>
+  <rect class="box" x="210" y="105" width="140" height="130" rx="12"/>
+  <text class="t" x="280" y="157" text-anchor="middle">Event</text>
+  <text class="t" x="280" y="176" text-anchor="middle">system</text>
+  <text class="s" x="280" y="195" text-anchor="middle">axevent</text>
+  <rect class="box" x="390" y="105" width="130" height="130" rx="12"/>
+  <text class="t" x="455" y="157" text-anchor="middle">Main loop</text>
+  <text class="s" x="455" y="176" text-anchor="middle">state and count</text>
+  <text class="s" x="455" y="193" text-anchor="middle">of each event</text>
+  <rect class="box" x="560" y="105" width="125" height="130" rx="12"/>
+  <text class="t" x="622.5" y="148" text-anchor="middle">Modbus</text>
+  <text class="t" x="622.5" y="167" text-anchor="middle">server</text>
+  <text class="s" x="622.5" y="186" text-anchor="middle">discrete inputs,</text>
+  <text class="s" x="622.5" y="203" text-anchor="middle">input registers</text>
+  <rect class="frame" x="740" y="12" width="130" height="306" rx="18"/>
+  <text class="k" x="762" y="40">PLANT</text>
+  <rect class="box" x="755" y="105" width="100" height="130" rx="12"/>
+  <text class="t" x="805" y="148" text-anchor="middle">PLC or</text>
+  <text class="t" x="805" y="167" text-anchor="middle">SCADA</text>
+  <text class="s" x="805" y="186" text-anchor="middle">polls,</text>
+  <text class="s" x="805" y="203" text-anchor="middle">plant.sh</text>
+  <path class="route-page" d="M162 170 H208" marker-end="url(#m1)"/>
+  <text class="s page-text" x="185" y="86" text-anchor="middle">1. happens</text>
+  <path class="route-page" d="M352 170 H388" marker-end="url(#m1)"/>
+  <text class="s page-text" x="370" y="86" text-anchor="middle">2. subscribed</text>
+  <path class="route-page" d="M522 170 H558" marker-end="url(#m1)"/>
+  <text class="s page-text" x="540" y="86" text-anchor="middle">3. serve</text>
+  <path class="route-api" d="M687 170 H753" marker-start="url(#m2)" marker-end="url(#m2)"/>
+  <text class="s api-text" x="720" y="140" text-anchor="middle">4. 1502</text>
+</svg>
+</figure>
+<h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<p>Load your camera settings in the terminal, as in the earlier lessons:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code></pre></div>
+<p>Lesson 1&#39;s app uses the same port, 1502, so stop it first.</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop ind_modbus
+cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/06-alarms
+./build.sh
+cam.sh install build/Industrial_6_Alarms_1_0_0_aarch64.eap
+cam.sh start ind_alarms
+cam.sh follow ind_alarms</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=ind_modbus&quot;
+cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/06-alarms
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Industrial_6_Alarms_1_0_0_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ind_alarms&quot;
+# cam.sh follow repeats this every 2 seconds and prints only new lines
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ind_alarms</code></pre></div>
+</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<p>The app starts with three events, and logs the register map a PLC programmer needs:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_alarms[1084507]: Address 0: Virtual input 1 (state and count, port 1)
+ind_alarms[1084507]: Address 1: Live stream accessed (state and count)
+ind_alarms[1084507]: Address 2: Camera tampering (count only, channel 1)
+ind_alarms[1084507]: Modbus TCP server on port 1502
+ind_alarms[1084507]: Live stream accessed is on: count 0</code></pre></div>
+<p>A <strong>virtual input</strong> is an input with no wire: you switch it over the camera&#39;s API, which makes it the easiest event to try. <strong>Live stream accessed</strong> is on while something watches the camera&#39;s video; on the test camera, something was. <strong>Camera tampering</strong> happens when the view is blocked, covered or turned.</p>
+<h2 id="read-it-like-a-plc"><a class="anchor" href="#read-it-like-a-plc" aria-hidden="true">#</a>Read it like a PLC</h2>
+<p><code>tools/plant.sh&nbsp;alarms</code> polls the camera twice a second, as a PLC would, and prints what changed:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Industrial
+tools/plant.sh alarms</code></pre></div>
+<p>In a second terminal, switch virtual input 1 on and off, twice:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/virtualinput/activate.cgi?schemaversion=1&amp;port=1&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/virtualinput/deactivate.cgi?schemaversion=1&amp;port=1&quot;</code></pre></div>
+<p>Then cover the camera&#39;s lens with your hand, or make its picture dark, for half a minute. On the test camera, the track&#39;s <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_Industrial/panel/">control panel</a> went dark in front of it:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The camera serves 3 events, at addresses 0 to 2.
+13:03:36  address 0: state 0, count 0
+13:03:36  address 1: state 1, count 0
+13:03:36  address 2: state 0, count 0
+13:03:39  address 0: state 1, count 1
+13:03:42  address 0: state 0, count 1
+13:03:45  address 0: state 1, count 2
+13:03:48  address 0: state 0, count 2
+13:04:12  address 2: state 0, count 1</code></pre></div>
+<p>Address 0 follows the virtual input, and counts each time it turns on. Address 2 is tampering: it has no state, so its discrete input stays 0, but its count went up. The camera waited 21 seconds of a dark picture before it called it tampering: its own minimum, 20 seconds on the test camera (the setting <code>Tampering.T0.MinDuration</code>). The app logs the same:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_alarms[1084507]: 192.168.1.1 connected
+ind_alarms[1084507]: Virtual input 1 (port 1) is on: count 1
+ind_alarms[1084507]: Virtual input 1 (port 1) is off: count 1
+ind_alarms[1084507]: Virtual input 1 (port 1) is on: count 2
+ind_alarms[1084507]: Virtual input 1 (port 1) is off: count 2
+ind_alarms[1084507]: Camera tampering (channel 1) happened: count 1</code></pre></div>
+<p>Tampering needs the camera&#39;s tampering detection, with dark images counted for a covered lens: on the test camera, the setting <code>Tampering.T0.DarkDetectionEnabled</code> is <code>yes</code>. See your camera&#39;s user manual for where it is in the web page.</p>
+<h2 id="choose-your-own-events"><a class="anchor" href="#choose-your-own-events" aria-hidden="true">#</a>Choose your own events</h2>
+<p>Open the app&#39;s settings page: in the camera&#39;s web page, go to <strong>Apps</strong>, and click <strong>Open</strong> on <strong>Industrial 6 Alarms</strong>. Or go straight to <code>http://&lt;camera address&gt;/local/ind_alarms/index.html</code>.</p>
+<figure><img src="images/page.webp?v=2ec1399b6c" alt="The settings page. Under Choose an event: the event Device / Input ports / Digital input port, its Port 1 (0), and the name Digital input port, Port 1, with a note that the event has a state, and an Add button. Under The chosen events: a table of addresses 0 Virtual input 1, 1 Live stream accessed and 2 Camera tampering, with what each serves and Up, Down and Remove buttons, and a Save button. Below, the app&#39;s latest log lines." loading="lazy"></figure>
+<p>The list is the camera&#39;s own: the page asks the camera&#39;s event service for its events, as its rule editor does, so it shows what this camera has, including the events of apps installed on it. Choose an event, and where it has sources, such as ports, one of them or <strong>Any</strong>. Give it a name for the PLC programmer, add it, and save. Moving or removing an event changes the addresses after it: tell whoever programs the PLC, as you would for any change to a register map.</p>
+<h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
+<p>The app is <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/06-alarms/app/main.cpp" target="_blank" rel="noopener"><code>app/main.cpp</code></a>, in C++17, with <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/06-alarms/app/html/index.html" target="_blank" rel="noopener"><code>app/html/index.html</code></a> as its settings page. The Modbus part is lesson 1&#39;s.</p>
+<h3 id="1-the-list-of-events"><a class="anchor" href="#1-the-list-of-events" aria-hidden="true">#</a>1. The list of events</h3>
+<p>The settings page posts one request to the camera&#39;s event service, <code>/vapix/services</code>, asking <code>GetEventInstances</code>. The answer is XML: one element per event, nested by topic, such as <code>tns1:Device</code>, then <code>tnsaxis:IO</code>, then <code>VirtualInput</code>. <code>loadEvents()</code> walks it. For each event it notes the topic, its <strong>source</strong>, such as <code>port</code>, with the values the camera lists, and whether it has a <strong>state</strong>: a true or false value marked as the event&#39;s state.</p>
+<h3 id="2-one-setting-for-all-the-events"><a class="anchor" href="#2-one-setting-for-all-the-events" aria-hidden="true">#</a>2. One setting for all the events</h3>
+<p>The page saves the chosen events in one setting, <code>Events</code>. Each event is four fields, separated by <code>|</code>, and events are separated by <code>;</code>:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Virtual input 1|tns1:Device/tnsaxis:IO/VirtualInput|port:int=1|active</code></pre></div>
+<p>The name, the topic, the source filter (<code>port:int=</code> with no value is any port) and the name of its state (empty for an event that only happens). <code>parse_alarm()</code> reads it back in the app. Text is easy to look at, and to set with <code>cam.sh&nbsp;set</code> too.</p>
+<h3 id="3-subscribing"><a class="anchor" href="#3-subscribing" aria-hidden="true">#</a>3. Subscribing</h3>
+<p><code>subscribe()</code> turns the topic into keys for axevent, as in Foundations lesson 3, one per level: <code>topic0</code> is <code>Device</code> in the namespace <code>tns1</code>, and so on. A level without a namespace, such as <code>VirtualInput</code>, has its parent&#39;s, <code>tnsaxis</code>. With a source value, the filter is a key of its own, with the value&#39;s type:</p>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ax_event_key_value_set_add_key_value(set, key, nullptr, &amp;number, AX_VALUE_TYPE_INT, nullptr);
+...
+ax_event_handler_subscribe(app.events, set, &amp;alarm.subscription, on_event, &amp;alarm, &amp;error);</code></pre></div>
+<h3 id="4-state-and-count"><a class="anchor" href="#4-state-and-count" aria-hidden="true">#</a>4. State and count</h3>
+<p><code>on_event()</code> runs on the main loop for each event that arrives. An event without a state is counted. An event with one is counted when it turns on. Two details make the numbers right:</p>
+<ul>
+<li>When the app subscribes, the camera reports each event&#39;s state as it is now. That isn&#39;t a change, so the first report from each source isn&#39;t counted.</li>
+<li>With <strong>Any</strong> source, every port reports, so the app keeps each source&#39;s state, and the event is on while any of them is.</li>
+</ul>
+<p>The count is a 16-bit register, so after 65535 it starts again at 0. A PLC that subtracts the old count from the new one, as 16-bit numbers, gets the right answer across that step too.</p>
+<h3 id="5-only-reading"><a class="anchor" href="#5-only-reading" aria-hidden="true">#</a>5. Only reading</h3>
+<p><code>answer()</code> is lesson 1&#39;s, cut down: function 2 reads states, packed 8 to a byte, and function 4 reads counts. An address past the last event gets exception 2, illegal address; any other function, such as a write, exception 1, illegal function. The alarms come from the camera, so a PLC has nothing to write.</p>
+<h3 id="how-we-tested-it"><a class="anchor" href="#how-we-tested-it" aria-hidden="true">#</a>How we tested it</h3>
+<p>The tests play the PLC with pymodbus, and switch virtual inputs over the camera&#39;s API, so they know the right answer each time. They check the register map and its log, states and counts, any port, that a state at the start isn&#39;t counted, a new order of events, a setting that isn&#39;t name, topic, source and state, and the exceptions. On the AXIS P1465-LE with the track&#39;s control panel in front of it, a test makes the panel dark and waits for the camera&#39;s tampering alarm, which the app counts. Testing changed the app twice: with any virtual input, the start logged one line for each of 64 inputs, and now logs only those that are on; and a camera that lists its own <strong>Any</strong> for a source, as port -1, made the page offer Any twice, and now offers it once.</p>
+<h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
+<ol>
+<li><strong>A door contact.</strong> Wire a switch to the camera&#39;s input, or use a camera with an I/O loop, and add <strong>Digital input port</strong>. Open and close it, and watch <code>plant.sh&nbsp;alarms</code>.</li>
+<li><strong>How long it was on.</strong> Add input registers after the counts, with how many seconds each event has been on in total. A plant uses that for downtime.</li>
+<li><strong>Acknowledge.</strong> Many plants want an alarm to stay on until someone acknowledges it. Add a coil for each event (function 5): it turns on with the event, and stays on until the PLC writes 0.</li>
+<li><strong>Your own app&#39;s event.</strong> Lesson 1 sends a camera event, <strong>Too hot</strong>. Run it on port 1503, and add its event here: one app&#39;s event, served by another.</li>
+</ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> shows how. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how on_event() in lessons/06-alarms/app/main.cpp decides when to count an event, and why the first report from a source isn&#39;t counted.</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 2 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/06-alarms, add input registers N to 2N-1 with how many seconds event N has been on in total since the app started, counted on the main loop once a second. Update the register map in the comment at the top of main.cpp and in the README. Build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>The new registers are after the counts, so the old addresses stay the same.</li>
+<li>An event without a state stays at 0 seconds.</li>
+<li><code>answer()</code> refuses addresses past the new end with exception 2.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>plant.sh shows this error:
+&lt;paste the lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot noticed that <code>plant.sh&nbsp;alarms</code> counts the events by their input registers, which the new ones would break, and changed it to count discrete inputs. On our camera, virtual input 1, on for 5 seconds, read <code>5</code>, and Live stream accessed, on since the start, <code>15</code>.</p>
+</div>
+<h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
+<details>
+<summary><code>Could not listen on port 1502</code></summary><p>Lesson 1&#39;s app, or something else on the device, already uses the port. Stop it with <code>cam.sh&nbsp;stop&nbsp;ind_modbus</code>, or set <code>Port</code> to another number. The app keeps running and listens on the new port at once.</p>
+</details><details>
+<summary>An event never changes</summary><p>Check the event happens at all: make a rule in the camera&#39;s web page with the same event, and an action you can see, such as sending a notification. If the rule fires and the app doesn&#39;t, check the source: a camera can number its ports from 0, as the test camera does for its digital input. Choose the source from the list, not by hand.</p>
+</details><details>
+<summary><code>Skipping '...': not name|topic|source|state</code></summary><p>The <code>Events</code> setting has an entry that isn&#39;t four fields. Choose the events on the settings page, which writes them correctly, or fix the entry by hand.</p>
+</details><details>
+<summary>The PLC gets exception 2</summary><p>It asks for more addresses than there are events. The log&#39;s <code>Address</code> lines, or <code>plant.sh&nbsp;alarms</code>, say how many there are.</p>
+</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<p>Axis&#39;s own example code for the parts, to compare with:</p>
+<ul>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axevent" target="_blank" rel="noopener"><code>axevent</code></a>: sending and subscribing to events; <code>subscribe_to_events</code> subscribes to several, as this app does.</li>
+<li><a href="https://github.com/AxisCommunications/modbus-acap" target="_blank" rel="noopener"><code>modbus-acap</code></a>: sends AXIS Object Analytics events over Modbus, as a client or a server, with the libmodbus library.</li>
+<li><a href="https://github.com/AxisCommunications/opc-ua-vmd-events-acap" target="_blank" rel="noopener"><code>opc-ua-vmd-events-acap</code></a>: the same idea over OPC UA: the alarm states of Axis&#39;s analytics apps, such as AXIS Object Analytics, as OPC UA values.</li>
+</ul>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<p>The camera&#39;s alarms reach a PLC as bits and counts. In <a href="../07-opcua-alarms/">lesson 7</a>, they reach OPC UA, where alarms have names, times, severities and messages, and a SCADA system&#39;s alarm list can show them as they are.</p>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a class="prev" href="../05-gauge/"><small>Previous</small>A gauge over OPC UA</a>
+        <a class="next" href="../07-opcua-alarms/"><small>Next</small>Camera alarms over OPC UA</a>
+      </nav>
+    </article>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://mo3he.github.io/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="../assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>

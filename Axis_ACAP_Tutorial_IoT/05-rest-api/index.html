@@ -43,7 +43,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">IoT</a>
-      <ol><li><a href="../01-events-mqtt/"><span class="num">1</span>Events over MQTT</a></li><li><a href="../02-mqtt-client/"><span class="num">2</span>Your own MQTT client</a></li><li><a href="../03-home-assistant/"><span class="num">3</span>Home Assistant</a></li><li><a href="../04-commands/"><span class="num">4</span>Commands from Home Assistant</a></li><li class="current"><a href="../05-rest-api/" aria-current="page"><span class="num">5</span>REST API and live dashboard</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#use-the-api">Use the API</a></li><li><a href="#open-the-dashboard">Open the dashboard</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li></ol>
+      <ol><li><a href="../01-events-mqtt/"><span class="num">1</span>Events over MQTT</a></li><li><a href="../02-mqtt-client/"><span class="num">2</span>Your own MQTT client</a></li><li><a href="../03-home-assistant/"><span class="num">3</span>Home Assistant</a></li><li><a href="../04-commands/"><span class="num">4</span>Commands from Home Assistant</a></li><li class="current"><a href="../05-rest-api/" aria-current="page"><span class="num">5</span>REST API and live dashboard</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#use-the-api">Use the API</a></li><li><a href="#open-the-dashboard">Open the dashboard</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-yourself">Build it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -236,6 +236,36 @@ events.onerror = () =&gt; {
 <li><strong>Into Home Assistant.</strong> Home Assistant can poll a REST API too: look up its <strong>RESTful Sensor</strong>. How does that compare with lesson 3?</li>
 <li><strong>For viewers.</strong> Change <code>&quot;access&quot;</code> in the manifest&#39;s <code>reverseProxy</code> to <code>&quot;viewer&quot;</code>. Who can open the dashboard now, and who can change the interval? Is that what you want?</li>
 </ol>
+<h2 id="build-it-yourself"><a class="anchor" href="#build-it-yourself" aria-hidden="true">#</a>Build it yourself</h2>
+<p>Would you rather write the code than read it? The <code>exercise</code> folder is this lesson&#39;s app with the important pieces taken out, and a <code>TODO</code> comment where each one was. Fill them in, with <em>How the code works</em> above as your guide, then build and install it as before:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/05-rest-api/exercise
+./build.sh</code></pre></div>
+<!-- exercise-steps --><ol>
+<li><p><code>app/Makefile</code>: Add jansson, the JSON library, to the libraries the app uses.</p>
+<details><summary>Hint</summary><p>The SDK has jansson, so pkg-config finds it by that name: nothing to build.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Build the readings object with json_pack(): temperature and cpu_load as real numbers, memory as an int and uptime as a json_int_t.</p>
+<details><summary>Hint</summary><p>In a json_pack() format, {...} is an object, s a key, f a real number, i an int and I a json_int_t. Each s is followed by its value.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Refuse anything but a whole number from 1 to 3600 with 400 Bad Request: check json_is_integer() and json_integer_value().</p>
+<details><summary>Hint</summary><p>json_object_get() returns NULL when the key is missing or the body isn&#39;t JSON, and json_is_integer(NULL) is false: one check covers all of these.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Answer GET .../events with open_stream(), and return TRUE without closing the connection: the stream stays open.</p>
+<details><summary>Hint</summary><p>Every other route ends with g_io_stream_close(). This one must not reach it: open_stream() keeps the connection in app.streams.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Answer PUT .../settings with change_settings(), passing the request body.</p>
+<details><summary>Hint</summary><p>It goes before the route that answers 405 for other methods on /settings: the first route that matches answers.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Make one Server-Sent Event of the readings: &quot;data: &quot;, the JSON, and an empty line.</p>
+<details><summary>Hint</summary><p>An event ends with an empty line, so the text ends with two newlines. open_stream() sends the first event the same way.</p>
+</details></li>
+</ol>
+<!-- /exercise-steps --><p>TODO 1 is in the Makefile: until it&#39;s done, the build ends with <code>undefined reference to &#39;json_pack&#39;</code>, from jansson. After that the app builds and starts, but <code>api/readings</code> answers <code>{}</code> until TODO 2, and <code>api/events</code> and <code>PUT&nbsp;api/settings</code> answer <code>405&nbsp;Method&nbsp;Not&nbsp;Allowed</code> until TODOs 4 and 5. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/tree/main/lessons/05-rest-api/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>

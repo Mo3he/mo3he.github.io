@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en" style="--hue:15">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Modbus client | Industrial</title>
+  <meta name="description" content="The camera reads a PLC. It asks for a holding register every second, as a SCADA system does, and turns the value into a camera event that rules can act on.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/02-modbus-client/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/02-modbus-client/">
+  <meta property="og:title" content="A Modbus client | Industrial">
+  <meta property="og:description" content="The camera reads a PLC. It asks for a holding register every second, as a SCADA system does, and turns the value into a camera event that rules can act on.">
+  <meta property="og:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/02-modbus-client/images/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/02-modbus-client/images/og-image.jpg">
+  <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=9826775b06">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="../">&larr; Industrial</a>
+    <div class="links">
+      <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="lesson-hero">
+    <div class="kicker"><span class="k">Industrial &middot; Lesson 2</span></div>
+    <h1>A Modbus client</h1>
+    <p>The camera reads a PLC. It asks for a holding register every second, as a SCADA system does, and turns the value into a camera event that rules can act on.</p>
+    <div class="facts"><span>&#9201; 45 to 90 minutes</span><span>Needs: Lesson 1</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/tree/main/lessons/02-modbus-client" target="_blank" rel="noopener">Code on GitHub</a></div>
+  </header>
+  </div></div>
+  <main class="wrap lesson">
+    <aside class="lesson-nav" aria-label="Lessons">
+      <a class="track-home" href=".././">Industrial</a>
+      <ol><li><a href="../01-modbus-server/"><span class="num">1</span>A Modbus TCP server</a></li><li class="current"><a href="../02-modbus-client/" aria-current="page"><span class="num">2</span>A Modbus client</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#1-start-the-plc">1. Start the PLC</a></li><li><a href="#2-build-install-and-run">2. Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#3-make-it-fail-on-purpose">3. Make it fail on purpose</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../03-opcua-server/"><span class="num">3</span>An OPC UA server</a></li><li><a href="../04-stack-light/"><span class="num">4</span>A stack light over OPC UA</a></li><li><a href="../05-gauge/"><span class="num">5</span>A gauge over OPC UA</a></li><li><a href="../06-alarms/"><span class="num">6</span>Camera alarms over Modbus</a></li><li><a href="../07-opcua-alarms/"><span class="num">7</span>Camera alarms over OPC UA</a></li></ol>
+    </aside>
+    <article class="prose">
+<h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
+<ul>
+<li>How a <strong>Modbus client</strong> asks a PLC for a register, and reads the answer or the PLC&#39;s refusal</li>
+<li>How to do the waiting on a <strong>thread of its own</strong>, so the main loop never blocks on the network</li>
+<li>How to hand results from that thread to the main loop, and settings the other way</li>
+<li>How to keep going when the PLC goes away: reconnect, and log each problem once instead of every few seconds</li>
+</ul>
+<h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
+<p>A plant&#39;s values live in its PLCs: tank levels, pressures, line speeds, counts. A SCADA system asks for them, over and over, and shows or acts on them. In lesson 1 the camera was asked; now it asks.</p>
+<p>This app reads one holding register from a PLC every <code>PollSeconds</code>, and switches a camera event, <strong>Value high</strong>, on while the value is above <code>HighAbove</code>. Camera rules can then record video of the tank while it&#39;s nearly full, switch on a warning light, or show the level on the video.</p>
+<p>You don&#39;t need a PLC: <code>tools/plant.sh&nbsp;plc</code> runs a simulated one. Its program is a tank that fills by 1 % a second and a pump that empties it by 2 % a second, switched on at 90 % and off at 20 %, so the level goes up and down between them about every two minutes:</p>
+<table>
+<thead>
+<tr>
+<th>Address</th>
+<th>Type</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>Holding register</td>
+<td>The tank&#39;s level in %, 0 to 100</td>
+</tr>
+<tr>
+<td>0</td>
+<td>Coil</td>
+<td>The pump: 1 is on. The PLC&#39;s program switches it, and so can anyone who writes it</td>
+</tr>
+</tbody></table>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 310" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="1, every PollSeconds, the app's polling thread asks the PLC, or the simulated one from plant.sh plc on your computer, for holding register 0, the tank's level, and gets the value back. 2, the thread hands the value to the main loop with g_idle_add. 3, the main loop compares it with HighAbove and switches the camera's Value high event. 4, the settings, PlcAddress, PlcPort, Register and HighAbove, go to the main loop, which passes the PLC's address on to the thread.">
+  
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="185" height="286" rx="18"/>
+  <text class="k" x="32" y="40">YOUR COMPUTER</text>
+  <rect class="box" x="30" y="100" width="145" height="120" rx="12"/>
+  <text class="t" x="102.5" y="129" text-anchor="middle">Simulated</text>
+  <text class="t" x="102.5" y="148" text-anchor="middle">PLC</text>
+  <text class="s c" x="102.5" y="167" text-anchor="middle">plant.sh plc</text>
+  <text class="s" x="102.5" y="185" text-anchor="middle">holding 0:</text>
+  <text class="s" x="102.5" y="202" text-anchor="middle">the level</text>
+  <rect class="frame" x="275" y="12" width="595" height="286" rx="18"/>
+  <text class="k" x="297" y="40">AXIS CAMERA</text>
+  <rect class="box" x="295" y="100" width="140" height="120" rx="12"/>
+  <text class="t" x="365" y="138" text-anchor="middle">Polling</text>
+  <text class="t" x="365" y="157" text-anchor="middle">thread</text>
+  <text class="s" x="365" y="176" text-anchor="middle">asks every</text>
+  <text class="s" x="365" y="193" text-anchor="middle">PollSeconds</text>
+  <rect class="box" x="510" y="100" width="140" height="120" rx="12"/>
+  <text class="t" x="580" y="147" text-anchor="middle">Main loop</text>
+  <text class="s" x="580" y="166" text-anchor="middle">compares with</text>
+  <text class="s" x="580" y="183" text-anchor="middle">HighAbove</text>
+  <rect class="box" x="720" y="60" width="135" height="80" rx="12"/>
+  <text class="t" x="787.5" y="96" text-anchor="middle">Event</text>
+  <text class="s" x="787.5" y="115" text-anchor="middle">Value high</text>
+  <rect class="box" x="720" y="175" width="135" height="80" rx="12"/>
+  <text class="t" x="787.5" y="202" text-anchor="middle">Settings</text>
+  <text class="s" x="787.5" y="221" text-anchor="middle">PlcAddress,</text>
+  <text class="s" x="787.5" y="238" text-anchor="middle">Register, ...</text>
+  <path class="route-api" d="M177 160 H293" marker-start="url(#m2)" marker-end="url(#m2)"/>
+  <text class="s api-text" x="235" y="128" text-anchor="middle">1. ask,</text>
+  <text class="s api-text" x="235" y="145" text-anchor="middle">answer</text>
+  <path class="route-page" d="M437 160 H508" marker-end="url(#m1)"/>
+  <text class="s page-text" x="472" y="128" text-anchor="middle">2. hand</text>
+  <text class="s page-text" x="472" y="145" text-anchor="middle">over</text>
+  <path class="route-page" d="M652 130 H686 V100 H718" marker-end="url(#m1)"/>
+  <text class="s page-text" x="686" y="86" text-anchor="end">3. on, off</text>
+  <path class="route-page" d="M718 215 H686 V190 H652" marker-end="url(#m1)"/>
+  <text class="s page-text" x="686" y="245" text-anchor="end">4. apply</text>
+</svg>
+</figure>
+<h2 id="1-start-the-plc"><a class="anchor" href="#1-start-the-plc" aria-hidden="true">#</a>1. Start the PLC</h2>
+<p>In a terminal, start the simulated PLC and leave it running. It prints the level every second:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Industrial
+tools/plant.sh plc</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>A simulated PLC on port 5020: holding register 0 is the tank&#39;s level, coil 0 the pump. Ctrl+C stops.
+level  51 %   pump off
+level  52 %   pump off</code></pre></div>
+<p>It listens on port <strong>5020</strong> of your computer: the container&#39;s port is published there (<code>-p&nbsp;5020:5020</code>), so the camera can reach it.</p>
+<h3 id="your-computers-address"><a class="anchor" href="#your-computers-address" aria-hidden="true">#</a>Your computer&#39;s address</h3>
+<p>The camera connects to your computer, so it needs its IP address on the network:</p>
+<ul>
+<li><strong>Windows:</strong> <code>ipconfig</code> in PowerShell, the <strong>IPv4 Address</strong> of your Wi-Fi or Ethernet adapter. (Not the WSL one: Docker Desktop and Podman pass the port on from Windows.)</li>
+<li><strong>macOS:</strong> <code>ipconfig&nbsp;getifaddr&nbsp;en0</code></li>
+<li><strong>Linux:</strong> <code>hostname&nbsp;-I</code>, the first address</li>
+</ul>
+<p>The examples use <code>192.168.2.14</code>; use yours.</p>
+<h2 id="2-build-install-and-run"><a class="anchor" href="#2-build-install-and-run" aria-hidden="true">#</a>2. Build, install and run</h2>
+<p>In a second terminal, load your camera settings, build the lesson, and tell the app where the PLC is:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env
+cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/02-modbus-client
+./build.sh
+cam.sh install build/Industrial_2_Modbus_client_1_0_0_aarch64.eap
+cam.sh start ind_plc
+cam.sh set ind_plc PlcAddress 192.168.2.14
+cam.sh set ind_plc PlcPort 5020
+cam.sh follow ind_plc</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env
+cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/02-modbus-client
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Industrial_2_Modbus_client_1_0_0_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ind_plc&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/param.cgi?action=update&amp;root.Ind_plc.PlcAddress=192.168.2.14&amp;root.Ind_plc.PlcPort=5020&quot;
+# cam.sh follow repeats this every 2 seconds and prints only new lines
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ind_plc</code></pre></div>
+</div></div><p>The other settings keep their defaults: unit ID 1, register 0, <code>HighAbove</code> 80, once a second. A real PLC listens on port 502; set <code>PlcPort</code> to 502 for one. The app connects <em>out</em>, so unlike the server in lesson 1, it may use a port below 1024.</p>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_plc[443396]: PLC (not set):502, unit 1, register 0 every 1 s; Value high above 80
+ind_plc[443396]: Set PlcAddress to the PLC&#39;s address
+ind_plc[443396]: PLC 192.168.2.14:5020, unit 1, register 0 every 1 s; Value high above 80
+ind_plc[443396]: Connected to the PLC at 192.168.2.14:5020
+ind_plc[443396]: Read 89
+ind_plc[443396]: Value high is now ON (89, limit 80)
+ind_plc[443396]: Value high is now OFF (80, limit 80)
+ind_plc[443396]: Value high is now ON (81, limit 80)</code></pre></div>
+<p>The app logs the first value it reads, then each time Value high switches: a minute or two apart, as the tank fills and empties. To use the event, make a rule as in <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>, with <strong>Industrial 2 Modbus client: Value high</strong> as its condition.</p>
+<h2 id="3-make-it-fail-on-purpose"><a class="anchor" href="#3-make-it-fail-on-purpose" aria-hidden="true">#</a>3. Make it fail on purpose</h2>
+<p>A real plant loses connections, and PLCs say no. Try both, and watch the log:</p>
+<div class="tabs" data-group="fail"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set ind_plc Register 50
+cam.sh set ind_plc Register 0</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/param.cgi?action=update&amp;root.Ind_plc.Register=50&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/param.cgi?action=update&amp;root.Ind_plc.Register=0&quot;</code></pre></div>
+</div></div><p>Then stop the PLC with Ctrl+C, wait a few seconds, and start it again:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_plc[443396]: The PLC refused to read register 50: exception 2, illegal data address
+ind_plc[443396]: Read 62
+ind_plc[443396]: Lost the PLC: the PLC closed the connection
+ind_plc[443396]: Can&#39;t reach the PLC at 192.168.2.14:5020: Could not connect to 192.168.2.14: Connection refused; trying again every 5 s
+ind_plc[443396]: Connected to the PLC at 192.168.2.14:5020
+ind_plc[443396]: Read 55</code></pre></div>
+<p>The simulated PLC has no register 50, so it answers with <strong>exception 2</strong>, the same answer your server gave in lesson 1. While the PLC is gone, the app tries again every 5 seconds, but logs the problem once: a log that repeats the same line every 5 seconds all night hides everything else in it. When the PLC is back, the app carries on by itself. The simulated tank starts again from 50 %.</p>
+<h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
+<p>The app is <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/02-modbus-client/app/main.cpp" target="_blank" rel="noopener"><code>app/main.cpp</code></a>, in the same style as lesson 1.</p>
+<h3 id="1-a-thread-that-may-wait"><a class="anchor" href="#1-a-thread-that-may-wait" aria-hidden="true">#</a>1. A thread that may wait</h3>
+<p>Asking a PLC means waiting: for the connection, for the answer, for a timeout when the PLC is gone. The main loop must never wait like that, or settings and events would stop while it does. So the asking happens on a thread of its own, started once:</p>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>GThread* poller = g_thread_new(&quot;poll&quot;, poll_plc, &amp;app);</code></pre></div>
+<p><code>poll_plc()</code> is a plain loop: connect if needed, ask, hand over the answer, wait <code>PollSeconds</code>, repeat. <code>GSocketClient</code> connects, with a timeout, so a PLC that doesn&#39;t answer costs at most <code>TIMEOUT_S</code> (5 seconds), not forever:</p>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>GSocketClient* client = g_socket_client_new();
+g_socket_client_set_timeout(client, TIMEOUT_S);
+connection = g_socket_client_connect_to_host(client, config.address.c_str(), config.port, nullptr, &amp;error);</code></pre></div>
+<p><code>g_socket_client_connect_to_host()</code> takes a host name or an IP address, and the port. The timeout also applies to reading and writing on the connection it returns.</p>
+<h3 id="2-the-request"><a class="anchor" href="#2-the-request" aria-hidden="true">#</a>2. The request</h3>
+<p><code>read_register()</code> builds the request byte by byte: the same 7-byte header as in lesson 1, then function 3, the register&#39;s address and how many registers:</p>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>put16(request, transaction);
+put16(request, 0);  // protocol: Modbus
+put16(request, 6);  // 6 bytes follow
+request.push_back(static_cast&lt;uint8_t&gt;(config.unit));
+request.push_back(3);  // read holding registers
+put16(request, static_cast&lt;uint16_t&gt;(config.reg));
+put16(request, 1);  // one register</code></pre></div>
+<p>Each request gets the next <strong>transaction ID</strong>, and the app checks that the answer has the same one. With one request at a time it always does; the check catches a confused PLC or a gateway that mixed up answers, rather than using a value meant for someone else.</p>
+<h3 id="3-the-answer-or-a-refusal"><a class="anchor" href="#3-the-answer-or-a-refusal" aria-hidden="true">#</a>3. The answer, or a refusal</h3>
+<p>An answer to function 3 starts with <code>03</code>, then the number of bytes, then the value. A refusal starts with <code>83</code>, function 3 with its top bit set, then the exception code, as in lesson 1:</p>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>if (pdu[0] == (3 | 0x80)) {  // an exception: the PLC said no, and why</code></pre></div>
+<p>A refusal is an <em>answer</em>: the connection is fine, the question was wrong. So the app keeps the connection and logs the reason, instead of hanging up and connecting again.</p>
+<h3 id="4-handing-results-to-the-main-loop"><a class="anchor" href="#4-handing-results-to-the-main-loop" aria-hidden="true">#</a>4. Handing results to the main loop</h3>
+<p>The thread doesn&#39;t touch the event or the app&#39;s state. It packs what it found in a <code>Result</code> and hands it to the main loop with <code>g_idle_add()</code>, as lesson 1&#39;s connection threads handed over a new setting:</p>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>static void hand_over(App&amp; app, bool ok, int value, const std::string&amp; text) {
+    g_idle_add(on_result, new Result{&amp;app, ok, value, text});
+}</code></pre></div>
+<p><code>on_result()</code> runs on the main loop. It compares the value with <code>HighAbove</code>, switches the event when the answer changes, and deletes the <code>Result</code>.</p>
+<h3 id="5-settings-the-other-way"><a class="anchor" href="#5-settings-the-other-way" aria-hidden="true">#</a>5. Settings the other way</h3>
+<p>The settings arrive on the main loop, in <code>apply_settings()</code>, but the thread needs the PLC&#39;s address. <code>SharedConfig</code> keeps them behind a mutex, as <code>Registers</code> did in lesson 1, with a counter of how many times they changed:</p>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Config get(unsigned&amp; changes) const {
+    std::lock_guard&lt;std::mutex&gt; lock(mutex_);
+    changes = changes_;
+    return config_;
+}</code></pre></div>
+<p>The thread remembers the count it connected with. When the count moves on, a setting changed: it closes the connection and connects again with the new ones. While it waits between requests, it checks the count every tenth of a second, so a new address takes effect at once, not after the next 60-second wait.</p>
+<h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
+<ol>
+<li><strong>Hysteresis.</strong> Near 80 % a noisy value would switch Value high on and off many times a second. Add a setting <code>OffBelow</code>, and switch the event off only below it: on above 80, off below 75.</li>
+<li><strong>PLC lost.</strong> While the PLC is gone, Value high keeps its last state, which may be wrong. Add a second stateful event, <strong>PLC lost</strong>, that&#39;s on while the app can&#39;t read the PLC. In a real plant, that one matters most.</li>
+<li><strong>Two registers.</strong> Read registers 0 and 1 in one request (count 2), and log both. The simulated PLC&#39;s register 1 is 0; write it with <code>plant.sh</code>&#39;s Python, or extend <code>plc.py</code>.</li>
+<li><strong>Take control.</strong> Write coil 0, the pump, with function 5 when the level is above <code>HighAbove</code>. Before you do this with a real PLC, read the warning below.</li>
+</ol>
+<div class="callout warning"><strong>Warning</strong><p>A camera that <em>writes</em> to a real PLC can start pumps, motors and valves. Do it only on equipment you&#39;re allowed to control, after the plant&#39;s owners agree on what the camera may write and when, and never as the only protection: PLCs have their own safety logic for a reason.</p>
+</div>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how lessons/02-modbus-client/app/main.cpp gets a value from the polling thread to the camera event, and why the thread doesn&#39;t send the event itself.</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 2 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/02-modbus-client, add a second stateful event, PLC lost, that is on while the app can&#39;t read the PLC and off once it reads a value again. Declare it like Value high. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>The event is sent from <code>on_result()</code>, on the main loop, not from <code>poll_plc()</code>.</li>
+<li>A refusal (exception 2) doesn&#39;t switch PLC lost on: the PLC answered.</li>
+<li>Stop and start <code>plant.sh&nbsp;plc</code>: PLC lost goes on, then off when the app reads again.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The app logs this:
+&lt;paste the lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot sent the event from <code>on_result()</code>, and on our camera PLC lost went on when the simulated PLC stopped, and off when it started again. But it also went on when the PLC refused a register (exception 2), which the second check above catches.</p>
+</div>
+<h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
+<details>
+<summary><code>Can't reach the PLC at ...: Connection refused</code></summary><p>Nothing listens on that address and port: the PLC isn&#39;t running, or the port is wrong. Check that <code>plant.sh&nbsp;plc</code> runs, and that <code>PlcPort</code> is 5020 for it.</p>
+</details><details>
+<summary><code>Can't reach the PLC at ...: No route to host</code>, or a timeout</summary><p>Nothing answers at that address. Check that <code>PlcAddress</code> is your computer&#39;s address on the network, not <code>localhost</code> or <code>127.0.0.1</code>: on the camera, those mean the camera itself. If the address is right but the connection times out, a firewall on your computer drops it; allow incoming connections on port 5020. On Windows and macOS you may get a question about it the first time.</p>
+</details><details>
+<summary><code>The PLC refused to read register ...: exception 2</code></summary><p>The PLC has no such register. Check its register map, and whether it numbers registers from 1, or as 40001: then the app&#39;s register 0 is the map&#39;s 1 or 40001.</p>
+</details><details>
+<summary>Value high switches on and off again and again</summary><p>The value is right at the limit, or noisy. Exercise 1, hysteresis, is the cure.</p>
+</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<p>Axis&#39;s own example code for the same thing, to compare with:</p>
+<ul>
+<li><a href="https://github.com/AxisCommunications/modbus-acap" target="_blank" rel="noopener"><code>modbus-acap</code></a>: in client mode, it writes AXIS Object Analytics events to a Modbus server, with the libmodbus library.</li>
+</ul>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<p>The camera reads and is read over Modbus. In <a href="../03-opcua-server/">lesson 3</a> it joins the plant&#39;s OPC UA address space: values with names, types and timestamps, that a SCADA system can browse.</p>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a class="prev" href="../01-modbus-server/"><small>Previous</small>A Modbus TCP server</a>
+        <a class="next" href="../03-opcua-server/"><small>Next</small>An OPC UA server</a>
+      </nav>
+    </article>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://mo3he.github.io/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="../assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>

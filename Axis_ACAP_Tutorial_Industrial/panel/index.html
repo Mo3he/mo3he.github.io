@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Control panel | Industrial</title>
+    <meta name="description" content="A machine's control panel for an Axis camera to look at: a stack light, a pressure gauge and a display, for the Industrial lessons." />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #000;
+        overflow: hidden;
+        font: 16px/1.4 system-ui, sans-serif;
+        color: #eef2f9;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+      }
+      #open {
+        position: fixed;
+        top: 0.6rem;
+        right: 0.6rem;
+        opacity: 0.55;
+      }
+      #drawer {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        max-height: 70vh;
+        overflow: auto;
+        background: rgba(13, 18, 26, 0.94);
+        padding: 0.8rem 1rem calc(0.8rem + env(safe-area-inset-bottom));
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+        gap: 0.6rem 1.4rem;
+      }
+      #drawer[hidden] {
+        display: none;
+      }
+      .group > span {
+        display: block;
+        font-size: 0.8rem;
+        color: #b0bccc;
+        margin-bottom: 0.25rem;
+      }
+      button,
+      input[type="text"] {
+        font: inherit;
+        color: inherit;
+        background: #1d2633;
+        border: 1px solid #3a4658;
+        border-radius: 0.45rem;
+        padding: 0.35rem 0.7rem;
+        margin: 0 0.25rem 0.25rem 0;
+      }
+      button[aria-pressed="true"] {
+        background: #1553c7;
+        border-color: #8db6ff;
+      }
+      input[type="range"] {
+        width: 100%;
+      }
+      input[type="text"] {
+        width: 6rem;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      output {
+        min-width: 3.5rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .help {
+        grid-column: 1 / -1;
+        font-size: 0.8rem;
+        color: #b0bccc;
+      }
+      .help a {
+        color: #8db6ff;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <button id="open" type="button">Controls</button>
+    <div id="drawer" hidden>
+      <div class="group">
+        <span>Show</span>
+        <button type="button" data-set="show" data-value="both">Both</button>
+        <button type="button" data-set="show" data-value="light">Stack light</button>
+        <button type="button" data-set="show" data-value="gauge">Gauge</button>
+      </div>
+      <div class="group">
+        <span>Lit lamp (keys O, R, A, G)</span>
+        <button type="button" data-set="light" data-value="off">Off</button>
+        <button type="button" data-set="light" data-value="red">Red</button>
+        <button type="button" data-set="light" data-value="amber">Amber</button>
+        <button type="button" data-set="light" data-value="green">Green</button>
+      </div>
+      <div class="group">
+        <span>Blinking, flashes a second (key B)</span>
+        <button type="button" data-set="blink" data-value="0">Steady</button>
+        <button type="button" data-set="blink" data-value="0.5">0.5</button>
+        <button type="button" data-set="blink" data-value="1">1</button>
+        <button type="button" data-set="blink" data-value="2">2</button>
+      </div>
+      <div class="group">
+        <span>Pressure, bar (keys up and down)</span>
+        <div class="row">
+          <input id="bar" type="range" min="-0.5" max="10.5" step="0.1" />
+          <output id="barText"></output>
+        </div>
+      </div>
+      <div class="group">
+        <span>Display</span>
+        <input id="display" type="text" maxlength="5" placeholder="1284" />
+      </div>
+      <div class="group">
+        <span>Glare on the gauge</span>
+        <input id="glare" type="range" min="0" max="1" step="0.05" />
+      </div>
+      <div class="group">
+        <span>LED flicker</span>
+        <button type="button" data-set="flicker" data-value="0">Off</button>
+        <button type="button" data-set="flicker" data-value="7">7 Hz</button>
+        <button type="button" data-set="flicker" data-value="13">13 Hz</button>
+      </div>
+      <div class="group">
+        <span>Tilt, degrees</span>
+        <div class="row">
+          <input id="tilt" type="range" min="-10" max="10" step="1" />
+          <output id="tiltText"></output>
+        </div>
+      </div>
+      <div class="group">
+        <span>Run it by itself (key Space)</span>
+        <button id="auto" type="button" aria-pressed="false">Auto</button>
+        <button id="full" type="button">Full screen</button>
+        <button id="close" type="button">Hide</button>
+      </div>
+      <p class="help">
+        Show this page on a phone, a tablet or a second screen, about 1 to 2 m in front of the camera, and light the room. Auto
+        runs a filling machine: green while it runs and counts, amber while it waits, red blinking at a fault, with the
+        pressure climbing into the red zone. Settings can also go in the address, such as
+        <code>?light=red&amp;blink=1&amp;gauge=85</code>. For the
+        <a href="../">Industrial lessons</a>.
+      </p>
+    </div>
+    <script src="panel.js"></script>
+    <script>
+      const c = document.getElementById("c");
+      const $ = (id) => document.getElementById(id);
+      let state = { ...Panel.defaults, display: "0" };
+      for (const [k, v] of new URLSearchParams(location.search)) state[k] = isNaN(v) || k === "display" ? v : Number(v);
+
+      function draw() {
+        c.width = innerWidth * devicePixelRatio;
+        c.height = innerHeight * devicePixelRatio;
+        Panel.draw(c, state);
+      }
+
+      // The controls show the state, and change it.
+      function showControls() {
+        for (const b of document.querySelectorAll("[data-set]")) {
+          b.setAttribute("aria-pressed", String(String(state[b.dataset.set]) === b.dataset.value));
+        }
+        $("bar").value = state.gauge / 10;
+        $("barText").textContent = (state.gauge / 10).toFixed(1);
+        if (document.activeElement !== $("display")) $("display").value = state.display;
+        $("glare").value = state.glare;
+        $("tilt").value = state.tilt;
+        $("tiltText").textContent = state.tilt;
+        $("auto").setAttribute("aria-pressed", String(auto.on));
+      }
+
+      function set(changes, byHand = true) {
+        if (byHand && auto.on) stopAuto();
+        Object.assign(state, changes);
+        showControls();
+        draw();
+      }
+
+      for (const b of document.querySelectorAll("[data-set]")) {
+        b.onclick = () => set({ [b.dataset.set]: isNaN(b.dataset.value) ? b.dataset.value : Number(b.dataset.value) });
+      }
+      $("bar").oninput = () => set({ gauge: Math.round(Number($("bar").value) * 100) / 10 });
+      $("display").oninput = () => set({ display: $("display").value });
+      $("glare").oninput = () => set({ glare: Number($("glare").value) }, false);
+      $("tilt").oninput = () => set({ tilt: Number($("tilt").value) }, false);
+      $("full").onclick = () => document.documentElement.requestFullscreen?.();
+
+      // The drawer: opened by the button or a tap, and out of the camera's
+      // way again 8 seconds after the last touch.
+      let hideTimer;
+      function openDrawer() {
+        $("drawer").hidden = false;
+        $("open").hidden = true;
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(closeDrawer, 8000);
+      }
+      function closeDrawer() {
+        $("drawer").hidden = true;
+        $("open").hidden = false;
+      }
+      $("open").onclick = openDrawer;
+      $("close").onclick = closeDrawer;
+      c.onclick = openDrawer;
+      $("drawer").addEventListener("pointerdown", openDrawer);
+      $("drawer").addEventListener("input", openDrawer);
+
+      addEventListener("keydown", (e) => {
+        if (e.target === $("display")) return;
+        const keys = { o: "off", r: "red", a: "amber", g: "green" };
+        if (keys[e.key]) set({ light: keys[e.key] });
+        else if (e.key === "b") set({ blink: [0, 0.5, 1, 2][([0, 0.5, 1, 2].indexOf(state.blink) + 1) % 4] });
+        else if (e.key === "ArrowUp") set({ gauge: Math.min(105, state.gauge + 1) });
+        else if (e.key === "ArrowDown") set({ gauge: Math.max(-5, state.gauge - 1) });
+        else if (e.key === " ") (auto.on ? stopAuto : startAuto)();
+        else return;
+        e.preventDefault();
+      });
+
+      // Auto: a filling machine. It runs (green) and counts bottles, with the
+      // pressure around 5.5 bar; now and then it waits for bottles (amber), or
+      // stops at a fault (red, blinking), with the pressure climbing into the
+      // red zone first.
+      const auto = { on: false, phase: "run", until: 0, target: 55, count: 0, nextCount: 0, timer: 0 };
+      const random = (a, b) => a + Math.random() * (b - a);
+
+      function phase(name, seconds) {
+        auto.phase = name;
+        auto.until = Date.now() + seconds * 1000;
+        const look = { run: ["green", 0, 55], wait: ["amber", 0, 32], rising: ["green", 0, 92], fault: ["red", 1, 88], restart: ["amber", 2, 50] };
+        const [light, blink, target] = look[name];
+        auto.target = target;
+        set({ light, blink }, false);
+      }
+
+      function tick() {
+        const t = Date.now();
+        if (t > auto.until) {
+          if (auto.phase === "run") Math.random() < 0.6 ? phase("wait", random(6, 10)) : phase("rising", 6);
+          else if (auto.phase === "rising") phase("fault", random(8, 12));
+          else if (auto.phase === "fault") phase("restart", 4);
+          else phase("run", random(20, 35));
+        }
+        // The needle follows its target slowly, and never sits quite still.
+        const gauge = state.gauge + (auto.target - state.gauge) * 0.04 + random(-0.6, 0.6);
+        if (auto.phase === "run" && t > auto.nextCount) {
+          auto.count = (auto.count + 1) % 10000;
+          auto.nextCount = t + 2000;
+        }
+        set({ gauge: Math.round(gauge * 10) / 10, display: String(auto.count) }, false);
+      }
+
+      function startAuto() {
+        auto.on = true;
+        auto.count = Math.floor(Number(state.display)) || 0;
+        phase("run", random(15, 25));
+        auto.timer = setInterval(tick, 100);
+        showControls();
+      }
+      function stopAuto() {
+        auto.on = false;
+        clearInterval(auto.timer);
+        showControls();
+      }
+      $("auto").onclick = () => (auto.on ? stopAuto : startAuto)();
+
+      // Keep the screen on while the page is open, where the browser allows it.
+      async function keepAwake() {
+        try {
+          await navigator.wakeLock?.request("screen");
+        } catch (e) {}
+      }
+      document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && keepAwake());
+      keepAwake();
+
+      addEventListener("resize", draw);
+      setInterval(() => (state.blink || state.flicker) && draw(), 20);
+      showControls();
+      draw();
+      if (new URLSearchParams(location.search).get("auto") === "1") startAuto();
+    </script>
+  </body>
+</html>

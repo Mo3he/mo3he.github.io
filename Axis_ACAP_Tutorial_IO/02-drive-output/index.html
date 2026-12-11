@@ -43,7 +43,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">I/O</a>
-      <ol><li><a href="../01-read-input/"><span class="num">1</span>Read an input</a></li><li class="current"><a href="../02-drive-output/" aria-current="page"><span class="num">2</span>Switch an output</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#1-set-up-the-output-port">1. Set up the output port</a></li><li><a href="#2-build-install-and-run">2. Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../03-input-drives-output/"><span class="num">3</span>An input switches an output</a></li></ol>
+      <ol><li><a href="../01-read-input/"><span class="num">1</span>Read an input</a></li><li class="current"><a href="../02-drive-output/" aria-current="page"><span class="num">2</span>Switch an output</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#1-set-up-the-output-port">1. Set up the output port</a></li><li><a href="#2-build-install-and-run">2. Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-yourself">Build it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../03-input-drives-output/"><span class="num">3</span>An input switches an output</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -218,6 +218,36 @@ curl_easy_perform(app-&gt;curl);</code></pre></div>
 <li><strong>Only by day.</strong> Read the camera&#39;s time with <code>g_date_time_new_now_local()</code>, and pulse only between 8:00 and 18:00.</li>
 <li><strong>A rule instead.</strong> In <strong>System -&gt; Events -&gt; Rules</strong>, make a rule with the action <strong>Toggle I/O</strong> that turns the output on while your Switch from Foundations lesson 3 is on.</li>
 </ol>
+<h2 id="build-it-yourself"><a class="anchor" href="#build-it-yourself" aria-hidden="true">#</a>Build it yourself</h2>
+<p>Would you rather write the code than read it? The <code>exercise</code> folder is this lesson&#39;s app with the important pieces taken out, and a <code>TODO</code> comment where each one was. Fill them in, with <em>How the code works</em> above as your guide, then build and install it as before:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_IO/lessons/02-drive-output/exercise
+./build.sh</code></pre></div>
+<!-- exercise-steps --><ol>
+<li><p><code>app/manifest.json</code>: After acapPackageConf, add resources.dbus.requiredMethods with the one D-Bus method the app may call: com.axis.HTTPConf1.VAPIXServiceAccounts1.GetCredentials.</p>
+<details><summary>Hint</summary><p>resources sits next to acapPackageConf, at the top level. requiredMethods is a list of strings.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Call GetCredentials with g_dbus_connection_call_sync(): service com.axis.HTTPConf1, object /com/axis/HTTPConf1/VAPIXServiceAccounts1, interface com.axis.HTTPConf1.VAPIXServiceAccounts1, with the account name VAPIX_ACCOUNT as a (s) tuple, and a (s) reply. Then delete the line under this TODO.</p>
+<details><summary>Hint</summary><p>g_variant_new(&quot;(s)&quot;, VAPIX_ACCOUNT) makes the argument and G_VARIANT_TYPE(&quot;(s)&quot;) says what the reply holds. Use G_DBUS_CALL_FLAGS_NONE, -1 for the default timeout, NULL for no cancellable, and &amp;error.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Log in with the app&#39;s account: CURLOPT_USERPWD with app-&gt;credentials, and basic authentication, each checked like the options around them.</p>
+<details><summary>Hint</summary><p>CURLOPT_HTTPAUTH takes a long: (long)CURLAUTH_BASIC. app-&gt;credentials is already &quot;user:password&quot;, the form CURLOPT_USERPWD wants.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: The API answers 200 even when it refuses. When the reply has an &quot;error&quot;, log the reply&#39;s method and the error&#39;s message and code, and return no data.</p>
+<details><summary>Hint</summary><p>Read them with json_object_get(), then json_string_value() or json_integer_value(). It is one more else if, between &quot;not JSON&quot; and the else that takes &quot;data&quot;.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Active is the opposite of the port&#39;s normal state: set app-&gt;off_state to the normal state (&quot;closed&quot; or &quot;open&quot;), and app-&gt;on_state to the other one.</p>
+<details><summary>Hint</summary><p>normal is the port&#39;s normalState from getPorts. Store string literals: the pointers must stay valid after data is freed.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Build the setPorts request with json_pack(): apiVersion &quot;1.0&quot;, method &quot;setPorts&quot;, and params with ports, a list of one object: port id and state, on_state when active, else off_state.</p>
+<details><summary>Hint</summary><p>getPorts in find_output() shows the outer part. In a json_pack() format, [...] is a list, and {s:s, s:s} an object with two strings.</p>
+</details></li>
+</ol>
+<!-- /exercise-steps --><p>With the TODOs open, the exercise builds, with warnings such as <code>unused&nbsp;variable&nbsp;&#39;normal&#39;</code> that point at them. The app starts, logs <code>Could not get a VAPIX account &#39;io-output&#39;: TODO 2 is still open</code> and stops, and the camera starts it again: the line repeats until TODO 2 is done and the line under it deleted. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IO/tree/main/lessons/02-drive-output/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>

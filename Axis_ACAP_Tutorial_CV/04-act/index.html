@@ -122,15 +122,15 @@
 <td>How long the object must be gone before the event switches off</td>
 </tr>
 </tbody></table>
-<p>The app reads them once a second, so changes take effect at once.</p>
+<p>The camera tells the app when they change, as in lesson 3, so changes take effect within a second.</p>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build and install the app, but don&#39;t start it yet:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/04-act
 ./build.sh
-cam.sh install build/CV_4_Act_1_0_2_aarch64.eap</code></pre></div>
+cam.sh install build/CV_4_Act_1_0_3_aarch64.eap</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/04-act
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/CV_4_Act_1_0_2_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/CV_4_Act_1_0_3_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;</code></pre></div>
 </div></div><p>Choose something your camera can see. Our ARTPEC-8 test camera looks at a plant; with the default, <code>person</code>, just walk into view later. Then start the app and watch its log:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set cv_act ObjectType &quot;potted plant&quot;
@@ -205,7 +205,7 @@ ax_event_handler_declare(events, set, FALSE, &amp;id, NULL, NULL, &amp;error);</
 <h3 id="4-let-glib-do-its-work"><a class="anchor" href="#4-let-glib-do-its-work" aria-hidden="true">#</a>4. Let GLib do its work</h3>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>while (g_main_context_iteration(NULL, FALSE)) {
 }</code></pre></div>
-<p>The event library does its work, including finishing the declaration, through GLib&#39;s <strong>main loop</strong>. The Foundations apps ran that loop, <code>g_main_loop_run()</code>, so it just happened. This app spends its time in its own frame loop instead, so after each frame it lets GLib handle anything that&#39;s waiting. Without these two lines the declaration never completes, the event never appears in the rule editor, and there is no error message to tell you why.</p>
+<p>The event library does its work, including finishing the declaration, through GLib&#39;s <strong>main loop</strong>, like the settings callbacks in lesson 3. The Foundations apps ran that loop, <code>g_main_loop_run()</code>, so it just happened. This app spends its time in its own frame loop instead, so after each frame it lets GLib handle anything that&#39;s waiting. Without these two lines the declaration never completes, the event never appears in the rule editor, and there is no error message to tell you why.</p>
 <div class="callout tip"><strong>Tip</strong><p>Any app with its own loop, not just this one, needs this if it uses events, parameter callbacks or other GLib-based APIs.</p>
 </div>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>

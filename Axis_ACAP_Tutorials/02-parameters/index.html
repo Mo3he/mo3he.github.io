@@ -258,14 +258,31 @@ g_main_loop_run(loop);</code></pre></div>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/02-parameters/exercise
 ./build.sh</code></pre></div>
 <!-- exercise-steps --><ol>
-<li><code>app/manifest.json</code>: Declare a third setting, IntervalSeconds: a whole number from 1 to 3600, 10 by default. Add it after Message in paramConfig.</li>
-<li><code>app/Makefile</code>: Add axparameter to the libraries the app uses.</li>
-<li><code>app/main.c</code>: Open the app&#39;s parameters with ax_parameter_new(APP_NAME, &amp;error) into app.params. If it fails, log the error and return EXIT_FAILURE.</li>
-<li><code>app/main.c</code>: Read the setting called name with ax_parameter_get() and return its value. If that fails, log a warning, free the error and return g_strdup(&quot;&quot;).</li>
-<li><code>app/main.c</code>: Call ax_parameter_register_callback() for Enabled, Message and IntervalSeconds, so on_param_changed runs when one changes.</li>
-<li><code>app/main.c</code>: Run apply_settings() on the main loop 300 ms from now with g_timeout_add(), only once even if several settings change: use the apply_pending flag.</li>
+<li><p><code>app/manifest.json</code>: Declare a third setting, IntervalSeconds: a whole number from 1 to 3600, 10 by default. Add it after Message in paramConfig.</p>
+<details><summary>Hint</summary><p>Copy the Message line and change it. The type for a whole number with limits is like <code>int:min=1;max=3600</code>. Mind the comma between entries: JSON allows none after the last one.</p>
+</details>
+</li>
+<li><p><code>app/Makefile</code>: Add axparameter to the libraries the app uses.</p>
+<details><summary>Hint</summary><p>PKGS lists the pkg-config names of the libraries; the parameter library&#39;s is <code>axparameter</code>.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Open the app&#39;s parameters with ax_parameter_new(APP_NAME, &amp;error) into app.params. If it fails, log the error and return EXIT_FAILURE.</p>
+<details><summary>Hint</summary><p>ax_parameter_new() returns NULL on failure and fills error. The lesson&#39;s <em>How the code works</em> shows this pattern for the main loop.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Read the setting called name with ax_parameter_get() and return its value. If that fails, log a warning, free the error and return g_strdup(&quot;&quot;).</p>
+<details><summary>Hint</summary><p>ax_parameter_get() returns FALSE on failure; on success value holds a new string that the caller frees. Use name in the warning, so the log says which setting failed.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Call ax_parameter_register_callback() for Enabled, Message and IntervalSeconds, so on_param_changed runs when one changes.</p>
+<details><summary>Hint</summary><p>Keep the three names in an array and loop over it with G_N_ELEMENTS(). Pass &amp;app as the user data, so on_param_changed gets it back.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Run apply_settings() on the main loop 300 ms from now with g_timeout_add(), only once even if several settings change: use the apply_pending flag.</p>
+<details><summary>Hint</summary><p>g_atomic_int_compare_and_exchange(&amp;app-&gt;apply_pending, 0, 1) is TRUE only for the first change; apply_settings() sets the flag back to 0.</p>
+</details></li>
 </ol>
-<!-- /exercise-steps --><p>TODO 2 is in the Makefile: until it&#39;s done, the build ends with <code>undefined reference to &#39;ax_parameter_free&#39;</code>. The header is found, but the library isn&#39;t linked: the error you&#39;d get in your own app if you forgot it. Stuck? The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/tree/main/lessons/02-parameters/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
+<!-- /exercise-steps --><p>TODO 2 is in the Makefile: until it&#39;s done, the build ends with <code>undefined reference to &#39;ax_parameter_free&#39;</code>. The header is found, but the library isn&#39;t linked: the error you&#39;d get in your own app if you forgot it. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/tree/main/lessons/02-parameters/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="../06-ai/">Lesson 6</a> sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven&#39;t done it yet, come back to this section afterwards. The prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>

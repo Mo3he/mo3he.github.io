@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 310" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="1, every PollSeconds, the app's polling thread asks the PLC, or the simulated one from plant.sh plc on your computer, for holding register 0, the tank's level, and gets the value back. 2, the thread hands the value to the main loop with g_idle_add. 3, the main loop compares it with HighAbove and switches the camera's Value high event. 4, the settings, PlcAddress, PlcPort, Register and HighAbove, go to the main loop, which passes the PLC's address on to the thread.">
+  <style>
+    .frame { fill: #eef1f6; stroke: #c9cfd8; stroke-width: 1.5; }
+    .box { fill: #ffffff; stroke: #c9cfd8; stroke-width: 1.5; }
+    .t { fill: #1a1d27; font-weight: 700; font-size: 16px; }
+    .s { fill: #5f6577; font-size: 13.5px; }
+    .k { fill: #5f6577; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+    .c { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    .route-page { stroke: #15803d; fill: none; stroke-width: 2.5; }
+    .route-api { stroke: #2563eb; fill: none; stroke-width: 2.5; }
+    .wire { stroke: #5f6577; fill: none; stroke-width: 2; stroke-dasharray: 7 5; }
+    .page-text { fill: #15803d; font-weight: 600; }
+    .api-text { fill: #2563eb; font-weight: 600; }
+    .head-page { fill: #15803d; }
+    .head-api { fill: #2563eb; }
+  </style>
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="185" height="286" rx="18"/>
+  <text class="k" x="32" y="40">YOUR COMPUTER</text>
+  <rect class="box" x="30" y="100" width="145" height="120" rx="12"/>
+  <text class="t" x="102.5" y="129" text-anchor="middle">Simulated</text>
+  <text class="t" x="102.5" y="148" text-anchor="middle">PLC</text>
+  <text class="s c" x="102.5" y="167" text-anchor="middle">plant.sh plc</text>
+  <text class="s" x="102.5" y="185" text-anchor="middle">holding 0:</text>
+  <text class="s" x="102.5" y="202" text-anchor="middle">the level</text>
+  <rect class="frame" x="275" y="12" width="595" height="286" rx="18"/>
+  <text class="k" x="297" y="40">AXIS CAMERA</text>
+  <rect class="box" x="295" y="100" width="140" height="120" rx="12"/>
+  <text class="t" x="365" y="138" text-anchor="middle">Polling</text>
+  <text class="t" x="365" y="157" text-anchor="middle">thread</text>
+  <text class="s" x="365" y="176" text-anchor="middle">asks every</text>
+  <text class="s" x="365" y="193" text-anchor="middle">PollSeconds</text>
+  <rect class="box" x="510" y="100" width="140" height="120" rx="12"/>
+  <text class="t" x="580" y="147" text-anchor="middle">Main loop</text>
+  <text class="s" x="580" y="166" text-anchor="middle">compares with</text>
+  <text class="s" x="580" y="183" text-anchor="middle">HighAbove</text>
+  <rect class="box" x="720" y="60" width="135" height="80" rx="12"/>
+  <text class="t" x="787.5" y="96" text-anchor="middle">Event</text>
+  <text class="s" x="787.5" y="115" text-anchor="middle">Value high</text>
+  <rect class="box" x="720" y="175" width="135" height="80" rx="12"/>
+  <text class="t" x="787.5" y="202" text-anchor="middle">Settings</text>
+  <text class="s" x="787.5" y="221" text-anchor="middle">PlcAddress,</text>
+  <text class="s" x="787.5" y="238" text-anchor="middle">Register, ...</text>
+  <path class="route-api" d="M177 160 H293" marker-start="url(#m2)" marker-end="url(#m2)"/>
+  <text class="s api-text" x="235" y="128" text-anchor="middle">1. ask,</text>
+  <text class="s api-text" x="235" y="145" text-anchor="middle">answer</text>
+  <path class="route-page" d="M437 160 H508" marker-end="url(#m1)"/>
+  <text class="s page-text" x="472" y="128" text-anchor="middle">2. hand</text>
+  <text class="s page-text" x="472" y="145" text-anchor="middle">over</text>
+  <path class="route-page" d="M652 130 H686 V100 H718" marker-end="url(#m1)"/>
+  <text class="s page-text" x="686" y="86" text-anchor="end">3. on, off</text>
+  <path class="route-page" d="M718 215 H686 V190 H652" marker-end="url(#m1)"/>
+  <text class="s page-text" x="686" y="245" text-anchor="end">4. apply</text>
+</svg>

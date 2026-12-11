@@ -43,7 +43,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">OpenCV</a>
-      <ol><li class="current"><a href="../01-opencv/" aria-current="page"><span class="num">1</span>Add OpenCV</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-build-works-adding-opencv">How the build works: adding OpenCV</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-color/"><span class="num">2</span>Check a color</a></li><li><a href="../03-gauge/"><span class="num">3</span>Read a gauge</a></li><li><a href="../04-change/"><span class="num">4</span>Notice a change</a></li></ol>
+      <ol><li class="current"><a href="../01-opencv/" aria-current="page"><span class="num">1</span>Add OpenCV</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-build-works-adding-opencv">How the build works: adding OpenCV</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-yourself">Build it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-color/"><span class="num">2</span>Check a color</a></li><li><a href="../03-gauge/"><span class="num">3</span>Read a gauge</a></li><li><a href="../04-change/"><span class="num">4</span>Notice a change</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -129,14 +129,14 @@
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV.git
 cd Axis_ACAP_Tutorial_OpenCV/lessons/01-opencv
 ./build.sh
-cam.sh install build/OpenCV_1_Hello_1_0_2_aarch64.eap
+cam.sh install build/OpenCV_1_Hello_1_0_3_aarch64.eap
 cam.sh start ocv_hello
 cam.sh follow ocv_hello</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV.git
 cd Axis_ACAP_Tutorial_OpenCV/lessons/01-opencv
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/OpenCV_1_Hello_1_0_2_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/OpenCV_1_Hello_1_0_3_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ocv_hello&quot;
@@ -145,11 +145,12 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ocv_hello</code></pre></div>
 </div></div><p>The first build takes a few minutes longer than usual: it downloads and compiles OpenCV. Later builds, of every lesson in this track, reuse that step.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ocv_hello[3878806]: OpenCV 4.11.0
-ocv_hello[3878806]: Frames: 640x360 NV12, row pitch 640
-ocv_hello[3878806]: brightness 126   center #666a6e (R 102 G 106 B 110)   edges 16.6%   [5.9 ms]
-ocv_hello[3878806]: brightness 126   center #676a6f (R 103 G 106 B 111)   edges 16.6%   [7.9 ms]</code></pre></div>
-<p>Hold something colorful in front of the middle of the picture: the center color changes. Cover the lens: brightness and edges drop to almost 0. The time in brackets is how long OpenCV took for all three measurements: a few milliseconds on ARTPEC-8 and ARTPEC-9. On AXIS OS 11, VDO may give bigger frames than you asked for, such as 1440x1080, which takes longer.</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ocv_hello[878875]: OpenCV 4.11.0
+ocv_hello[878875]: The camera offers 2 sizes in 16:9; the smallest from 640x360 is 640x360
+ocv_hello[878875]: Frames: 640x360 NV12, row pitch 640
+ocv_hello[878875]: brightness 121   center #606369 (R  96 G  99 B 105)   edges 16.3%   [11.6 ms]
+ocv_hello[878875]: brightness 121   center #606369 (R  96 G  99 B 105)   edges 16.3%   [8.2 ms]</code></pre></div>
+<p>Hold something colorful in front of the middle of the picture: the center color changes. Cover the lens: brightness and edges drop to almost 0. The time in brackets is how long OpenCV took for all three measurements: a few milliseconds on ARTPEC-8 and ARTPEC-9. The app asks for the smallest frame size the camera offers from 640x360, in 16:9: on the test camera, 640x360 itself. An AXIS P1465-LE on AXIS OS 11.11 offers nothing smaller than 1920x1080, and there the three measurements took about 45 ms.</p>
 <h2 id="how-the-build-works-adding-opencv"><a class="anchor" href="#how-the-build-works-adding-opencv" aria-hidden="true">#</a>How the build works: adding OpenCV</h2>
 <p>Open the <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/blob/main/lessons/01-opencv/Dockerfile" target="_blank" rel="noopener"><code>Dockerfile</code></a>. Like <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_IoT/02-mqtt-client/">IoT lesson 2</a>, it has two parts: the library, then the app as usual. If you&#39;ve done that lesson, this will look familiar.</p>
 <h3 id="1-get-the-source-and-check-it"><a class="anchor" href="#1-get-the-source-and-check-it" aria-hidden="true">#</a>1. Get the source, and check it</h3>
@@ -198,6 +199,7 @@ LDLIBS += $(shell pkg-config --static --libs opencv4) $(shell pkg-config --libs 
 <li><code>cv::Scalar</code> holds up to four numbers, such as the blue, green and red of a color.</li>
 <li>C++ has its own <code>bool</code>, with <code>true</code> and <code>false</code>. The lessons use it, and <code>int</code> and <code>double</code>, like OpenCV does. They use GLib&#39;s types, such as <code>gchar</code> and <code>gboolean</code>, only where a GLib or ACAP function asks for them. The two booleans aren&#39;t the same: <code>gboolean</code> is a whole <code>int</code>, and C++&#39;s <code>bool</code> a single byte. So where axevent wants a pointer to a <code>gboolean</code>, in lesson 2, the app gives it one.</li>
 </ul>
+<p><strong>Which size.</strong> <code>choose_size()</code> asks VDO which frame sizes the camera offers, in NV12 and 16:9, and takes the smallest from 640x360. Asked for a size it doesn&#39;t offer, a camera may give a much bigger one, which takes longer to look at. The other lessons in this track do the same.</p>
 <h3 id="1-a-frame-as-an-opencv-image"><a class="anchor" href="#1-a-frame-as-an-opencv-image" aria-hidden="true">#</a>1. A frame as an OpenCV image</h3>
 <div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv::Mat gray(height, width, CV_8UC1, data, pitch);
 cv::Mat uv(height / 2, width / 2, CV_8UC2, data + (size_t)pitch * height, pitch);</code></pre></div>
@@ -244,6 +246,36 @@ double edge_percent = 100.0 * cv::countNonZero(edges) / (width * height);</code>
 <li><strong>Gray is enough.</strong> Log the brightness of the middle square from <code>gray</code> too. Compare it with the color.</li>
 <li><strong>Bigger.</strong> Ask for 1280x720 frames. How does the time in brackets change?</li>
 </ol>
+<h2 id="build-it-yourself"><a class="anchor" href="#build-it-yourself" aria-hidden="true">#</a>Build it yourself</h2>
+<p>Would you rather write the code than read it? The <code>exercise</code> folder is this lesson&#39;s app with the important pieces taken out, and a <code>TODO</code> comment where each one was. Fill them in, with <em>How the code works</em> above as your guide, then build and install it as before:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_OpenCV/lessons/01-opencv/exercise
+./build.sh</code></pre></div>
+<!-- exercise-steps --><ol>
+<li><p><code>app/Makefile</code>: Link OpenCV: add $(shell pkg-config --static --libs opencv4) before the other libraries. --static asks for everything a static OpenCV needs.</p>
+<details><summary>Hint</summary><p>CXXFLAGS above already asks pkg-config for OpenCV&#39;s headers (--cflags opencv4). The libraries come from --libs, and the order matters: OpenCV first, then what it needs.</p>
+</details>
+</li>
+<li><p><code>app/main.cpp</code>: Wrap the frame in two cv::Mat without copying it: gray, the Y plane, one byte per pixel (CV_8UC1); and uv, half as wide and high, two bytes per pixel (CV_8UC2), starting pitch * height bytes into data. Both rows are pitch bytes long.</p>
+<details><summary>Hint</summary><p>cv::Mat(rows, cols, type, data, step): rows come first, and step is the row pitch in bytes. Cast to size_t before multiplying pitch by height.</p>
+</details>
+</li>
+<li><p><code>app/main.cpp</code>: Turn the two planes into one color image in bgr with cv::cvtColorTwoPlane() and the conversion cv::COLOR_YUV2BGR_NV12.</p>
+<details><summary>Hint</summary><p>The arguments are the Y plane, the UV plane, the result and the conversion. OpenCV makes bgr the right size itself.</p>
+</details>
+</li>
+<li><p><code>app/main.cpp</code>: The brightness: the average of the gray image, with cv::mean().</p>
+<details><summary>Hint</summary><p>cv::mean() returns a cv::Scalar, one average per channel. gray has one channel: [0].</p>
+</details>
+</li>
+<li><p><code>app/main.cpp</code>: The color in the middle: a cv::Rect of 40 by 40 pixels around the center of the picture, and cv::mean() of that part of bgr.</p>
+<details><summary>Hint</summary><p>cv::Rect(x, y, width, height) starts at its top-left corner. bgr(rect) is a view of that part of the image, not a copy.</p>
+</details>
+</li>
+<li><p><code>app/main.cpp</code>: Mark the edges of gray in edges with cv::Canny(), with the thresholds 50 and 150.</p>
+<details><summary>Hint</summary><p>Canny works on a gray image and writes white (255) where it finds an edge; cv::countNonZero() on the next line counts them.</p>
+</details></li>
+</ol>
+<!-- /exercise-steps --><p>TODO 1 is in the Makefile: until it&#39;s done, the build ends with <code>undefined&nbsp;reference</code> errors for OpenCV, such as <code>cv::Mat::~Mat()</code>. After that the app runs, but every line reads <code>brightness 0 center #000000 (R 0 G 0 B 0) edges 0.0%</code>: until TODOs 2 and 3, OpenCV gets empty images and measures nothing. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/tree/main/lessons/01-opencv/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>

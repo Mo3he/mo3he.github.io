@@ -202,12 +202,23 @@ g_socket_service_start(service);</code></pre></div>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/04-web-ui/exercise
 ./build.sh</code></pre></div>
 <!-- exercise-steps --><ol>
-<li><code>app/manifest.json</code>: In configuration, add a reverseProxy entry with apiPath <code>api</code>, target <code>http://localhost:2300</code> and access <code>admin</code>, so the camera forwards /local/tut_webui/api/... to the app.</li>
-<li><code>app/main.c</code>: Listen on 127.0.0.1, port PORT: add that address to the service with g_socket_listener_add_address() (log the error and return EXIT_FAILURE if it fails), connect on_request to the service&#39;s incoming signal, and start the service.</li>
-<li><code>app/main.c</code>: Answer POST .../click: add one to app-&gt;clicks and send the status, like GET .../status above.</li>
-<li><code>app/html/index.html</code>: Fetch &quot;api/&quot; + path with options, throw an Error if the answer isn&#39;t ok (say its status), and return the answer&#39;s JSON.</li>
+<li><p><code>app/manifest.json</code>: In configuration, add a reverseProxy entry with apiPath <code>api</code>, target <code>http://localhost:2300</code> and access <code>admin</code>, so the camera forwards /local/tut_webui/api/... to the app.</p>
+<details><summary>Hint</summary><p>reverseProxy is a list inside configuration, next to settingPage. Each entry has apiPath, target and access.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Listen on 127.0.0.1, port PORT: add that address to the service with g_socket_listener_add_address() (log the error and return EXIT_FAILURE if it fails), connect on_request to the service&#39;s incoming signal, and start the service.</p>
+<details><summary>Hint</summary><p>The address is 127.0.0.1, the loopback, so only the camera&#39;s own web server can reach the app. g_inet_socket_address_new() turns the address and PORT into a socket address; free both after adding it. The signal is called &quot;incoming&quot;.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Answer POST .../click: add one to app-&gt;clicks and send the status, like GET .../status above.</p>
+<details><summary>Hint</summary><p>GET .../status above already shows how to check the method and the end of the path, and send_status() writes the answer.</p>
+</details>
+</li>
+<li><p><code>app/html/index.html</code>: Fetch &quot;api/&quot; + path with options, throw an Error if the answer isn&#39;t ok (say its status), and return the answer&#39;s JSON.</p>
+<details><summary>Hint</summary><p>fetch() returns a promise: await it. response.ok is false for a 4xx or 5xx answer, and response.json() is a promise too.</p>
+</details></li>
 </ol>
-<!-- /exercise-steps --><p>The app builds with the TODOs still open, but the page only works once all four are done. TODO 1 is in the manifest, so reinstall the app after changing it. Stuck? The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/tree/main/lessons/04-web-ui/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
+<!-- /exercise-steps --><p>The app builds with the TODOs still open, but the page only works once all four are done. TODO 1 is in the manifest, so reinstall the app after changing it. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/tree/main/lessons/04-web-ui/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="../06-ai/">Lesson 6</a> sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven&#39;t done it yet, come back to this section afterwards. The prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>

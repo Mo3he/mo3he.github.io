@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="1, the camera's event system sends an event: an input turns on, the view is tampered with. 2, the app has made each chosen event an OPC UA alarm of the Camera object, and changes it: active, and back. 3, the OPC UA server sends an event for each change, with the alarm's time, severity, message and states. 4, a SCADA system shows the alarm in its list, and the operator acknowledges it, which calls the alarm's Acknowledge method. Once inactive and acknowledged, the alarm leaves the list.">
+  <style>
+    .frame { fill: #eef1f6; stroke: #c9cfd8; stroke-width: 1.5; }
+    .box { fill: #ffffff; stroke: #c9cfd8; stroke-width: 1.5; }
+    .t { fill: #1a1d27; font-weight: 700; font-size: 16px; }
+    .s { fill: #5f6577; font-size: 13.5px; }
+    .k { fill: #5f6577; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+    .c { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    .route-page { stroke: #15803d; fill: none; stroke-width: 2.5; }
+    .route-api { stroke: #2563eb; fill: none; stroke-width: 2.5; }
+    .wire { stroke: #5f6577; fill: none; stroke-width: 2; stroke-dasharray: 7 5; }
+    .page-text { fill: #15803d; font-weight: 600; }
+    .api-text { fill: #2563eb; font-weight: 600; }
+    .head-page { fill: #15803d; }
+    .head-api { fill: #2563eb; }
+  </style>
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="690" height="306" rx="18"/>
+  <text class="k" x="32" y="40">AXIS CAMERA</text>
+  <rect class="box" x="30" y="105" width="150" height="130" rx="12"/>
+  <text class="t" x="105" y="148" text-anchor="middle">Event</text>
+  <text class="t" x="105" y="167" text-anchor="middle">system</text>
+  <text class="s" x="105" y="186" text-anchor="middle">inputs, tampering,</text>
+  <text class="s" x="105" y="203" text-anchor="middle">axevent</text>
+  <rect class="box" x="260" y="105" width="170" height="130" rx="12"/>
+  <text class="t" x="345" y="148" text-anchor="middle">Alarms</text>
+  <text class="s" x="345" y="167" text-anchor="middle">one per event:</text>
+  <text class="s" x="345" y="184" text-anchor="middle">active, acked,</text>
+  <text class="s" x="345" y="201" text-anchor="middle">on the list</text>
+  <rect class="box" x="510" y="105" width="175" height="130" rx="12"/>
+  <text class="t" x="597.5" y="148" text-anchor="middle">OPC UA</text>
+  <text class="t" x="597.5" y="167" text-anchor="middle">server</text>
+  <text class="s" x="597.5" y="186" text-anchor="middle">an event for</text>
+  <text class="s" x="597.5" y="203" text-anchor="middle">each change</text>
+  <rect class="frame" x="740" y="12" width="130" height="306" rx="18"/>
+  <text class="k" x="762" y="40">PLANT</text>
+  <rect class="box" x="755" y="105" width="100" height="130" rx="12"/>
+  <text class="t" x="805" y="157" text-anchor="middle">SCADA</text>
+  <text class="s" x="805" y="176" text-anchor="middle">alarm list,</text>
+  <text class="s" x="805" y="193" text-anchor="middle">plant.sh</text>
+  <path class="route-page" d="M182 170 H258" marker-end="url(#m1)"/>
+  <text class="s page-text" x="220" y="86" text-anchor="middle">1. event</text>
+  <path class="route-page" d="M432 150 H508" marker-end="url(#m1)"/>
+  <text class="s page-text" x="470" y="86" text-anchor="middle">2. change</text>
+  <path class="route-api" d="M687 150 H753" marker-end="url(#m2)"/>
+  <text class="s api-text" x="720" y="86" text-anchor="middle">3. events</text>
+  <path class="route-api" d="M753 200 H687" marker-end="url(#m2)"/>
+  <path class="route-page" d="M508 200 H432" marker-end="url(#m1)"/>
+  <text class="s api-text" x="720" y="262" text-anchor="middle">4. ack</text>
+</svg>

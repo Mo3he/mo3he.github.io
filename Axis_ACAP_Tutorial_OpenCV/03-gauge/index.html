@@ -93,30 +93,30 @@
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop ocv_color
 cd ~/acap/Axis_ACAP_Tutorial_OpenCV/lessons/03-gauge
 ./build.sh
-cam.sh install build/OpenCV_3_Gauge_1_0_2_aarch64.eap
+cam.sh install build/OpenCV_3_Gauge_1_0_3_aarch64.eap
 cam.sh start ocv_gauge</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=ocv_color&quot;
 cd ~/acap/Axis_ACAP_Tutorial_OpenCV/lessons/03-gauge
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/OpenCV_3_Gauge_1_0_2_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/OpenCV_3_Gauge_1_0_3_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ocv_gauge&quot;</code></pre></div>
-</div></div><p>Point the camera at a gauge. No gauge at hand? Show one on a phone or tablet: search for a picture of a pressure gauge, or draw one. A plain gauge with a dark needle on a light dial works best, and it should fill at least a third of the picture&#39;s height. If it&#39;s small in the picture, make a <strong>view area</strong> around it in the camera (<strong>Video -&gt; View areas</strong>), and set <code>Camera</code> to that view area&#39;s number, such as <code>2</code>: the app and the page then use the zoomed-in view.</p>
+</div></div><p>Point the camera at a gauge. No gauge at hand? Show the Industrial track&#39;s <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_Industrial/panel/">control panel</a> on a phone or tablet: its gauge reads 0 to 10 bar, and its controls move the needle. Or search for a picture of a pressure gauge, or draw one. A plain gauge with a dark needle on a light dial works best, and it should fill at least a third of the picture&#39;s height. If it&#39;s small in the picture, make a <strong>view area</strong> around it in the camera (<strong>Video -&gt; View areas</strong>), and set <code>Camera</code> to that view area&#39;s number, such as <code>2</code>: the app and the page then use the zoomed-in view.</p>
 <p>Open the settings page (<strong>Apps</strong> -&gt; <strong>OpenCV 3 Gauge</strong> -&gt; <strong>Open</strong>), click the center, the lowest mark and the highest mark, fill in the values, and press <strong>Save</strong>.</p>
-<figure><img src="images/page.webp?v=e55c2ad436" alt="The settings page: the three points clicked on a gauge, shown on a laptop screen in front of the camera" loading="lazy"></figure>
+<figure><img src="images/page.webp?v=64d3281ed4" alt="The settings page: the three points, Center, Min and Max, clicked on the gauge of the Industrial track&#39;s control panel, shown on a screen in front of the camera, with the values 0, 10 and 8, and the log reading 1.93" loading="lazy"></figure>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
-<p>We tested it with a gauge from 0 to 10 bar, shown on a laptop screen in front of the camera, with <code>MinValue</code> 0, <code>MaxValue</code> 10 and <code>AlarmAbove</code> 8. With the needle at 2, then at 8.5:</p>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Needle at 19.7% of the scale: value 1.97 (alarm above 8)
-Needle at 19.7% of the scale: value 1.97 (alarm above 8)
-Needle at 85.0% of the scale: value 8.50 (alarm above 8)
-Needle at 85.0% of the scale: value 8.50 (alarm above 8)
-Event: the value is above 8</code></pre></div>
-<p>At 5 it read 5.09, and at 4.7, in the picture above, 4.79. If no needle is found, the log says so, with how dark the best ray was:</p>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>No needle found (best ray 43% dark): check the three points</code></pre></div>
+<p>We tested it with the gauge of the control panel, 0 to 10 bar, on a screen in front of an AXIS P1465-LE, with <code>MinValue</code> 0, <code>MaxValue</code> 10 and <code>AlarmAbove</code> 8. With the needle at 2, as in the picture above, then at 8.5:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Needle at 19.3% of the scale: value 1.93 (alarm above 8)
+Needle at 19.3% of the scale: value 1.93 (alarm above 8)
+Needle at 85.9% of the scale: value 8.59 (alarm above 8)
+Event: the value is above 8
+Needle at 85.9% of the scale: value 8.59 (alarm above 8)</code></pre></div>
+<p>At 5 it read 5.11. If no needle is found, the log says so, with how dark the best ray was. With the gauge taken off the panel (<strong>Stack light</strong> in its controls):</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>No needle found (best ray 0% dark): check the three points</code></pre></div>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
-<p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/blob/main/lessons/03-gauge/app/main.cpp" target="_blank" rel="noopener"><code>app/main.cpp</code></a>. The settings page, settings and the event work as in lesson 2. The new part is <code>read_gauge()</code>.</p>
+<p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/blob/main/lessons/03-gauge/app/main.cpp" target="_blank" rel="noopener"><code>app/main.cpp</code></a>. The settings page, settings and the event work as in lesson 2: the camera tells the app when a setting changes. The new part is <code>read_gauge()</code>.</p>
 <figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="How the app finds the needle. 1: it cuts the gauge out of the gray picture and blurs it a little. 2: adaptiveThreshold marks the parts that are darker than their surroundings: the needle, the hub, the marks and the numbers. 3: it walks from the lowest to the highest mark and counts the dark points on a ray from the center at each angle. The ray that is dark nearly all the way is the needle; its angle gives the value.">
   
   <rect class="frame" x="1" y="1" width="878" height="328" rx="14"/>
@@ -216,6 +216,7 @@ value = config.min_value + fraction * (config.max_value - config.min_value);</co
 <li><strong>Light needle.</strong> Some gauges have a light needle on a dark dial. Add a setting that uses <code>THRESH_BINARY</code> instead of <code>THRESH_BINARY_INV</code>.</li>
 <li><strong>Too low, too.</strong> Add an <code>AlarmBelow</code> setting, and a second event.</li>
 <li><strong>Send it.</strong> The event carries the value. Send it to an MQTT broker with the camera&#39;s MQTT client, as in <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_IoT/01-events-mqtt/">IoT lesson 1</a>.</li>
+<li><strong>See what the app sees.</strong> When no needle is found, it helps to look at the <code>dark</code> picture from step 2. Add the <code>imgcodecs</code> module to <code>BUILD_LIST</code> in the Dockerfile, with <code>WITH_WEBP=ON</code>, and save it with <code>cv::imwrite(&quot;/usr/local/packages/ocv_gauge/html/dark.webp&quot;, dark)</code> now and then. The camera serves the app&#39;s <code>html</code> folder, so the picture is at <code>http://&lt;camera address&gt;/local/ocv_gauge/dark.webp</code>. Axis&#39;s gauge reader, below, saves its steps for the same reason.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>

@@ -140,12 +140,12 @@
 <p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/03-detect
 ./build.sh
-cam.sh install build/CV_3_Detect_1_0_2_aarch64.eap
+cam.sh install build/CV_3_Detect_1_0_3_aarch64.eap
 cam.sh start cv_detect
 cam.sh follow cv_detect</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/03-detect
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/CV_3_Detect_1_0_2_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/CV_3_Detect_1_0_3_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=cv_detect&quot;
@@ -166,9 +166,7 @@ cv_detect[3208114]: [12.2 ms] 3 objects: couch 67% at x 0.12-0.68 y 0.27-0.59; b
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set cv_detect MinConfidence 30</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.cv_detect.MinConfidence=30</code></pre></div>
-</div></div><div class="callout note"><strong>Note</strong><p>The app reads its settings in its frame loop. Right after it starts, the first change can take up to a minute to show; after that, changes show within a few seconds.</p>
-</div>
-<p>Lower values show more objects, including more mistakes. Higher values show fewer, more certain ones.</p>
+</div></div><p>Lower values show more objects, including more mistakes. Higher values show fewer, more certain ones.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/03-detect/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. Loading the model and the frame loop are the same as in lesson 2.</p>
 <h3 id="1-yuv-frames-at-the-models-size"><a class="anchor" href="#1-yuv-frames-at-the-models-size" aria-hidden="true">#</a>1. YUV frames at the model&#39;s size</h3>
@@ -200,7 +198,10 @@ for (size_t i = 0; i &lt; count; i++) {
     ...
 }</code></pre></div>
 <p>Unlike lesson 2&#39;s model, this one returns ordinary floating-point numbers: its last layer turns the quantized values back into real scores and coordinates.</p>
-<p><code>MinConfidence</code> is a parameter (<a href="https://mo3he.github.io/Axis_ACAP_Tutorials/02-parameters/">Foundations lesson 2</a>). The app reads it once a second, so a change takes effect without a restart.</p>
+<p><code>MinConfidence</code> is a parameter (<a href="https://mo3he.github.io/Axis_ACAP_Tutorials/02-parameters/">Foundations lesson 2</a>). The app reads it once, at the start, and asks the camera to call <code>on_min_confidence()</code> when it changes, so a change takes effect within a second, without a restart:</p>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>while (g_main_context_iteration(NULL, FALSE)) {
+}</code></pre></div>
+<p>The camera&#39;s call comes through GLib&#39;s main loop. The Foundations apps run that loop, but this app spends its time in its own frame loop, waiting for frames, so after each frame it lets GLib do whatever is waiting. Why not ask the camera for the setting each second, with <code>ax_parameter_get</code>? We tried: right after several settings were saved at once, the camera took a whole minute to answer, and the app looked at no frames meanwhile.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>Count people.</strong> Log only <code>person</code> detections, and how many there are.</li>

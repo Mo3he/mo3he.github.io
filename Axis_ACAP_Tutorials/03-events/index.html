@@ -231,14 +231,31 @@ for (gint door = 1; door &lt;= 2; door++) {
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/03-events/exercise
 ./build.sh</code></pre></div>
 <!-- exercise-steps --><ol>
-<li><code>app/Makefile</code>: Add axevent to the libraries the app uses.</li>
-<li><code>app/main.c</code>: Add the event&#39;s own name as topic2 in the tnsaxis namespace, like topic1 above, with label as its nice name.</li>
-<li><code>app/main.c</code>: Declare the stateful Switch event: new_topic(&quot;Switch&quot;, &quot;Switch&quot;), a bool field active (FALSE to start) marked as data, then declare() it as not stateless into app.switch_id.</li>
-<li><code>app/main.c</code>: Declare the stateless Heartbeat event the same way, with an int field count (0 to start) marked as data, into app.heartbeat_id.</li>
-<li><code>app/main.c</code>: Make an AXEvent from values with ax_event_new2() and send it with ax_event_handler_send_event(). Log a warning if that fails, then free the event.</li>
-<li><code>app/main.c</code>: Put active in the set as the bool field active and send it with send(app, app-&gt;switch_id, set).</li>
+<li><p><code>app/Makefile</code>: Add axevent to the libraries the app uses.</p>
+<details><summary>Hint</summary><p>The event library&#39;s pkg-config name is <code>axevent</code>.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Add the event&#39;s own name as topic2 in the tnsaxis namespace, like topic1 above, with label as its nice name.</p>
+<details><summary>Hint</summary><p>topic1 above shows both calls: ax_event_key_value_set_add_key_value() for the value and ax_event_key_value_set_add_nice_names() for the label.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Declare the stateful Switch event: new_topic(&quot;Switch&quot;, &quot;Switch&quot;), a bool field active (FALSE to start) marked as data, then declare() it as not stateless into app.switch_id.</p>
+<details><summary>Hint</summary><p>The field&#39;s value is a pointer to a gboolean. ax_event_key_value_set_mark_as_data() makes active the event&#39;s data, which is what makes it the state. declare() takes FALSE for &quot;not stateless&quot;.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Declare the stateless Heartbeat event the same way, with an int field count (0 to start) marked as data, into app.heartbeat_id.</p>
+<details><summary>Hint</summary><p>The same steps as Switch, with a gint and AX_VALUE_TYPE_INT, and TRUE for stateless. Reuse set: declare() frees the previous one.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Make an AXEvent from values with ax_event_new2() and send it with ax_event_handler_send_event(). Log a warning if that fails, then free the event.</p>
+<details><summary>Hint</summary><p>ax_event_new2() takes the key-value set and a timestamp; NULL means now. ax_event_free() frees the event, sent or not.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Put active in the set as the bool field active and send it with send(app, app-&gt;switch_id, set).</p>
+<details><summary>Hint</summary><p>Add the field as in the declaration: a pointer to active, AX_VALUE_TYPE_BOOL. send() frees the set.</p>
+</details></li>
 </ol>
-<!-- /exercise-steps --><p>TODO 1 is in the Makefile: until it&#39;s done, the build ends with <code>undefined reference to &#39;ax_event_key_value_set_new&#39;</code>. The header is found, but the library isn&#39;t linked: the error you&#39;d get in your own app if you forgot it. Stuck? The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/tree/main/lessons/03-events/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
+<!-- /exercise-steps --><p>TODO 1 is in the Makefile: until it&#39;s done, the build ends with <code>undefined reference to &#39;ax_event_key_value_set_new&#39;</code>. The header is found, but the library isn&#39;t linked: the error you&#39;d get in your own app if you forgot it. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/tree/main/lessons/03-events/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="../06-ai/">Lesson 6</a> sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven&#39;t done it yet, come back to this section afterwards. The prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en" style="--hue:15">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Modbus TCP server | Industrial</title>
+  <meta name="description" content="Make the camera a Modbus device a PLC can read. It serves its temperature, load and uptime as registers, takes a temperature limit back, and sends a camera event above it.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/01-modbus-server/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/01-modbus-server/">
+  <meta property="og:title" content="A Modbus TCP server | Industrial">
+  <meta property="og:description" content="Make the camera a Modbus device a PLC can read. It serves its temperature, load and uptime as registers, takes a temperature limit back, and sends a camera event above it.">
+  <meta property="og:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/01-modbus-server/images/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/01-modbus-server/images/og-image.jpg">
+  <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=9826775b06">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="../">&larr; Industrial</a>
+    <div class="links">
+      <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="lesson-hero">
+    <div class="kicker"><span class="k">Industrial &middot; Lesson 1</span></div>
+    <h1>A Modbus TCP server</h1>
+    <p>Make the camera a Modbus device a PLC can read. It serves its temperature, load and uptime as registers, takes a temperature limit back, and sends a camera event above it.</p>
+    <div class="facts"><span>&#9201; 45 to 90 minutes</span><span>Needs: Foundations lessons 0 to 3</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/tree/main/lessons/01-modbus-server" target="_blank" rel="noopener">Code on GitHub</a></div>
+  </header>
+  </div></div>
+  <main class="wrap lesson">
+    <aside class="lesson-nav" aria-label="Lessons">
+      <a class="track-home" href=".././">Industrial</a>
+      <ol><li class="current"><a href="../01-modbus-server/" aria-current="page"><span class="num">1</span>A Modbus TCP server</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#read-it-like-a-plc">Read it like a PLC</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-yourself">Build it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-modbus-client/"><span class="num">2</span>A Modbus client</a></li><li><a href="../03-opcua-server/"><span class="num">3</span>An OPC UA server</a></li><li><a href="../04-stack-light/"><span class="num">4</span>A stack light over OPC UA</a></li><li><a href="../05-gauge/"><span class="num">5</span>A gauge over OPC UA</a></li><li><a href="../06-alarms/"><span class="num">6</span>Camera alarms over Modbus</a></li><li><a href="../07-opcua-alarms/"><span class="num">7</span>Camera alarms over OPC UA</a></li></ol>
+    </aside>
+    <article class="prose">
+<h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
+<ul>
+<li>What <strong>Modbus</strong> is: registers, coils, addresses and function codes, and what a request looks like on the wire</li>
+<li>How to write a small <strong>Modbus TCP server</strong> yourself, with GLib&#39;s socket service and one thread per client</li>
+<li>How to share data safely between those threads and the main loop</li>
+<li>How a PLC can <strong>change a setting</strong> of your app, and how the camera then acts on it with an event</li>
+</ul>
+<h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
+<p>Factories, water plants and buildings are run by <strong>PLCs</strong> (programmable logic controllers) and <strong>SCADA</strong> systems. Most of them speak <strong>Modbus</strong>, a protocol from 1979 that is still everywhere because it&#39;s so simple: a device has numbered <strong>registers</strong>, and a client asks for them by number. Modbus TCP is the same over a network, on port 502.</p>
+<table>
+<thead>
+<tr>
+<th>Modbus has</th>
+<th>It holds</th>
+<th>A client may</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Input registers</strong></td>
+<td>16-bit numbers: measurements</td>
+<td>Read them (function 4)</td>
+</tr>
+<tr>
+<td><strong>Holding registers</strong></td>
+<td>16-bit numbers: settings</td>
+<td>Read (3) and write them (6, 16)</td>
+</tr>
+<tr>
+<td><strong>Discrete inputs</strong></td>
+<td>Single bits: states</td>
+<td>Read them (2)</td>
+</tr>
+<tr>
+<td><strong>Coils</strong></td>
+<td>Single bits: outputs to switch</td>
+<td>Read (1) and write them (5, 15)</td>
+</tr>
+</tbody></table>
+<p>There are no names, types or units on the wire, only numbers at addresses. What each address means is agreed in a <strong>register map</strong>, the table every Modbus device comes with. This app&#39;s map:</p>
+<table>
+<thead>
+<tr>
+<th>Address</th>
+<th>Type</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>Input register</td>
+<td>Chip temperature in tenths of a degree: <code>523</code> is 52.3 °C</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Input register</td>
+<td>CPU load, the 1-minute average, in hundredths: <code>140</code> is 1.40</td>
+</tr>
+<tr>
+<td>2 and 3</td>
+<td>Input registers</td>
+<td>Uptime in seconds, 32 bits: the high 16 bits, then the low 16</td>
+</tr>
+<tr>
+<td>0</td>
+<td>Holding register</td>
+<td><code>TooHotAbove</code>, the temperature limit in whole °C</td>
+</tr>
+<tr>
+<td>0</td>
+<td>Discrete input</td>
+<td>Too hot: the temperature is above the limit</td>
+</tr>
+</tbody></table>
+<p>Above the limit, the app also sends a stateful camera event, <strong>Too hot</strong>, so camera rules can act on it like any other event (Foundations lesson 3). A PLC can read the temperature, change the limit, and see the result, all in Modbus.</p>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 320" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="1, a PLC, a SCADA system or plant.sh on your computer sends a Modbus request to the camera's port 1502 and gets an answer. 2, inside the camera, the app, ind_modbus, serves each client on its own thread and reads or writes the registers: input registers 0 to 3, holding register 0 and discrete input 0. 3, once a second the app reads the temperature, load and uptime from /sys and /proc into the input registers. 4, a write to holding register 0 is saved as the TooHotAbove setting. 5, above that limit, the Too hot event switches on, for camera rules.">
+  
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="165" height="296" rx="18"/>
+  <text class="k" x="32" y="40">YOUR COMPUTER</text>
+  <rect class="box" x="30" y="110" width="125" height="100" rx="12"/>
+  <text class="t" x="92.5" y="138" text-anchor="middle">PLC or</text>
+  <text class="t" x="92.5" y="157" text-anchor="middle">SCADA</text>
+  <text class="s" x="92.5" y="176" text-anchor="middle">plant.sh read,</text>
+  <text class="s" x="92.5" y="193" text-anchor="middle">plant.sh write</text>
+  <rect class="frame" x="260" y="12" width="610" height="296" rx="18"/>
+  <text class="k" x="282" y="40">AXIS CAMERA</text>
+  <rect class="box" x="280" y="105" width="140" height="110" rx="12"/>
+  <text class="t" x="350" y="129" text-anchor="middle">Modbus server</text>
+  <text class="s c" x="350" y="148" text-anchor="middle">ind_modbus</text>
+  <text class="s" x="350" y="166" text-anchor="middle">port 1502,</text>
+  <text class="s" x="350" y="183" text-anchor="middle">a thread</text>
+  <text class="s" x="350" y="200" text-anchor="middle">per client</text>
+  <rect class="box" x="490" y="95" width="140" height="130" rx="12"/>
+  <text class="t" x="560" y="138" text-anchor="middle">Registers</text>
+  <text class="s" x="560" y="157" text-anchor="middle">input 0 to 3</text>
+  <text class="s" x="560" y="174" text-anchor="middle">holding 0</text>
+  <text class="s" x="560" y="191" text-anchor="middle">discrete 0</text>
+  <rect class="box" x="700" y="45" width="155" height="70" rx="12"/>
+  <text class="t" x="777.5" y="76" text-anchor="middle">Readings</text>
+  <text class="s" x="777.5" y="95" text-anchor="middle">/sys and /proc</text>
+  <rect class="box" x="700" y="135" width="155" height="60" rx="12"/>
+  <text class="t" x="777.5" y="161" text-anchor="middle">Setting</text>
+  <text class="s" x="777.5" y="180" text-anchor="middle">TooHotAbove</text>
+  <rect class="box" x="700" y="215" width="155" height="70" rx="12"/>
+  <text class="t" x="777.5" y="246" text-anchor="middle">Event</text>
+  <text class="s" x="777.5" y="265" text-anchor="middle">Too hot, for rules</text>
+  <path class="route-api" d="M157 160 H278" marker-start="url(#m2)" marker-end="url(#m2)"/>
+  <text class="s api-text" x="218" y="128" text-anchor="middle">1. request,</text>
+  <text class="s api-text" x="218" y="145" text-anchor="middle">answer</text>
+  <path class="route-page" d="M422 160 H488" marker-start="url(#m1)" marker-end="url(#m1)"/>
+  <text class="s page-text" x="455" y="128" text-anchor="middle">2. read,</text>
+  <text class="s page-text" x="455" y="145" text-anchor="middle">write</text>
+  <path class="route-page" d="M698 80 H662 V110 H632" marker-end="url(#m1)"/>
+  <text class="s page-text" x="692" y="68" text-anchor="end">3. every second</text>
+  <path class="route-page" d="M632 165 H698" marker-end="url(#m1)"/>
+  <text class="s page-text" x="665" y="155" text-anchor="middle">4. saved</text>
+  <path class="route-page" d="M632 205 H662 V250 H698" marker-end="url(#m1)"/>
+  <text class="s page-text" x="654" y="262" text-anchor="end">5. over</text>
+  <text class="s page-text" x="654" y="279" text-anchor="end">the limit</text>
+</svg>
+</figure>
+<h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<p>This track builds on the <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/">ACAP Foundations</a>: do lessons 0 to 3 there first. They set up Docker or Podman, <code>camera.env</code> and <code>cam.sh</code>, and teach settings and events.</p>
+<p>Open a terminal and load your camera settings, so <code>cam.sh</code> works:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code></pre></div>
+<p>Then get this track&#39;s code next to the Foundations, in <code>~/acap</code>, and build the lesson:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap
+git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial.git
+cd Axis_ACAP_Tutorial_Industrial/lessons/01-modbus-server
+./build.sh
+cam.sh install build/Industrial_1_Modbus_server_1_0_0_aarch64.eap
+cam.sh start ind_modbus
+cam.sh follow ind_modbus</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap
+git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial.git
+cd Axis_ACAP_Tutorial_Industrial/lessons/01-modbus-server
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Industrial_1_Modbus_server_1_0_0_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ind_modbus&quot;
+# cam.sh follow repeats this every 2 seconds and prints only new lines
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ind_modbus</code></pre></div>
+</div></div><h2 id="read-it-like-a-plc"><a class="anchor" href="#read-it-like-a-plc" aria-hidden="true">#</a>Read it like a PLC</h2>
+<p>You don&#39;t need a PLC. <code>tools/plant.sh</code> plays one: it runs a Modbus client in a container, with the Docker or Podman you already have, so there&#39;s nothing else to install. The first run builds its image, which takes a minute. In a second terminal (load <code>camera.env</code> there too):</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Industrial
+tools/plant.sh read</code></pre></div>
+<p>It reads all the registers once a second, and shows both what&#39;s on the wire and what it means:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>input registers [520, 43, 1, 52891]  holding [69]  discrete [0]  -&gt;  52.0 °C, load 0.43, up 118427 s, too hot above 69 °C: no</code></pre></div>
+<p>Stop it with Ctrl+C. Now be the PLC that changes the limit. Set it a few degrees below the temperature it read, here 47, and the camera is too hot:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tools/plant.sh write 47
+tools/plant.sh write 70</code></pre></div>
+<p>Any Modbus TCP client works the same way, such as the one in your PLC&#39;s programming tool or a free one on your computer. Give it the camera&#39;s address, port <strong>1502</strong> and unit ID 1. Some tools number registers from 1 instead of 0, or as 30001 and 40001: in those, the app&#39;s input register 0 is 1 or 30001.</p>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_modbus[432648]: Modbus TCP server on port 1502
+ind_modbus[432648]: Too hot above 70 °C
+ind_modbus[432648]: 192.168.1.1 connected
+ind_modbus[432648]: TooHotAbove set to 47 °C by 192.168.1.1
+ind_modbus[432648]: Too hot is now ON (52.0 °C)
+ind_modbus[432648]: TooHotAbove set to 70 °C by 192.168.1.1
+ind_modbus[432648]: Too hot is now OFF (52.0 °C)
+ind_modbus[432648]: 192.168.1.1 disconnected</code></pre></div>
+<p>The address is your computer&#39;s, as the camera sees it. The limit also shows on the app&#39;s settings page, under <strong>Apps</strong>, because a write from Modbus <em>is</em> the setting. To use the event, make a rule as in <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>, with <strong>Industrial 1 Modbus server: Too hot</strong> as its condition.</p>
+<p>Cameras without a chip temperature sensor, such as the AXIS M3098-LV and the AXIS D6310, read 0 °C, so they&#39;re never too hot.</p>
+<h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
+<p>The app is <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/01-modbus-server/app/main.cpp" target="_blank" rel="noopener"><code>app/main.cpp</code></a>, in C++17. It uses GLib and the ACAP libraries the same way the C lessons do, and a few C++ tools where they make the code shorter: a small class with a lock, and <code>std::vector</code> for the bytes.</p>
+<h3 id="1-a-request-on-the-wire"><a class="anchor" href="#1-a-request-on-the-wire" aria-hidden="true">#</a>1. A request on the wire</h3>
+<p>Every Modbus TCP request is a 7-byte header, the <strong>MBAP header</strong>, then the request itself, the <strong>PDU</strong>. This is <code>plant.sh</code> asking for input registers 0 to 3, and the camera&#39;s answer, as captured from the camera:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>request  00 01 00 00 00 06 01 04 00 00 00 04
+reply    00 01 00 00 00 0b 01 04 08 02 08 00 c3 00 01 cf 35</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Bytes</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>00&nbsp;01</code></td>
+<td>Transaction ID: the client&#39;s number for this request; the answer repeats it</td>
+</tr>
+<tr>
+<td><code>00&nbsp;00</code></td>
+<td>Protocol ID: always 0 for Modbus</td>
+</tr>
+<tr>
+<td><code>00&nbsp;06</code>, <code>00&nbsp;0b</code></td>
+<td>Length of what follows: 6 bytes in the request, 11 in the answer</td>
+</tr>
+<tr>
+<td><code>01</code></td>
+<td>Unit ID: which device behind a gateway; a camera answers to any</td>
+</tr>
+<tr>
+<td><code>04</code></td>
+<td>Function 4: read input registers</td>
+</tr>
+<tr>
+<td><code>00&nbsp;00&nbsp;00&nbsp;04</code></td>
+<td>Start at address 0, read 4 registers</td>
+</tr>
+<tr>
+<td><code>08</code></td>
+<td>The answer has 8 bytes of data</td>
+</tr>
+<tr>
+<td><code>02&nbsp;08&nbsp;00&nbsp;c3&nbsp;00&nbsp;01&nbsp;cf&nbsp;35</code></td>
+<td>520 (52.0 °C), 195 (load 1.95), then 1 and 53045: uptime 1 × 65536 + 53045 = 118581 s</td>
+</tr>
+</tbody></table>
+<p>All numbers are <strong>big-endian</strong>: the high byte first. The app reads them with <code>get16()</code>:</p>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>static uint16_t get16(const uint8_t* p) {
+    return static_cast&lt;uint16_t&gt;(p[0] &lt;&lt; 8 | p[1]);
+}</code></pre></div>
+<h3 id="2-one-thread-per-client"><a class="anchor" href="#2-one-thread-per-client" aria-hidden="true">#</a>2. One thread per client</h3>
+<p>A PLC connects once and keeps asking, every second or faster, sometimes for hours. GLib&#39;s <code>GThreadedSocketService</code> gives each connection its own thread, so a slow client never holds up the others:</p>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>app.service = g_threaded_socket_service_new(MAX_CLIENTS);
+g_socket_listener_add_inet_port(G_SOCKET_LISTENER(app.service), port, nullptr, &amp;error);
+g_signal_connect(app.service, &quot;run&quot;, G_CALLBACK(on_client), &amp;app);</code></pre></div>
+<p><code>on_client()</code> runs on that thread: it reads a header and a request, answers, and repeats until the client hangs up. It may block while it waits, because it&#39;s not the main loop. After <code>IDLE_TIMEOUT_S</code> (60 seconds) of silence, <code>g_socket_set_timeout()</code> makes the read fail, and the app hangs up, so a client that went away doesn&#39;t keep one of the <code>MAX_CLIENTS</code> (4) places forever.</p>
+<h3 id="3-sharing-the-registers"><a class="anchor" href="#3-sharing-the-registers" aria-hidden="true">#</a>3. Sharing the registers</h3>
+<p>The main loop writes the readings once a second; the client threads read them at the same moment. Without care, a client could read the temperature from one second and the load from the next, or worse. The <code>Registers</code> class keeps them behind a mutex:</p>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Values get() const {
+    std::lock_guard&lt;std::mutex&gt; lock(mutex_);
+    return values_;
+}</code></pre></div>
+<p><code>std::lock_guard</code> locks the mutex and unlocks it when the function returns, however it returns. <code>get()</code> hands back a <strong>copy</strong>, so a client thread answers from one consistent set of values and never holds the lock while it talks to the network.</p>
+<h3 id="4-answering-and-saying-no"><a class="anchor" href="#4-answering-and-saying-no" aria-hidden="true">#</a>4. Answering, and saying no</h3>
+<p><code>answer()</code> handles one request. For a read it checks the count and the address range, then packs the values; for a write it checks the value too. Anything it can&#39;t do gets a Modbus <strong>exception</strong>: the function code with its top bit set, and a reason:</p>
+<table>
+<thead>
+<tr>
+<th>Exception</th>
+<th>When</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1, illegal function</td>
+<td>The app doesn&#39;t support the function</td>
+<td>Reading coils (function 1): this app has none</td>
+</tr>
+<tr>
+<td>2, illegal data address</td>
+<td>The address isn&#39;t in the register map</td>
+<td>Input register 3 and 4: there are only 0 to 3</td>
+</tr>
+<tr>
+<td>3, illegal data value</td>
+<td>The count or the value is wrong</td>
+<td>Writing 999 °C to <code>TooHotAbove</code></td>
+</tr>
+</tbody></table>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>request  00 02 00 00 00 06 01 04 00 03 00 02
+reply    00 02 00 00 00 03 01 84 02</code></pre></div>
+<p><code>84</code> is function 4 with the top bit set, and <code>02</code> the reason. A real PLC shows that as a fault on the device, which is much better than an answer with made-up numbers.</p>
+<h3 id="5-a-write-becomes-a-setting"><a class="anchor" href="#5-a-write-becomes-a-setting" aria-hidden="true">#</a>5. A write becomes a setting</h3>
+<p><code>TooHotAbove</code> is both holding register 0 and an app setting. When a PLC writes it, the client thread stores the new value in the registers at once, but saving the setting belongs to the main loop, like everything that touches the camera&#39;s settings (Foundations lesson 2). <code>g_idle_add()</code> hands the job over:</p>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>app.registers.set_too_hot_above(value);
+g_idle_add(save_too_hot_above, new std::pair&lt;App*, std::string&gt;(&amp;app, client));</code></pre></div>
+<p>Saving the setting calls the app&#39;s own change callback, as a change from the web page would, so there&#39;s one path for every change, wherever it came from. The value survives a restart, and the web page shows what the PLC set.</p>
+<h3 id="6-port-1502-not-502"><a class="anchor" href="#6-port-1502-not-502" aria-hidden="true">#</a>6. Port 1502, not 502</h3>
+<p>Modbus TCP&#39;s own port is 502. Ports below 1024 are for programs that run as root, and ACAP apps don&#39;t, so the app listens on <strong>1502</strong> by default. Most PLCs and SCADA systems let you set the port per device. If yours can&#39;t, a small gateway or a port forward in the network does it. Change <code>Port</code> in the settings, and the app moves to the new port at once, without a restart: <code>listen_on()</code> closes the old listener and opens a new one.</p>
+<h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
+<ol>
+<li><strong>More registers.</strong> Add input register 4: free memory in MB, from <code>/proc/meminfo</code>. Update the register map in the comment at the top, and read it with <code>plant.sh</code> (it reads 4 registers; change <code>count</code>).</li>
+<li><strong>A real output.</strong> Add coil 0 that switches the camera&#39;s output port, with function 5. Inputs and outputs <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_IO/02-drive-output/">lesson 2</a> shows the VAPIX request.</li>
+<li><strong>A float.</strong> Many devices send a temperature as a 32-bit float in two registers. Add input registers 5 and 6 with the temperature as an IEEE 754 float, and decode it on the PLC side. Which order do the two halves go in? (There&#39;s no standard: that&#39;s why PLC tools have a &quot;swap words&quot; option.)</li>
+<li><strong>Five clients.</strong> Start <code>plant.sh&nbsp;read</code> in five terminals. What does the fifth one do, and when does it start?</li>
+</ol>
+<h2 id="build-it-yourself"><a class="anchor" href="#build-it-yourself" aria-hidden="true">#</a>Build it yourself</h2>
+<p>Would you rather write the code than read it? The <code>exercise</code> folder is this lesson&#39;s app with the important pieces taken out, and a <code>TODO</code> comment where each one was. Fill them in, with <em>How the code works</em> above as your guide, then build and install it as before:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/01-modbus-server/exercise
+./build.sh</code></pre></div>
+<!-- exercise-steps --><ol>
+<li><p><code>app/main.cpp</code>: Fill the four input registers, as in the register map at the top: the temperature in tenths of a degree, the load in hundredths, then the uptime&#39;s high 16 bits and its low 16 bits. Round with + 0.5.</p>
+<details><summary>Hint</summary><p>Each register holds 16 bits, so the 32-bit uptime takes two: <code>&gt;&gt;&nbsp;16</code> gives the high half and <code>&amp;&nbsp;0xffff</code> the low one. Cast each value to uint16_t.</p>
+</details>
+</li>
+<li><p><code>app/main.cpp</code>: Return the 16-bit number at p. Modbus is big-endian: p[0] is the high byte, p[1] the low byte.</p>
+<details><summary>Hint</summary><p>Shift the high byte left by 8 and combine it with the low byte using <code>|</code>.</p>
+</details>
+</li>
+<li><p><code>app/main.cpp</code>: Append value to out as two bytes, high byte first.</p>
+<details><summary>Hint</summary><p>push_back() adds one byte; <code>&gt;&gt;&nbsp;8</code> gives the high byte and <code>&amp;&nbsp;0xff</code> the low one.</p>
+</details>
+</li>
+<li><p><code>app/main.cpp</code>: Refuse a request that reaches past the last address (start + count more than size) with exception 2, ILLEGAL_ADDRESS.</p>
+<details><summary>Hint</summary><p>start and count come from the request; size is how many registers or inputs this table has. fail() builds the exception reply.</p>
+</details>
+</li>
+<li><p><code>app/main.cpp</code>: Refuse a limit above 150 °C, the setting&#39;s range, with exception 3, ILLEGAL_VALUE.</p>
+<details><summary>Hint</summary><p>The limit is in whole degrees in the request. Check it before you store it, so a refused write changes nothing.</p>
+</details>
+</li>
+<li><p><code>app/main.cpp</code>: Start the answer with its 7-byte header: the request&#39;s transaction id (header[0] and header[1]), the protocol id 0 (two bytes), the length of what follows (the unit id and the reply) with put16(), and the unit id, header[6].</p>
+<details><summary>Hint</summary><p>The length counts the bytes after it: one for the unit id plus the reply. Put the two zero bytes of the protocol id in when you make the vector, then use put16() for the length and push_back() for the unit id.</p>
+</details></li>
+</ol>
+<!-- /exercise-steps --><p>With the TODOs open, the exercise builds, with warnings such as <code>unused&nbsp;parameter&nbsp;&#39;p&#39;</code> that point at them. The app starts, but answers no PLC: until TODO 2, <code>get16()</code> reads every length as 0, so the app logs <code>sent something that isn&#39;t Modbus TCP; hanging up</code>, and <code>plant.sh&nbsp;read</code> says the connection ended. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/tree/main/lessons/01-modbus-server/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how lessons/01-modbus-server/app/main.cpp reads one Modbus TCP request from the socket, and why the registers are behind a mutex.</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/01-modbus-server, add input register 4: free memory in MB, read from /proc/meminfo (MemAvailable). Update the register map comment and the address check, then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>The address check for function 4 allows 5 registers now, and reading 6 still gets exception 2.</li>
+<li>The memory is read on the main loop, in <code>on_tick()</code>, not in the client thread.</li>
+<li><code>tools/plant.sh&nbsp;read</code> still works: it reads only registers 0 to 3.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>plant.sh shows this error:
+&lt;paste the lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot&#39;s first build failed: it made the register array five long but not the function that stores it, and fixed that from the compiler&#39;s error. On our camera register 4 read <code>422</code> (MB), and asking for 6 registers still got exception 2.</p>
+</div>
+<h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
+<details>
+<summary><code>Could not connect to ... Is the app running, and is the port right?</code></summary><p>Check that the app runs (<code>cam.sh&nbsp;list</code> shows it as running) and that its log says <code>Modbus TCP server on port 1502</code>. If you changed <code>Port</code>, give <code>plant.sh</code> the new one: <code>tools/plant.sh&nbsp;read&nbsp;1503</code>. A firewall between your computer and the camera can also block the port.</p>
+</details><details>
+<summary><code>Could not listen on port 1502</code></summary><p>The rest of the line says why. <code>Address&nbsp;already&nbsp;in&nbsp;use</code> means something else on the device already uses the port: another app, or the device itself: on our AXIS D6310 Air Quality Sensor, port 1502 was taken. The app keeps running without a server; set <code>Port</code> to another number, from 1024 up, such as 1503, and it starts listening at once.</p>
+</details><details>
+<summary>A Modbus tool says "illegal data address"</summary><p>The tool probably numbers registers from 1. Ask for register 1 (or 30001) to get the app&#39;s input register 0, or switch the tool to addresses from 0.</p>
+</details><details>
+<summary>The temperature reads 0 °C</summary><p>The camera has no chip temperature sensor that the app can read. The load and uptime still work.</p>
+</details><details>
+<summary>The client is cut off after a minute</summary><p>The app hangs up on a client that&#39;s silent for 60 seconds, and logs <code>was silent for 60 s; hanging up</code>. Poll more often than that, or reconnect when the connection closes, as PLCs do.</p>
+</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<p>Axis&#39;s own example code for the same thing, to compare with:</p>
+<ul>
+<li><a href="https://github.com/AxisCommunications/modbus-acap" target="_blank" rel="noopener"><code>modbus-acap</code></a>: sends AXIS Object Analytics events over Modbus, as a client or a server, with the libmodbus library.</li>
+</ul>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<p>The camera answers a PLC. In <a href="../02-modbus-client/">lesson 2</a> it turns around and asks: it reads a PLC&#39;s registers, and turns a value into a camera event.</p>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <span></span>
+        <a class="next" href="../02-modbus-client/"><small>Next</small>A Modbus client</a>
+      </nav>
+    </article>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://mo3he.github.io/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="../assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>

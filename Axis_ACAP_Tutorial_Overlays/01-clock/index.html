@@ -43,7 +43,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">Overlays</a>
-      <ol><li class="current"><a href="../01-clock/" aria-current="page"><span class="num">1</span>A clock on the video</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#the-older-axoverlay-api">The older axoverlay API</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-values/"><span class="num">2</span>Live values, your style</a></li><li><a href="../03-graphics/"><span class="num">3</span>Graphics on the video</a></li><li><a href="../04-boxes/"><span class="num">4</span>Draw what the detector sees</a></li></ol>
+      <ol><li class="current"><a href="../01-clock/" aria-current="page"><span class="num">1</span>A clock on the video</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#the-older-axoverlay-api">The older axoverlay API</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-yourself">Build it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-values/"><span class="num">2</span>Live values, your style</a></li><li><a href="../03-graphics/"><span class="num">3</span>Graphics on the video</a></li><li><a href="../04-boxes/"><span class="num">4</span>Draw what the detector sees</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -258,6 +258,36 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <li><strong>Colors.</strong> Make the text green, or the box fully opaque. What happens with an alpha of 0?</li>
 <li><strong>A countdown.</strong> Show the seconds left until the next full hour.</li>
 </ol>
+<h2 id="build-it-yourself"><a class="anchor" href="#build-it-yourself" aria-hidden="true">#</a>Build it yourself</h2>
+<p>Would you rather write the code than read it? The <code>exercise</code> folder is this lesson&#39;s app with the important pieces taken out, and a <code>TODO</code> comment where each one was. Fill them in, with <em>How the code works</em> above as your guide, then build and install it as before:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/01-clock/exercise
+./build.sh</code></pre></div>
+<!-- exercise-steps --><ol>
+<li><p><code>app/manifest.json</code>: Ask for the overlay service: resources.overlay, enabled and required, so the app cannot be installed on a device without overlays.</p>
+<details><summary>Hint</summary><p>resources sits at the top level, before acapPackageConf. enabled and required are true or false, without quotes.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Ask axo_get_aligned_size() for the size the overlay system needs for an ARGB32 overlay of width x height, into full_w and full_h. If it fails, log the error, clear it and return.</p>
+<details><summary>Hint</summary><p>The hardware pads the size, so full_w and full_h can be bigger than width and height. axo_err_get_message() gives the error&#39;s text and axo_err_clear() frees it.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Put the overlay in the stream&#39;s top-right corner with axo_props_set_position() and axo_props_set_anchor_point().</p>
+<details><summary>Hint</summary><p>The position runs from -1 to 1 across the stream: (1, -1) is its top-right. The anchor point is the overlay&#39;s own point placed there, from 0 to 1: (1, 0) is its top-right corner.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Center the time in the box: cairo_move_to() to where the text must start, from its size in extents.</p>
+<details><summary>Hint</summary><p>Half the space left over on each side: (width - extents.width) / 2. Cairo measures from the text&#39;s start point, so subtract the bearings, extents.x_bearing and extents.y_bearing.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Copy the drawing into the overlay&#39;s buffer: byte_size bytes from the Cairo surface&#39;s memory to data.</p>
+<details><summary>Hint</summary><p>cairo_image_surface_get_data() gives the surface&#39;s memory. The check above makes sure the buffer is big enough.</p>
+</details>
+</li>
+<li><p><code>app/main.c</code>: Hand the buffer over with axo_submit_buffer(), so the camera shows it. If that fails, log a warning with the overlay&#39;s id and the error, and clear the error.</p>
+<details><summary>Hint</summary><p>Submit even when nothing was drawn: that is how the buffer goes back. Without it, the overlay runs out of buffers.</p>
+</details></li>
+</ol>
+<!-- /exercise-steps --><p>The exercise builds with the TODOs open. Until TODO 1, the camera doesn&#39;t let the app use the overlay service: it logs <code>Could not start Axoverlay 2: ... Unauthorized Access</code> and stops, again and again, until the camera gives up and shows it as stopped. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/01-clock/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>

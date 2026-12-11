@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" style="--hue:15">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Industrial: Modbus and OPC UA on Axis cameras | Learn ACAP</title>
+  <meta name="description" content="Make the camera talk to PLCs and SCADA systems: serve its readings over Modbus TCP and OPC UA, read a PLC, and send what the camera sees and its alarms to the plant. No PLC needed: a simulated one runs in a container.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/">
+  <meta property="og:title" content="Industrial: Modbus and OPC UA on Axis cameras | Learn ACAP">
+  <meta property="og:description" content="Make the camera talk to PLCs and SCADA systems: serve its readings over Modbus TCP and OPC UA, read a PLC, and send what the camera sees and its alarms to the plant. No PLC needed: a simulated one runs in a container.">
+  <meta property="og:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/images/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/images/og-image.jpg">
+  <link rel="stylesheet" href="assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="assets/tutorial.css?v=9826775b06">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="https://mo3he.github.io/Axis_ACAP_Tutorials/">&larr; All tutorials</a>
+    <div class="links">
+      <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="hero">
+    <div class="kicker"><span class="k">Learn ACAP · Industrial track</span></div>
+    <h1>The camera in the <span>plant</span></h1>
+    <p>Make the camera talk to PLCs and SCADA systems: serve its readings over Modbus TCP and OPC UA, read a PLC, and send what the camera sees and its alarms to the plant. No PLC needed: a simulated one runs in a container.</p>
+    <p class="notice"><strong>Disclaimer:</strong> Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+    <div class="hero-buttons">
+      <a href="01-modbus-server/" class="btn btn-primary">Start lesson 1: a Modbus server</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial" class="btn btn-outline" target="_blank" rel="noopener">Code on GitHub</a>
+    </div>
+  </header>
+  </div></div>
+  <main class="wrap landing">
+    <article class="prose wide">
+<h2 id="what-youll-build"><a class="anchor" href="#what-youll-build" aria-hidden="true">#</a>What you&#39;ll build</h2>
+<p>Seven apps that connect the camera to factory and building systems:</p>
+<ol>
+<li><strong>A Modbus TCP server.</strong> The camera as a Modbus device: a PLC reads its temperature, load and uptime, and sets a limit that switches a camera event.</li>
+<li><strong>A Modbus client.</strong> The camera reads a PLC and turns a value into a camera event.</li>
+<li><strong>An OPC UA server.</strong> The camera&#39;s readings and inputs in the plant&#39;s OPC UA address space.</li>
+<li><strong>A stack light over OPC UA.</strong> The camera reads a machine&#39;s stack light, which lamp, steady or blinking, and serves it as a standard multi-state value, with a status that says how sure it is.</li>
+<li><strong>A gauge over OPC UA.</strong> The camera reads a gauge&#39;s needle and serves it as a standard analog value, with its range and units.</li>
+<li><strong>Alarms over Modbus.</strong> Any camera events, such as inputs, tampering or a failed disk, chosen from the camera&#39;s own list, as Modbus discrete inputs and counters.</li>
+<li><strong>Alarms over OPC UA.</strong> Camera events as OPC UA alarms, with a time, a severity and a message, that stay on a SCADA system&#39;s alarm list until an operator acknowledges them.</li>
+</ol>
+<h2 id="before-you-start"><a class="anchor" href="#before-you-start" aria-hidden="true">#</a>Before you start</h2>
+<p>Do <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/">Foundations lessons</a> 0 to 3 first (lesson 5, debugging, and lesson 6, coding with an AI assistant, are recommended too). This track uses the same computer setup, <code>build.sh</code>, <code>cam.sh</code> and <code>camera.env</code>, and builds on settings and events. Lessons 4 and 5 reuse the <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_OpenCV/">OpenCV track</a>, and look at the track&#39;s <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_Industrial/panel/">control panel</a> if you have no machine in view.</p>
+<p>You don&#39;t need a PLC. <code>tools/plant.sh</code> runs the plant side, a Modbus client, a simulated PLC and an OPC UA client, in a container with the Docker or Podman you already have.</p>
+<p>Any Axis device with AXIS OS 11.11 up to 13 works. If your camera only accepts HTTPS, as new AXIS OS 13 cameras do, use <code>https://</code> and <code>-k</code> in the <code>curl</code> commands, as <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/00-setup/">Foundations lesson 0</a> explains.</p>
+<h2 id="modbus-or-opc-ua"><a class="anchor" href="#modbus-or-opc-ua" aria-hidden="true">#</a>Modbus or OPC UA?</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Modbus TCP (lessons 1, 2, 6)</th>
+<th>OPC UA (lessons 3 to 5, 7)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>What&#39;s on the wire</td>
+<td>Numbers at addresses; meaning comes from a register map</td>
+<td>Named, typed values with units and timestamps, browsable</td>
+</tr>
+<tr>
+<td>Found in</td>
+<td>Almost every PLC, meter and drive, old and new</td>
+<td>Newer PLCs, SCADA, MES and Industry 4.0 systems</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>None: keep it on a closed network</td>
+<td>Users, certificates and encryption, when set up</td>
+</tr>
+<tr>
+<td>Effort</td>
+<td>A few hundred lines, no library</td>
+<td>A library (open62541)</td>
+</tr>
+</tbody></table>
+<p>Many plants use both: Modbus to the field devices, OPC UA up to the plant systems.</p>
+
+    </article>
+    <section class="path" id="lessons">
+      <h2>Lessons</h2>
+      <ol class="lesson-cards">
+<li><a href="01-modbus-server/"><span class="num">1</span><strong>A Modbus TCP server</strong><span>Make the camera a Modbus device a PLC can read. It serves its temperature, load and uptime as registers, takes a temperature limit back, and sends a camera event above it.</span><small>45 to 90 minutes</small></a></li>
+<li><a href="02-modbus-client/"><span class="num">2</span><strong>A Modbus client</strong><span>The camera reads a PLC. It asks for a holding register every second, as a SCADA system does, and turns the value into a camera event that rules can act on.</span><small>45 to 90 minutes</small></a></li>
+<li><a href="03-opcua-server/"><span class="num">3</span><strong>An OPC UA server</strong><span>Make the camera an OPC UA server, with the open62541 library. A SCADA system browses its temperature, load, inputs and limit by name, subscribes to changes, and writes the limit back.</span><small>60 to 120 minutes</small></a></li>
+<li><a href="04-stack-light/"><span class="num">4</span><strong>A stack light over OPC UA</strong><span>Read a machine&#39;s stack light with the camera, which lamp is lit, steady or blinking, and serve it over OPC UA as a standard multi-state value, with a status that says how sure the camera is.</span><small>1 to 2 hours</small></a></li>
+<li><a href="05-gauge/"><span class="num">5</span><strong>A gauge over OPC UA</strong><span>Read a dial gauge with the camera and serve the reading as a standard OPC UA analog value, with its range, its unit and a status that says how sure the camera is.</span><small>1 to 2 hours</small></a></li>
+<li><a href="06-alarms/"><span class="num">6</span><strong>Camera alarms over Modbus</strong><span>Serve any of the camera&#39;s events, such as an input, tampering or a failed disk, to a PLC as Modbus discrete inputs and counters, chosen on a settings page that lists the camera&#39;s own events.</span><small>1 to 2 hours</small></a></li>
+<li><a href="07-opcua-alarms/"><span class="num">7</span><strong>Camera alarms over OPC UA</strong><span>Serve the camera&#39;s events as real OPC UA alarms, with a time, a severity and a message, that stay on a SCADA system&#39;s alarm list until an operator acknowledges them.</span><small>1 to 2 hours</small></a></li>
+      </ol>
+    </section>
+    
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://mo3he.github.io/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>
