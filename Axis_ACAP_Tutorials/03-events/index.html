@@ -217,7 +217,7 @@ for (gint door = 1; door &lt;= 2; door++) {
     ax_event_key_value_set_mark_as_data(set, &quot;open&quot;, NULL, NULL);
     app.door_id[door - 1] = declare(app.events, set, FALSE);
 }</code></pre></div>
-<p>Each declaration gets its own id, so send each door&#39;s state with its id, and include the source field: <code>door</code> and <code>open</code> in the key-value set. The camera then lists one <strong>Door</strong> event with a <strong>Door</strong> field whose values are <em>Front door</em> and <em>Back door</em>, the same shape as its own <strong>Digital input</strong> event and its port. We checked the declaration on an AXIS P3288-LV with AXIS OS 13.0.</p>
+<p>Each declaration gets its own id, so send each door&#39;s state with its id, and include the source field: <code>door</code> and <code>open</code> in the key-value set. The camera then lists one <strong>Door</strong> event with a <strong>Door</strong> field whose values are <em>Front door</em> and <em>Back door</em>, the same shape as its own <strong>Digital input port</strong> event and its port. We checked the declaration on an AXIS P3288-LV with AXIS OS 13.0.</p>
 <p>Use a source for <em>which one</em>, and a data field for <em>what happened</em>: the door is a source, open or closed is data.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
