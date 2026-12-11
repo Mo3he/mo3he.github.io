@@ -223,15 +223,15 @@ put16(request, 1);  // one register</code></pre></div>
 <p>The thread remembers the count it connected with. When the count moves on, a setting changed: it closes the connection and connects again with the new ones. While it waits between requests, it checks the count every tenth of a second, so a new address takes effect at once, not after the next 60-second wait.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
-<li><strong>Hysteresis.</strong> Near 80 % a noisy value would switch Value high on and off many times a second. Add a setting <code>OffBelow</code>, and switch the event off only below it: on above 80, off below 75.</li>
+<li><strong>Hysteresis.</strong> Near 80 % a noisy value would switch Value high on and off again and again. Add a setting <code>OffBelow</code>, and switch the event off only below it: on above 80, off below 75.</li>
 <li><strong>PLC lost.</strong> While the PLC is gone, Value high keeps its last state, which may be wrong. Add a second stateful event, <strong>PLC lost</strong>, that&#39;s on while the app can&#39;t read the PLC. In a real plant, that one matters most.</li>
-<li><strong>Two registers.</strong> Read registers 0 and 1 in one request (count 2), and log both. The simulated PLC&#39;s register 1 is 0; write it with <code>plant.sh</code>&#39;s Python, or extend <code>plc.py</code>.</li>
+<li><strong>Two registers.</strong> Read registers 0 and 1 in one request (count 2), and log both. The simulated PLC&#39;s register 1 is 0; extend <code>tools/plant/plc.py</code> to fill it.</li>
 <li><strong>Take control.</strong> Write coil 0, the pump, with function 5 when the level is above <code>HighAbove</code>. Before you do this with a real PLC, read the warning below.</li>
 </ol>
 <div class="callout warning"><strong>Warning</strong><p>A camera that <em>writes</em> to a real PLC can start pumps, motors and valves. Do it only on equipment you&#39;re allowed to control, after the plant&#39;s owners agree on what the camera may write and when, and never as the only protection: PLCs have their own safety logic for a reason.</p>
 </div>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how lessons/02-modbus-client/app/main.cpp gets a value from the polling thread to the camera event, and why the thread doesn&#39;t send the event itself.</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 2 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>

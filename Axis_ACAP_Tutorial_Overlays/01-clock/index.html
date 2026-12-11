@@ -112,7 +112,7 @@
 <p><strong>Cairo</strong> is a 2D drawing library: you set a color, describe a shape (a rectangle, an arc, some text) and fill it. The app draws with Cairo, then copies the result into the overlay&#39;s buffer.</p>
 <figure><img src="images/clock.webp?v=ad24727409" alt="A see-through dark rounded box with the time 17:47:58 in white" loading="lazy"><figcaption>The clock on the live video</figcaption></figure>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
-<p>This track builds on the <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/">ACAP Foundations</a>: do lessons 0 to 3 there first (lesson 5, debugging, is recommended too). They set up Docker or Podman, <code>camera.env</code> and <code>cam.sh</code>, and teach settings and events.</p>
+<p>This track builds on the <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/">ACAP Foundations</a>: do lessons 0 to 3 there first (lesson 5, debugging, and lesson 6, coding with an AI assistant, are recommended too). They set up Docker or Podman, <code>camera.env</code> and <code>cam.sh</code>, and teach settings and events.</p>
 <p>Open a terminal and load your camera settings, so <code>cam.sh</code> works:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code></pre></div>
 <p>Every <code>cam.sh</code> command prints the <code>curl</code> request it sends to the camera&#39;s VAPIX API; <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/01-hello/">Foundations lesson 1</a> lists them all.</p>
@@ -289,7 +289,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 </ol>
 <!-- /exercise-steps --><p>The exercise builds with the TODOs open. Until TODO 1, the camera doesn&#39;t let the app use the overlay service: it logs <code>Could not start Axoverlay 2: ... Unauthorized Access</code> and stops, again and again, until the camera gives up and shows it as stopped. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/01-clock/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/01-clock/app/main.c, how does the app decide the size and position of the clock for each video stream? What happens when a new stream starts?</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
@@ -297,7 +297,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <p><strong>Check its work</strong> before you keep it:</p>
 <ul>
 <li>Look at the video, not just the log: a wrong color or position builds and runs without an error.</li>
-<li>In cairo the color is a setting that stays until you change it. The text color must be set again after drawing the background. In our first test, the assistant drew the time in the background&#39;s dark color, so it was almost invisible.</li>
+<li>In Cairo the color is a setting that stays until you change it. The text color must be set again after drawing the background. In our first test, the assistant drew the time in the background&#39;s dark color, so it was almost invisible.</li>
 </ul>
 <p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The date appears, but the time has disappeared. Here is the drawing code you changed:

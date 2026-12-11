@@ -151,7 +151,7 @@ tut_events[3326053]: Switch is now ON
 tut_events[3326053]: Heartbeat every 5 s
 tut_events[3326053]: Heartbeat 1
 tut_events[3326053]: Heartbeat 2</code></pre></div>
-<p>The app logs its settings when it starts and each time one changes, so the first lines repeat: once at start-up, then as you set <code>HeartbeatSeconds</code> and <code>Switch</code>. The heartbeats come every few seconds, so if you read the log right after the <code>set</code> commands, wait ten seconds and read it again, or watch it live with <code>cam.sh&nbsp;follow&nbsp;tut_events</code> (the same <code>systemlog.cgi</code> request as above, repeated every 2 seconds). The log only shows that the app <em>sent</em> the events. To see the camera <em>use</em> them, make a rule.</p>
+<p>The app logs its settings when it starts and each time one changes, so the first lines repeat: once at startup, then as you set <code>HeartbeatSeconds</code> and <code>Switch</code>. The heartbeats come every few seconds, so if you read the log right after the <code>set</code> commands, wait ten seconds and read it again, or watch it live with <code>cam.sh&nbsp;follow&nbsp;tut_events</code> (the same <code>systemlog.cgi</code> request as above, repeated every 2 seconds). The log only shows that the app <em>sent</em> the events. To see the camera <em>use</em> them, make a rule.</p>
 <h2 id="make-a-rule-show-text-on-the-video-while-the-switch-is-on"><a class="anchor" href="#make-a-rule-show-text-on-the-video-while-the-switch-is-on" aria-hidden="true">#</a>Make a rule: show text on the video while the switch is on</h2>
 <p>The overlay text action fills in a text overlay that contains the <code>#D</code> code. Add one first: go to <strong>Video -&gt; Overlays</strong>, add a <strong>Text</strong> overlay, and type <code>#D</code> in it. (Without it, the rule works but nothing appears on the video.)</p>
 <ol>
@@ -202,11 +202,11 @@ AXEvent* event = ax_event_new2(set, NULL);
 ax_event_handler_send_event(app-&gt;events, app-&gt;switch_id, event, &amp;error);</code></pre></div>
 <p>You send only the data fields; the camera adds the topic from the declaration.</p>
 <div class="callout tip"><strong>Tip</strong><p><strong>Always send a stateful event&#39;s current state at startup.</strong> The camera remembers the last state it saw, and a rule that triggers on &quot;active&quot; won&#39;t know the real state of a freshly started app until you tell it. This app sends <code>Switch</code> two seconds after starting, once the declarations are in place.</p>
+<p><strong>A VMS that subscribes later gets the current state at once</strong> (ONVIF &quot;Initialized&quot;), as long as it subscribes to your app&#39;s topic (<code>tnsaxis:CameraApplicationPlatform/tut_events//.</code>). A subscriber to <em>everything</em> gets the state of at most 50 stateful events, so on a camera with many apps it may not get yours.</p>
 </div>
-<blockquote><p><strong>A VMS that subscribes later gets the current state at once</strong> (ONVIF &quot;Initialized&quot;), as long as it subscribes to your app&#39;s topic (<code>tnsaxis:CameraApplicationPlatform/tut_events//.</code>). A subscriber to <em>everything</em> gets the state of at most 50 stateful events, so on a camera with many apps it may not get yours.</p>
-</blockquote>
 <h3 id="4-one-event-several-sources"><a class="anchor" href="#4-one-event-several-sources" aria-hidden="true">#</a>4. One event, several sources</h3>
 <p>Some apps watch several things of the same kind: two doors, four zones, eight sensors. Instead of declaring <code>Door1</code> and <code>Door2</code>, declare one <code>Door</code> event with a <strong>source</strong> field that says which door, once for each door. The camera&#39;s own events work this way: <strong>Digital input</strong> is one event, and its port is the source.</p>
+<p>This lesson&#39;s app doesn&#39;t have a door event: the code below is an example to copy into your own app, not part of <code>app/main.c</code>.</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>const char* names[] = {&quot;Front door&quot;, &quot;Back door&quot;};
 for (gint door = 1; door &lt;= 2; door++) {
     set = new_topic(&quot;Door&quot;, &quot;Door&quot;);
@@ -223,7 +223,7 @@ for (gint door = 1; door &lt;= 2; door++) {
 <ol>
 <li><strong>Add a field.</strong> Give <code>Heartbeat</code> a second data field, such as <code>&quot;uptime&quot;</code> in seconds (<code>AX_VALUE_TYPE_INT</code>). Declare it, send it, and check that the rule editor lets you filter on it.</li>
 <li><strong>A real state.</strong> Replace the <code>Switch</code> setting with something real: for example, make the event active between 08:00 and 17:00 (&quot;office hours&quot;). Use a timer to check the clock every minute.</li>
-<li><strong>Chain lessons.</strong> Combine lesson 2 and 3: add a <code>Threshold</code> setting, generate a random number every second, and send a stateful <code>TooHigh</code> event while the number is above the threshold.</li>
+<li><strong>Chain lessons.</strong> Combine lessons 2 and 3: add a <code>Threshold</code> setting, generate a random number every second, and send a stateful <code>TooHigh</code> event while the number is above the threshold.</li>
 <li><strong>Two switches, one event.</strong> Add a second setting, <code>Switch2</code>, and turn the two settings into one <code>Switch</code> event with a source field, as in section 4. Make a rule that only reacts to the second switch.</li>
 </ol>
 <h2 id="build-it-yourself"><a class="anchor" href="#build-it-yourself" aria-hidden="true">#</a>Build it yourself</h2>
@@ -257,7 +257,7 @@ for (gint door = 1; door &lt;= 2; door++) {
 </ol>
 <!-- /exercise-steps --><p>TODO 1 is in the Makefile: until it&#39;s done, the build ends with <code>undefined reference to &#39;ax_event_key_value_set_new&#39;</code>. The header is found, but the library isn&#39;t linked: the error you&#39;d get in your own app if you forgot it. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/tree/main/lessons/03-events/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="../06-ai/">Lesson 6</a> sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven&#39;t done it yet, come back to this section afterwards. The prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="../06-ai/">Lesson 6</a> sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven&#39;t done it yet, come back to this section afterwards. The prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/03-events/app/main.c, what is the difference between the Switch and the Heartbeat events? Show where each one is declared and where it is sent.</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>

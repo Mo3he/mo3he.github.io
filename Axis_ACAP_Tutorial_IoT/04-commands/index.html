@@ -150,7 +150,8 @@ cam.sh install build/IoT_4_Commands_1_0_3_aarch64.eap
 cam.sh start iot_control
 cam.sh set iot_control Username camera
 cam.sh set iot_control Password camera-pass
-cam.sh set iot_control BrokerHost 192.168.1.20</code></pre></div>
+cam.sh set iot_control BrokerHost 192.168.1.20
+cam.sh logs iot_control</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=iot_ha&quot;
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/04-commands
@@ -162,7 +163,9 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.iot_control.Username=camera \
   --data-urlencode root.iot_control.Password=camera-pass \
-  --data-urlencode root.iot_control.BrokerHost=192.168.1.20</code></pre></div>
+  --data-urlencode root.iot_control.BrokerHost=192.168.1.20
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i iot_control</code></pre></div>
 </div></div><p>As in lesson 2, the first settings can take a minute or two to arrive after an install. The device in Home Assistant stays the same, because its ID is still the camera&#39;s network address. It gets three new entities: <strong>Alarm</strong>, <strong>Trigger</strong> and <strong>Interval</strong>.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>In Home Assistant, open the <strong>Axis camera</strong> device. It has a new <strong>Controls</strong> card:</p>
@@ -188,7 +191,7 @@ camera1/set/interval 15
 camera1/interval 15
 camera1/set/alarm OFF
 camera1/alarm OFF</code></pre></div>
-<p>Each command (<code>set/...</code>) is followed by the app&#39;s answer on the state topic. The new interval is kept: <code>cam.sh params iot_control</code> shows <code>IntervalSeconds=15</code>, also after a restart.</p>
+<p>Each command (<code>set/...</code>), except <code>trigger</code>, is followed by the app&#39;s answer on the state topic. The new interval is kept: <code>cam.sh params iot_control</code> shows <code>IntervalSeconds=15</code>, also after a restart.</p>
 <h2 id="make-a-rule-show-the-alarm-on-the-video"><a class="anchor" href="#make-a-rule-show-the-alarm-on-the-video" aria-hidden="true">#</a>Make a rule: show the alarm on the video</h2>
 <p>The overlay text action fills in a text overlay that contains the <code>#D</code> code. If you didn&#39;t add one in Foundations lesson 3, go to <strong>Video -&gt; Overlays</strong>, add a <strong>Text</strong> overlay, and type <code>#D</code> in it.</p>
 <ol>
@@ -227,7 +230,7 @@ camera1/alarm OFF</code></pre></div>
     MQTTClient_free(topic);
     return 1;
 }</code></pre></div>
-<p>It copies what it needs, and hands it to the main loop. The message isn&#39;t a C string: <code>g_strndup()</code> copies exactly <code>payloadlen</code> bytes and adds the ending zero. Returning <code>1</code> tells Paho the message is handled, and must be freed with Paho&#39;s own functions.</p>
+<p>It copies what it needs, and hands it to the main loop. The message isn&#39;t a C string: <code>g_strndup()</code> copies exactly <code>payloadlen</code> bytes and adds the ending zero. Returning <code>1</code> tells Paho the message is handled; the app must free it first, with Paho&#39;s own functions.</p>
 <h3 id="3-act-on-a-command"><a class="anchor" href="#3-act-on-a-command" aria-hidden="true">#</a>3. Act on a command</h3>
 <p><code>handle_command()</code> runs on the main loop, where it&#39;s safe to send events and change settings:</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>if (g_strcmp0(cmd-&gt;command, &quot;alarm&quot;) == 0) {
@@ -235,6 +238,7 @@ camera1/alarm OFF</code></pre></div>
     if (on != app.alarm) {
         app.alarm = on;
         send_alarm();
+        syslog(LOG_INFO, &quot;Alarm is now %s&quot;, on ? &quot;ON&quot; : &quot;OFF&quot;);
     }
     publish(&quot;alarm&quot;, on ? &quot;ON&quot; : &quot;OFF&quot;, TRUE);
 }</code></pre></div>
@@ -252,7 +256,7 @@ camera1/alarm OFF</code></pre></div>
 <li><strong>Remember the alarm.</strong> The alarm is off after a restart. Keep it in a setting, like the interval, so it survives.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Follow a press of the Alarm switch in Home Assistant through lessons/04-commands/app/main.c until the camera&#39;s event changes. Which thread runs each step?</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>

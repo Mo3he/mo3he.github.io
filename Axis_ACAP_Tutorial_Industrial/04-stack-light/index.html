@@ -173,7 +173,7 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <p>You need a stack light in the camera&#39;s view. A real one is best. Without one, open the track&#39;s <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_Industrial/panel/">control panel</a> on a phone, a tablet or a second screen, about 1 to 2 m in front of the camera. It shows a machine&#39;s panel with a stack light tower: tap the screen for its controls, and choose the lit lamp, blinking, or <strong>Auto</strong>, which runs a machine by itself. Light the room: in a dark room the screen is the brightest thing the camera sees, its exposure follows the screen, and lit lamps turn white. If your camera can zoom, or has view areas, frame the panel so it fills the picture.</p>
 <p>Open the app&#39;s settings page: in the camera&#39;s web page, go to <strong>Apps</strong>, and click <strong>Open</strong> on <strong>Industrial 4 Stack light</strong>. Or go straight to <code>http://&lt;camera address&gt;/local/ind_light/index.html</code>. Draw a box over each lamp, top first: choose the lamp, then drag over it in the picture. Keep each box inside its lamp. Type the lamps&#39; names, top first, and save.</p>
 <figure><img src="images/page.webp?v=582033c6d8" alt="The settings page: a picture from the camera of the control panel, with a stack light tower, a pressure gauge, pilot lights, buttons and a display showing 1284. A numbered box is drawn over each of the tower&#39;s three lamps; the bottom one, green, is lit. Above the picture, a choice of lamp 1 red, 2 amber, 3 green, or a new lamp." loading="lazy"></figure>
-<p>The names <code>red</code>, <code>amber</code> (or <code>orange</code>), <code>yellow</code>, <code>green</code>, <code>blue</code> and <code>white</code> are colors the app can check. Any other name, such as <code>stop</code>, works too, without the color check.</p>
+<p>The names <code>red</code>, <code>amber</code> (or <code>orange</code>), <code>yellow</code>, <code>green</code> and <code>blue</code> are colors the app can check. <code>white</code>, and any other name, such as <code>stop</code>, work too, without the color check.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_light[1279111]: OPC UA server at opc.tcp://&lt;camera&gt;:4840, namespace https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial
 ind_light[1279111]: 3 lamps: red, amber, green; lit means 1.50 times brighter than the others
@@ -245,7 +245,7 @@ g_idle_add(on_sample, delivery);</code></pre></div>
 <p>It never touches the OPC UA server: the server, the settings and the decisions all live on the main loop, as in lesson 3. The thread reads the lamp boxes through the <code>Lamps</code> class, with a mutex, because the main loop changes them when the settings change.</p>
 <h3 id="3-measuring-a-lamp"><a class="anchor" href="#3-measuring-a-lamp" aria-hidden="true">#</a>3. Measuring a lamp</h3>
 <p><code>measure()</code> converts only the lamp&#39;s box to color, as OpenCV lesson 2 does, and takes the average. From it, the <strong>brightness</strong> (the brightest of red, green and blue) and the <strong>hue</strong> (the color&#39;s angle on the color wheel: red 0, yellow 60, green 120, blue 240 degrees):</p>
-<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv::Mat3f pixel(1, 1, cv::Vec3f(mean[0] / 255, mean[1] / 255, mean[2] / 255));
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv::Mat3f pixel(1, 1, cv::Vec3f(color[0] / 255, color[1] / 255, color[2] / 255));
 cv::Mat3f hsv;
 cv::cvtColor(pixel, hsv, cv::COLOR_BGR2HSV);</code></pre></div>
 <h3 id="4-which-lamp-is-lit"><a class="anchor" href="#4-which-lamp-is-lit" aria-hidden="true">#</a>4. Which lamp is lit</h3>
@@ -284,7 +284,7 @@ UA_Server_writeDataValue(app.server, node(app, name), dv);</code></pre></div>
 <li><strong>Two lamps at once.</strong> Some machines light amber and red together. What does the app say? How would you report two lit lamps?</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> shows how. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> shows how. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how decide() in lessons/04-stack-light/app/main.cpp tells a steady lamp from a blinking one, and when it uses UncertainLastUsableValue.</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 3 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
@@ -304,7 +304,7 @@ UA_Server_writeDataValue(app.server, node(app, name), dv);</code></pre></div>
 <details>
 <summary>The state stays <code>off</code> while a lamp is lit</summary><p>The lit lamp isn&#39;t 1.5 times brighter than the others in the camera&#39;s picture. Check that each box is inside its lamp, on the settings page. In a very bright room, or with lamps that are dim when lit, lower <em>A lit lamp is at least this many times brighter</em> to 1.3. The <code>Contrast</code> variable shows how much brighter the lit lamp is.</p>
 </details><details>
-<summary><code>ColorMatches</code> is false, or the log says <code>looks the wrong color</code></summary><p>The boxes are in a different order from the names, or a box covers the wrong lamp. Draw the boxes again, top lamp first. The hue in the log line says what the camera sees: around 0 to 40 is red, 40 to 70 amber, 75 to 170 green.</p>
+<summary><code>ColorMatches</code> is false, or the log says <code>looks the wrong color</code></summary><p>The boxes are in a different order from the names, or a box covers the wrong lamp. Draw the boxes again, top lamp first. The hue in the log line says what the camera sees: around 330 to 40 is red, 25 to 70 amber, 75 to 170 green. Red and amber overlap, because a bright red lamp looks orange.</p>
 </details><details>
 <summary>Everything is <code>UncertainLastUsableValue</code></summary><p>The app can&#39;t settle on one answer: the light changes often, or two lamps look lit. A lamp that flickers faster than 2.5 times a second is too fast for 5 frames a second.</p>
 </details><details>

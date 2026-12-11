@@ -208,13 +208,13 @@ case MODE_INVERT: {
 <p>When the app stops, or <code>OutputPort</code> changes, it switches the old output off first. A relay that stays on after its app has gone is a surprise nobody wants.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
-<li><strong>Delay.</strong> In <code>follow</code> mode, switch the output off 10 seconds after the input becomes inactive, not at once. A <code>g_timeout_add_seconds()</code> timer, cancelled with <code>g_source_remove()</code> if the input becomes active again, does it.</li>
+<li><strong>Delay.</strong> In <code>follow</code> mode, switch the output off 10 seconds after the input becomes inactive, not at once. A <code>g_timeout_add_seconds()</code> timer, canceled with <code>g_source_remove()</code> if the input becomes active again, does it.</li>
 <li><strong>Debounce.</strong> React only when the input has been steady for 50 ms (lesson 1, <em>If something goes wrong</em>).</li>
 <li><strong>Toggle.</strong> A new mode, <code>toggle</code>: each press switches the output on or off, like a stairwell light switch.</li>
 <li><strong>Two outputs.</strong> Pulse a second output too, <code>OutputPort2</code>, for a light and a buzzer.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/03-input-drives-output/app/main.c, why does pulse mode give one pulse when the button is held down, and what happens to the output when the app stops?</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 3 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>

@@ -156,6 +156,7 @@ ov_boxes[558385]: Model input 300x300 RGB
 ov_boxes[558385]: Frames: 512x288 NV12, row pitch 512
 ov_boxes[558385]: [110.9 ms] 1 object: potted plant 72% at x 0.27-0.47 y 0.14-0.90</code></pre></div>
 <p>Open the live view: every object above <code>MinConfidence</code> has a box, people in green and everything else in yellow. Walk through the picture and your box follows you. The log line shows the same objects once a second.</p>
+<p><code>MinConfidence</code> (default <code>50</code>, from 1 to 99) is how sure the detector must be, in percent, before the app draws a box. Change it with <code>cam.sh set ov_boxes MinConfidence 70</code> or in the app&#39;s settings.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/blob/main/lessons/04-boxes/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. The detector is the computer vision track&#39;s, so only the new parts are marked <code>NEW</code>.</p>
 <h3 id="1-permission"><a class="anchor" href="#1-permission" aria-hidden="true">#</a>1. Permission</h3>
@@ -205,7 +206,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <li><strong>One overlay over the whole picture.</strong> The app creates it once with <code>axoverlay_create_overlay()</code>, sized for the camera&#39;s largest picture. The camera scales it to every stream.</li>
 <li><strong>Drawing is a callback.</strong> After each frame the app stores the boxes and calls <code>axoverlay_redraw()</code>. The camera then calls the app&#39;s render function, which draws an outline for each box with Cairo.</li>
 <li><strong>Draw in the overlay&#39;s size.</strong> axoverlay has already scaled the Cairo context to the stream, so the render function multiplies the box fractions by the overlay&#39;s own width and height, not the stream&#39;s.</li>
-<li><strong>GLib runs in the frame loop.</strong> axoverlay works through GLib, so after each frame the loop runs <code>g_main_context_iteration()</code>, as in <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_CV/04-act/">computer vision lesson 4</a>.</li>
+<li><strong>GLib also drives the drawing.</strong> Both versions run <code>g_main_context_iteration()</code> after each frame, for the <code>MinConfidence</code> callback. axoverlay works through GLib too, so here the same call also lets it run the render function. The frame loop is the one from <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_CV/04-act/">computer vision lesson 4</a>.</li>
 <li><strong>The manifest</strong> asks for D-Bus access to <code>com.axis.Graphics2.*</code> and <code>com.axis.Overlay2.*</code>, as in the other legacy lessons.</li>
 </ul>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
@@ -216,7 +217,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <li><strong>Your own model.</strong> Swap in the YOLOv5 model and output parsing from <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_CV/05-train/">computer vision lesson 5</a>.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how lessons/04-boxes/app/main.c turns detections into bbox rectangles. Which coordinates does bbox expect, and when is the drawing actually shown?</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 2 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>

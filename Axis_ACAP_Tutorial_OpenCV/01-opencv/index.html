@@ -190,9 +190,9 @@ LDLIBS += $(shell pkg-config --static --libs opencv4) $(shell pkg-config --libs 
       cat &quot;$src/3rdparty/zlib/LICENSE&quot;; } &gt; LICENSE.full &amp;&amp; \
     mv LICENSE.full LICENSE</code></pre></div>
 <p>OpenCV is free to use under the Apache 2.0 license, which must go along with it, with OpenCV&#39;s copyright lines. OpenCV also built a small compression library, zlib, into the app, which has its own license.</p>
-<p>The camera shows one license per app: the package&#39;s <code>LICENSE</code> file, under <strong>Apps</strong> -&gt; the app -&gt; <strong>About</strong>. So the build adds a &quot;third-party software&quot; part to it, after your own license: what&#39;s included, where its source is, and the full license texts, read from the source that was built. Your <code>app/LICENSE</code> stays as it is. Do the same for every library or model you put in a package.</p>
+<p>The camera shows one license per app: the package&#39;s <code>LICENSE</code> file, under <strong>Apps -&gt; (app) -&gt; About</strong>. So the build adds a &quot;third-party software&quot; part to it, after your own license: what&#39;s included, where its source is, and the full license texts, read from the source that was built. Your <code>app/LICENSE</code> stays as it is. Do the same for every library or model you put in a package.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
-<p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/blob/main/lessons/01-opencv/app/main.cpp" target="_blank" rel="noopener"><code>app/main.cpp</code></a>. Getting frames from VDO is the same as in C. Three C++ things are new:</p>
+<p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/blob/main/lessons/01-opencv/app/main.cpp" target="_blank" rel="noopener"><code>app/main.cpp</code></a>. Getting frames from VDO is the same as in C. Four C++ things are new:</p>
 <ul>
 <li>OpenCV&#39;s names start with <code>cv::</code>, such as <code>cv::Mat</code> and <code>cv::mean</code>.</li>
 <li><strong>Images free themselves.</strong> A <code>cv::Mat</code> releases its memory when it goes out of scope, at the closing <code>}</code> of its block. There&#39;s no <code>free()</code> to forget.</li>
@@ -255,7 +255,7 @@ double edge_percent = 100.0 * cv::countNonZero(edges) / (width * height);</code>
 <details><summary>Hint</summary><p>CXXFLAGS above already asks pkg-config for OpenCV&#39;s headers (--cflags opencv4). The libraries come from --libs, and the order matters: OpenCV first, then what it needs.</p>
 </details>
 </li>
-<li><p><code>app/main.cpp</code>: Wrap the frame in two cv::Mat without copying it: gray, the Y plane, one byte per pixel (CV_8UC1); and uv, half as wide and high, two bytes per pixel (CV_8UC2), starting pitch * height bytes into data. Both rows are pitch bytes long.</p>
+<li><p><code>app/main.cpp</code>: Wrap the frame in two cv::Mat without copying it: gray, the Y plane, one byte per pixel (CV_8UC1); and uv, half as wide and high, two bytes per pixel (CV_8UC2), starting pitch * height bytes into data. In both, each row is pitch bytes long.</p>
 <details><summary>Hint</summary><p>cv::Mat(rows, cols, type, data, step): rows come first, and step is the row pitch in bytes. Cast to size_t before multiplying pitch by height.</p>
 </details>
 </li>
@@ -275,9 +275,9 @@ double edge_percent = 100.0 * cv::countNonZero(edges) / (width * height);</code>
 <details><summary>Hint</summary><p>Canny works on a gray image and writes white (255) where it finds an edge; cv::countNonZero() on the next line counts them.</p>
 </details></li>
 </ol>
-<!-- /exercise-steps --><p>TODO 1 is in the Makefile: until it&#39;s done, the build ends with <code>undefined&nbsp;reference</code> errors for OpenCV, such as <code>cv::Mat::~Mat()</code>. After that the app runs, but every line reads <code>brightness 0 center #000000 (R 0 G 0 B 0) edges 0.0%</code>: until TODOs 2 and 3, OpenCV gets empty images and measures nothing. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/tree/main/lessons/01-opencv/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
+<!-- /exercise-steps --><p>TODO 1 is in the Makefile: until it&#39;s done, the build ends with <code>undefined&nbsp;reference</code> errors for OpenCV, such as <code>cv::Mat::~Mat()</code>. After that the app runs, but every line reads brightness 0, center #000000 and edges 0.0%: until TODOs 2 and 3, OpenCV gets empty images and measures nothing. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/tree/main/lessons/01-opencv/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how lessons/01-opencv/app/main.cpp turns a VDO frame into OpenCV images without copying it, and what cvtColorTwoPlane does.</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 3 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>

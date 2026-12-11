@@ -152,7 +152,7 @@ ind_alarms[1084507]: Live stream accessed is on: count 0</code></pre></div>
 <p><code>tools/plant.sh&nbsp;alarms</code> polls the camera twice a second, as a PLC would, and prints what changed:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Industrial
 tools/plant.sh alarms</code></pre></div>
-<p>In a second terminal, switch virtual input 1 on and off, twice:</p>
+<p>In another terminal (load <code>camera.env</code> there too), switch virtual input 1 on and off, twice:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/virtualinput/activate.cgi?schemaversion=1&amp;port=1&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/virtualinput/deactivate.cgi?schemaversion=1&amp;port=1&quot;</code></pre></div>
 <p>Then cover the camera&#39;s lens with your hand, or make its picture dark, for half a minute. On the test camera, the track&#39;s <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_Industrial/panel/">control panel</a> went dark in front of it:</p>
@@ -209,7 +209,7 @@ ax_event_handler_subscribe(app.events, set, &amp;alarm.subscription, on_event, &
 <li><strong>Your own app&#39;s event.</strong> Lesson 1 sends a camera event, <strong>Too hot</strong>. Run it on port 1503, and add its event here: one app&#39;s event, served by another.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> shows how. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> shows how. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how on_event() in lessons/06-alarms/app/main.cpp decides when to count an event, and why the first report from a source isn&#39;t counted.</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 2 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>

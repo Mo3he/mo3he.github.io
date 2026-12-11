@@ -190,9 +190,9 @@ cam.sh set ov_values Title &#39;Test room&#39;</code></pre></div>
   --data-urlencode &quot;root.ov_values.TextColor=#ffcc00&quot; \
   --data-urlencode &quot;root.ov_values.Title=Test room&quot;</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="web-page" hidden><p>Go to <strong>Apps</strong>, open the menu of <strong>Overlay 2 Values</strong> and choose <strong>Settings</strong>. <code>Position</code> is a list, because the manifest says it&#39;s an <code>enum</code>.</p>
-</div></div><div class="callout note"><strong>Note</strong><p>The app reads its settings in its frame loop. Right after it starts, the first change can take up to a minute to show; after that, changes show within a few seconds.</p>
+</div></div><div class="callout note"><strong>Note</strong><p>The camera tells the app when a setting changes. Right after the app starts, the first change can take up to a minute to show; after that, changes show within a few seconds.</p>
 </div>
-<p>The panel jumps to the top-right corner, in yellow, at once.</p>
+<p>The panel moves to the top-right corner, in yellow, as soon as the change arrives.</p>
 <div class="callout note"><strong>Note</strong><p>The camera&#39;s own date and time are in the top-left corner by default. Overlays from different apps stack, so pick a free corner.</p>
 </div>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
@@ -256,7 +256,7 @@ cairo_move_to(cr, width - m - pad - e.x_advance, baseline);
 cairo_show_text(cr, app.values[i]);            // value, right-aligned</code></pre></div>
 <p><code>cairo_text_extents()</code> measures text before drawing it. <code>x_advance</code> is how far the text reaches, so starting it that far from the right edge lines all the values up on the right.</p>
 <h2 id="the-older-axoverlay-api"><a class="anchor" href="#the-older-axoverlay-api" aria-hidden="true">#</a>The older axoverlay API</h2>
-<p>The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/02-values/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written with the deprecated <strong>axoverlay</strong> API, for comparison with code you may meet elsewhere. Build it with <code>./build.sh</code> in that folder; it installs as <code>Overlay_2_Values_legacy_1_0_2_aarch64.eap</code>. Install and start it the same way as <a href="../01-clock/#the-older-axoverlay-api">lesson 1&#39;s legacy clock</a>, with <code>ov_values</code> as the app name; lesson 1 also explains the differences.</p>
+<p>The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/02-values/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written with the deprecated <strong>axoverlay</strong> API, for comparison with code you may meet elsewhere. Build it with <code>./build.sh</code> in that folder; it builds <code>build/Overlay_2_Values_legacy_1_0_2_aarch64.eap</code>. Install and start it the same way as <a href="../01-clock/#the-older-axoverlay-api">lesson 1&#39;s legacy clock</a>, with <code>ov_values</code> as the app name; lesson 1 also explains the differences.</p>
 <p><strong>On AXIS OS 11, use this version:</strong> AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with <code>undefined symbol: axo_get_aligned_size</code>. The legacy version works there; we tested it on an ARTPEC-8 camera with AXIS OS 11.11.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
@@ -266,7 +266,7 @@ cairo_show_text(cr, app.values[i]);            // value, right-aligned</code></p
 <li><strong>Hide it.</strong> Add an <code>Enabled</code> setting (<code>bool:no,yes</code>) that draws nothing when off.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/02-values/app/main.c, why does the app create the overlay again when axo_adjust_overlay() fails?</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 3 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>

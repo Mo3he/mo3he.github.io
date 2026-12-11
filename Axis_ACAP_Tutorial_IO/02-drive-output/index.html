@@ -122,7 +122,7 @@ app --HTTP POST 127.0.0.12/axis-cgi/io/portmanagement.cgi--&gt; camera --&gt; re
 <tr>
 <td><code>PulseEverySeconds</code></td>
 <td><code>0</code></td>
-<td><code>0</code> is off; otherwise, flip the output for <code>PulseMs</code> that often</td>
+<td><code>0</code> is off; otherwise, every <code>PulseEverySeconds</code> seconds, flip the output for <code>PulseMs</code></td>
 </tr>
 <tr>
 <td><code>PulseMs</code></td>
@@ -210,13 +210,13 @@ curl_easy_perform(app-&gt;curl);</code></pre></div>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>json_pack(&quot;{s:s, s:s, s:{s:s, s:[{s:s, s:i}, {s:s, s:i}]}}&quot;, &quot;apiVersion&quot;, &quot;1.0&quot;,
           &quot;method&quot;, &quot;setStateSequence&quot;, &quot;params&quot;, &quot;port&quot;, id, &quot;sequence&quot;,
           &quot;state&quot;, flipped, &quot;time&quot;, app-&gt;pulse_ms, &quot;state&quot;, now, &quot;time&quot;, 0)</code></pre></div>
-<p><code>setStateSequence</code> takes a list of states, each with how long to keep it, in milliseconds. The last one, with time 0, stays. The camera runs it, so the pulse is exactly as long as asked, even if the app is busy. A new sequence while one still runs is refused: keep <code>PulseMs</code> shorter than <code>PulseEverySeconds</code>.</p>
+<p><code>setStateSequence</code> takes a list of states, each with how long to keep it, in milliseconds. The last one, with time 0, stays. The camera runs it, so the pulse is exactly as long as asked, even if the app is busy. A new sequence while one still runs is refused: keep each pulse shorter than the time between pulses.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>Double blink.</strong> Make each pulse two short flashes: a sequence of four states.</li>
 <li><strong>Watch the output.</strong> Subscribe to the output&#39;s own event, as in lesson 1: topic <code>tns1:Device/tnsaxis:IO/tnsaxis:OutputPort</code>, same <code>port</code> and <code>state</code>. Log its changes, and switch the output from the web page.</li>
 <li><strong>Only by day.</strong> Read the camera&#39;s time with <code>g_date_time_new_now_local()</code>, and pulse only between 8:00 and 18:00.</li>
-<li><strong>A rule instead.</strong> In <strong>System -&gt; Events -&gt; Rules</strong>, make a rule with the action <strong>Toggle I/O</strong> that turns the output on while your Switch from Foundations lesson 3 is on.</li>
+<li><strong>A rule instead.</strong> In <strong>System -&gt; Events -&gt; Rules</strong>, make a rule with the action <strong>Toggle I/O while the rule is active</strong> that turns the output on while your Switch from Foundations lesson 3 is on.</li>
 </ol>
 <h2 id="build-it-yourself"><a class="anchor" href="#build-it-yourself" aria-hidden="true">#</a>Build it yourself</h2>
 <p>Would you rather write the code than read it? The <code>exercise</code> folder is this lesson&#39;s app with the important pieces taken out, and a <code>TODO</code> comment where each one was. Fill them in, with <em>How the code works</em> above as your guide, then build and install it as before:</p>
@@ -249,7 +249,7 @@ curl_easy_perform(app-&gt;curl);</code></pre></div>
 </ol>
 <!-- /exercise-steps --><p>With the TODOs open, the exercise builds, with warnings such as <code>unused&nbsp;variable&nbsp;&#39;normal&#39;</code> that point at them. The app starts, logs <code>Could not get a VAPIX account &#39;io-output&#39;: TODO 2 is still open</code> and stops, and the camera starts it again: the line repeats until TODO 2 is done and the line under it deleted. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IO/tree/main/lessons/02-drive-output/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>How does lessons/02-drive-output/app/main.c get permission to call VAPIX, and why does it read the port&#39;s normalState before it switches the output?</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
@@ -267,13 +267,13 @@ curl_easy_perform(app-&gt;curl);</code></pre></div>
 <summary><code>Could not get a VAPIX account</code></summary><p>If the message ends in <code>InvalidParameterValue: Invalid input parameter value</code>, the account name is refused: <code>VAPIX_ACCOUNT</code> may only have letters, digits and dashes, no underscore.</p>
 <p>Otherwise, the camera has no VAPIX service accounts: they came with AXIS OS 11.9. Update the camera. The manifest must also list the D-Bus method, and have no <code>user</code> field: the accounts are only for apps that run as their own, dynamic user.</p>
 </details><details>
-<summary><code>Port 2 is not an output</code></summary><p>The port is an input, or the camera has no port 2. Set <code>OutputPort</code> to an output (<code>getPorts</code> above lists them), or, on a camera whose ports can be both, make it an output in <strong>System -&gt; Accessories -&gt; I/O ports</strong>. Then change a setting or restart the app: it checks the port when its settings change.</p>
+<summary><code>Port 2 is not an output</code> or <code>The camera has no I/O port 2</code></summary><p>The port is an input, or the camera has no port 2. Set <code>OutputPort</code> to an output (<code>getPorts</code> above lists them), or, on a camera whose ports can be both, make it an output in <strong>System -&gt; Accessories -&gt; I/O ports</strong>. Then change a setting or restart the app: it checks the port when its settings change.</p>
 </details><details>
 <summary><code>VAPIX request failed: Couldn't connect to server</code> or <code>Timeout was reached</code></summary><p>The app can&#39;t reach <code>127.0.0.12</code>. If the camera uses a proxy (<strong>System -&gt; Network -&gt; Global proxies</strong>), add <code>127.0.0.12</code> to its <strong>No proxy</strong> list.</p>
 </details><details>
 <summary>The log says <code>active</code>, but the lamp stays off</summary><p>Check the wiring and the lamp&#39;s own power supply, and the port&#39;s state on the web page. If the lamp is on while the log says <code>inactive</code>, the port&#39;s <strong>Normal state</strong> is the wrong way round.</p>
 </details><details>
-<summary><code>VAPIX refused setStateSequence</code></summary><p>A pulse was asked for while the last one still ran. Make <code>PulseMs</code> shorter than <code>PulseEverySeconds</code>.</p>
+<summary><code>VAPIX refused setStateSequence</code></summary><p>A pulse was asked for while the last one still ran. Make each pulse, <code>PulseMs</code>, shorter than the time between pulses, <code>PulseEverySeconds</code>.</p>
 </details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <p>Axis&#39;s own example code for the same thing, to compare with:</p>
 <ul>

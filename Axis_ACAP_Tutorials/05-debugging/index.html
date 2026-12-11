@@ -50,7 +50,7 @@
 <ul>
 <li>How to read the app log, including what the <strong>system</strong> says about your app</li>
 <li>Log levels, and how to add a &quot;verbose&quot; mode that shows extra detail on demand</li>
-<li>The three ways an app fails, crash, error exit and hang, and the <strong>signature</strong> each leaves in the log</li>
+<li>The three ways an app fails (crash, error exit and hang), and the <strong>signature</strong> each leaves in the log</li>
 <li>How <code>runMode:&nbsp;respawn</code> affects a crashing app, and why a crash loop is easy to miss</li>
 <li>Where to go next for step-by-step debugging with gdb</li>
 </ul>
@@ -248,7 +248,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <li><strong>Crash on purpose, differently.</strong> Add a fourth bug that writes past the end of an array: <code>char name[4]; strcpy(name, &quot;garage&quot;);</code>. Does it always crash? What does that tell you about memory bugs?</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="../06-ai/">Lesson 6</a> sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven&#39;t done it yet, come back to this section afterwards. The prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="../06-ai/">Lesson 6</a> sets up VS Code with GitHub Copilot for these lessons and shows how to review what it does; if you haven&#39;t done it yet, come back to this section afterwards. The prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Here is the log of lessons/05-debugging after I set Bug to crash. What happened, and in which function? How would I find the exact line?
 &lt;paste the log lines&gt;</code></pre></div>
@@ -275,7 +275,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/remote-debug-example" target="_blank" rel="noopener"><code>remote-debug-example</code></a>: debugging an app on the camera with gdb.</li>
 </ul>
 <h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
-<p>You can build, configure, connect and debug an ACAP. In <a href="../06-ai/">lesson 6</a> you set up VS Code with an AI assistant that helps you write and fix apps like these. Or skip it, <strong>pick a track</strong>, and build something real: <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_CV/">computer vision</a>, <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_Overlays/">overlays</a>, or <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_IoT/">IoT and integrations</a>.</p>
+<p>You can build, configure, connect and debug an ACAP. In <a href="../06-ai/">lesson 6</a> you set up VS Code with an AI assistant that helps you write and fix apps like these. Or skip it, <strong>pick a track</strong>, and build something real: <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_CV/">computer vision</a>, <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_OpenCV/">OpenCV</a>, <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_Overlays/">overlays</a>, <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_IoT/">IoT and integrations</a>, <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_IO/">inputs and outputs</a> or <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_Industrial/">industrial</a>.</p>
 
       <nav class="pager" aria-label="Lesson navigation">
         <a class="prev" href="../04-web-ui/"><small>Previous</small>A web page for your app</a>

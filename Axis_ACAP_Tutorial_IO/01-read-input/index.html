@@ -172,8 +172,8 @@ ax_event_handler_subscribe(app-&gt;events, set, &amp;app-&gt;subscription, on_in
   -d &#39;&lt;s:Envelope xmlns:s=&quot;http://www.w3.org/2003/05/soap-envelope&quot;&gt;&lt;s:Body&gt;&lt;GetEventInstances xmlns=&quot;http://www.axis.com/vapix/ws/event1&quot;/&gt;&lt;/s:Body&gt;&lt;/s:Envelope&gt;&#39;</code></pre></div>
 <p>The answer is long XML. Under <code>&lt;tnsaxis:IO&gt;</code>, the <code>&lt;Port&gt;</code> element is this event: its <code>SimpleItemInstance</code> named <code>port</code> lists each input with its nice name, such as <code>Port&nbsp;1</code> for the value <code>0</code>, and the one named <code>state</code> is the data.</p>
 <h3 id="2-read-the-event"><a class="anchor" href="#2-read-the-event" aria-hidden="true">#</a>2. Read the event</h3>
-<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ax_event_key_value_set_get_integer(set, &quot;port&quot;, NULL, &amp;port, &amp;error) &amp;&amp;
-ax_event_key_value_set_get_boolean(set, &quot;state&quot;, NULL, &amp;active, &amp;error)</code></pre></div>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>if (!ax_event_key_value_set_get_integer(set, &quot;port&quot;, NULL, &amp;port, &amp;error) ||
+    !ax_event_key_value_set_get_boolean(set, &quot;state&quot;, NULL, &amp;active, &amp;error)) {</code></pre></div>
 <p>The callback gets the event, takes <code>port</code> and <code>state</code> out of it, and frees it with <code>ax_event_free()</code>: the event belongs to the callback. axevent calls it on the app&#39;s main loop, so it may use the app&#39;s data directly.</p>
 <h3 id="3-count-from-0-or-from-1"><a class="anchor" href="#3-count-from-0-or-from-1" aria-hidden="true">#</a>3. Count from 0 or from 1</h3>
 <p>The event counts ports from 0, the web page from 1. Input 1 sends <code>port</code> 0. The app keeps the setting as people count, and converts in one place:</p>
@@ -189,7 +189,7 @@ ax_event_key_value_set_get_boolean(set, &quot;state&quot;, NULL, &amp;active, &a
 <li><strong>A rule instead.</strong> In <strong>System -&gt; Events -&gt; Rules</strong>, make a rule with the condition <strong>I/O -&gt; Digital input</strong> that shows text on the video while the input is active. That&#39;s the no-code way; your app sees the same event.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>lessons/01-read-input/app/main.c subscribes to every input port. How does it pick the one in InputPort, and why is the port number one less than the setting?</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>

@@ -54,7 +54,7 @@
 <li>How to read the answer: turning a list of numbers into labels</li>
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
-<p>A <strong>model</strong> is a trained neural network saved in a file. It takes an input, here a picture, and produces an output, here a score for each of 1000 kinds of things. Running a model once is called <strong>inference</strong>.</p>
+<p>A <strong>model</strong> is a trained neural network saved in a file. It takes an input, here a picture, and produces an output, here a score for each of 1000 kinds of things, plus one for &quot;background&quot;. Running a model once is called <strong>inference</strong>.</p>
 <p>This lesson uses <strong>MobileNetV2</strong>, a small, well-known image classifier trained on the ImageNet photo collection. It knows 1000 categories, from &quot;goldfish&quot; and &quot;keyboard&quot; to &quot;studio couch&quot;. It answers one question about the whole picture: <em>what is this?</em></p>
 <p>Every on-camera AI app follows the same four steps:</p>
 <figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 250" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Video frames go from VDO through a YUV to RGB conversion into the model on the AI accelerator, which returns scores that the app turns into labels.">
@@ -216,7 +216,7 @@ int b = (298 * c + 516 * d + 128) &gt;&gt; 8;</code></pre></div>
 <li><strong>Watch for one thing.</strong> Log a warning only when &quot;dog&quot; (or another category you can show the camera) is in the top 3.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/02-classify/app/main.c, how do the model&#39;s uint8 output values become percentages, and where do the labels come from?</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 2 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>

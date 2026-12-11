@@ -188,6 +188,8 @@ iot_api[3485873]: Dashboard disconnected, 0 open</code></pre></div>
 }
 if (g_str_equal(method, &quot;GET&quot;) &amp;&amp; g_str_has_suffix(path, &quot;/readings&quot;)) {
     ...
+} else if (g_str_equal(method, &quot;GET&quot;) &amp;&amp; g_str_has_suffix(path, &quot;/settings&quot;)) {
+    send_settings(out);
 } else if (g_str_equal(method, &quot;PUT&quot;) &amp;&amp; g_str_has_suffix(path, &quot;/settings&quot;)) {
     change_settings(out, body);
 }</code></pre></div>
@@ -210,7 +212,7 @@ app.streams = g_list_prepend(app.streams, g_object_ref(connection));</code></pre
 
 </code></pre></div>
 <p>The format is that simple: <code>data:</code>, the message, and an empty line to end it. When a write fails, the browser has left, and the app closes the connection and drops it from the list.</p>
-<p>Two details keep this robust. Every 15 seconds the app also writes <code>:&nbsp;ping</code>, a comment line that browsers ignore, so a stream with a long interval never looks idle to a proxy. And every connection has a 5 second timeout (<code>g_socket_set_timeout()</code>), because the app reads and writes while the main loop waits: a client that stops answering mustn&#39;t hold up everything else.</p>
+<p>Two details keep this robust. Every 15 seconds the app also writes <code>:&nbsp;ping</code>, a comment line that browsers ignore, so a stream with a long interval never looks idle to a proxy. And every connection has a 5-second timeout (<code>g_socket_set_timeout()</code>), because the app reads and writes while the main loop waits: a client that stops answering mustn&#39;t hold up everything else.</p>
 <h3 id="4-the-dashboard"><a class="anchor" href="#4-the-dashboard" aria-hidden="true">#</a>4. The dashboard</h3>
 <p>The page, <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/blob/main/lessons/05-rest-api/app/html/index.html" target="_blank" rel="noopener"><code>app/html/index.html</code></a>, is served by the camera at <code>/local/iot_api/index.html</code> (manifest: <code>settingPage</code>). Its script does three things:</p>
 <div class="code"><span class="lang">js</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>events = new EventSource(&quot;api/events&quot;);
@@ -267,7 +269,7 @@ events.onerror = () =&gt; {
 </ol>
 <!-- /exercise-steps --><p>TODO 1 is in the Makefile: until it&#39;s done, the build ends with <code>undefined reference to &#39;json_pack&#39;</code>, from jansson. After that the app builds and starts, but <code>api/readings</code> answers <code>{}</code> until TODO 2, and <code>api/events</code> and <code>PUT&nbsp;api/settings</code> answer <code>405&nbsp;Method&nbsp;Not&nbsp;Allowed</code> until TODOs 4 and 5. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/tree/main/lessons/05-rest-api/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>How does lessons/05-rest-api serve its dashboard and API behind the camera&#39;s login? What does reverseProxy in the manifest do?</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>

@@ -54,7 +54,7 @@
 <li>How to connect that event to any action with a <strong>rule</strong>, without more code</li>
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
-<p>Lesson 3 logged what the model saw, many times a second. Nobody wants a recording or an alarm per frame. What people want is a simple state: <em>is there a person in view right now, yes or no?</em></p>
+<p>Lesson 3 looked at many frames a second and logged what the model saw. Nobody wants a recording or an alarm per frame. What people want is a simple state: <em>is there a person in view right now, yes or no?</em></p>
 <p>This app watches for one kind of object and sends a <strong>stateful event</strong>, <strong>Object present</strong>, that is on while it&#39;s in view. You met stateful events in <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>. Once the event exists, the camera&#39;s rule editor can do anything with it: record video, publish MQTT, call a webhook, show text on the video or switch an output.</p>
 <p>Detectors flicker: an object at 52% one frame may be at 48% the next, or hidden behind someone for a moment. So the app switches the event <strong>on at once</strong>, but <strong>off only after</strong> the object has been missing for <code>HoldSeconds</code>.</p>
 <figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="A timeline. Top: the frames in which the app sees a person, with a short gap while the person is hidden. Middle: the Object present event switches on as soon as the person appears, stays on through the gap, and switches off HoldSeconds after the person leaves. Bottom: a rule's action runs exactly while the event is on.">
@@ -152,7 +152,7 @@ cv_act[517433]: Model loaded in 3211 ms
 cv_act[517433]: Model input 300x300 RGB
 cv_act[517433]: Frames: 300x300 NV12, row pitch 300
 cv_act[517433]: 1 potted plant in view (best 87%): event ON</code></pre></div>
-<p>Now make the plant &quot;disappear&quot; by asking for more certainty than the model has:</p>
+<p>Now, in a second terminal (load <code>camera.env</code> there too), make the plant &quot;disappear&quot; by asking for more certainty than the model has:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set cv_act MinConfidence 95</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.cv_act.MinConfidence=95</code></pre></div>
@@ -216,7 +216,7 @@ ax_event_handler_declare(events, set, FALSE, &amp;id, NULL, NULL, &amp;error);</
 <li><strong>How long was it there?</strong> When the event switches off, log how long it was on.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/04-act/app/main.c, how does HoldSeconds stop the event from flickering on and off when the object is hidden for a moment?</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 4 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>

@@ -162,7 +162,7 @@ cv_detect[3208114]: [12.2 ms] 3 objects: couch 67% at x 0.12-0.68 y 0.27-0.59; b
 <p>And on the ARTPEC-8 test camera, pointed at a plant:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv_detect[509924]: [111.0 ms] 2 objects: potted plant 89% at x 0.10-0.45 y 0.14-0.89; vase 50% at x 0.23-0.35 y 0.75-0.89</code></pre></div>
 <p>The time includes preprocessing and inference. The ARTPEC-8 is slower here, partly because AXIS Object Analytics was sharing its DLPU (see lesson 2).</p>
-<p>Walk into view and you appear as <code>person</code>. Change how sure the model must be:</p>
+<p>Walk into view and you appear as <code>person</code>. In a second terminal (load <code>camera.env</code> there too), change how sure the model must be:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set cv_detect MinConfidence 30</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.cv_detect.MinConfidence=30</code></pre></div>
@@ -210,7 +210,7 @@ for (size_t i = 0; i &lt; count; i++) {
 <li><strong>Let the hardware do it.</strong> On an ARTPEC-9, change <code>cpu-proc</code> to <code>a9-gpu-proc</code>; on ARTPEC-8, to <code>axis-a8-gpu-proc</code>. Does the time change?</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how lessons/03-detect/app/main.c turns the model&#39;s four output tensors into a list of objects with labels and boxes.</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>

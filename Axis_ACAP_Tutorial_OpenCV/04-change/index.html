@@ -153,7 +153,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/OpenCV_4_Cha
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ocv_change&quot;</code></pre></div>
-</div></div><p>Open the settings page (<strong>Apps</strong> -&gt; <strong>OpenCV 4 Change</strong> -&gt; <strong>Open</strong>), drag a box over an area, such as a table or a chair, and press <strong>Save</strong>. Make sure the area looks as it should, and press <strong>This is normal</strong>.</p>
+</div></div><p>Open the settings page (<strong>Apps -&gt; OpenCV 4 Change -&gt; Open</strong>), drag a box over an area, such as a table or a chair, and press <strong>Save</strong>. Make sure the area looks as it should, and press <strong>This is normal</strong>.</p>
 <figure><img src="images/page.webp?v=da3ce09f45" alt="The settings page: a picture of the Industrial track&#39;s control panel from the camera, with the area drawn around its gauge, the event at 20%, the Save and This is normal buttons, and the log saying 0% of the area differs" loading="lazy"></figure>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>We tested it with the Industrial track&#39;s <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_Industrial/panel/">control panel</a> on a screen in front of an AXIS P1465-LE, with the area around its gauge, as in the picture above. After <strong>This is normal</strong>:</p>
@@ -195,7 +195,7 @@ g_file_set_contents(path, (const gchar*)reference.data, reference.total(), &amp;
 <h3 id="3-do-this-once-with-a-setting"><a class="anchor" href="#3-do-this-once-with-a-setting" aria-hidden="true">#</a>3. &quot;Do this once&quot; with a setting</h3>
 <div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>if (config.new_reference || !have_reference) {
     now.copyTo(reference);
-    save_reference(reference);
+    save_reference(reference_file, reference);
     if (config.new_reference) {
         save_setting(params, &quot;NewReference&quot;, &quot;no&quot;, NULL);
     }</code></pre></div>
@@ -212,7 +212,7 @@ g_file_set_contents(path, (const gchar*)reference.data, reference.total(), &amp;
 <li><strong>Only for long changes.</strong> Turn the event on only when the area has been different for a minute: a parked car, not one driving past.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how lessons/04-change/app/main.cpp decides that the area has changed, and where it keeps the reference.</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>

@@ -149,7 +149,7 @@
 </li>
 <li><p>Install a runtime:</p>
 <ul>
-<li><strong>Docker Desktop:</strong> install <a href="https://docs.docker.com/desktop/setup/install/windows-install/" target="_blank" rel="noopener">Docker Desktop</a> and start it. Open <strong>Settings</strong> (the gear icon) <strong>-&gt; Resources -&gt; WSL integration</strong>, pick <strong>Ubuntu</strong> under <strong>Enable integration with additional distros</strong>, and click <strong>Apply &amp; Restart Engine</strong>. You don&#39;t need to sign in to a Docker account. Docker Desktop is free for personal use, education and small businesses; larger companies need a paid subscription.</li>
+<li><strong>Docker Desktop:</strong> install <a href="https://docs.docker.com/desktop/setup/install/windows-install/" target="_blank" rel="noopener">Docker Desktop</a> and start it. Open <strong>Settings -&gt; Resources -&gt; WSL integration</strong> (Settings is the gear icon), pick <strong>Ubuntu</strong> under <strong>Enable integration with additional distros</strong>, and click <strong>Apply &amp; Restart Engine</strong>. You don&#39;t need to sign in to a Docker account. Docker Desktop is free for personal use, education and small businesses; larger companies need a paid subscription.</li>
 <li><strong>Docker Engine inside Ubuntu</strong> (free for everyone): inside the Ubuntu window, run <code>sudo apt update &amp;&amp; sudo apt install -y docker.io docker-buildx</code>, then <code>sudo usermod -aG docker &quot;$USER&quot;</code>. Close the Ubuntu window and open it again so the group change takes effect. Don&#39;t combine this with Docker Desktop&#39;s WSL integration: pick one.</li>
 <li><strong>Podman:</strong> inside the Ubuntu window, run <code>sudo apt update &amp;&amp; sudo apt install -y podman</code>.</li>
 </ul>
@@ -215,7 +215,7 @@ END</code></pre></div>
 <p>The <code>.</code> (a dot, then a space) runs the file in your current terminal, so the settings it makes stay there. Bash and zsh also call it <code>source</code>.</p>
 <p><code>camera.env</code> is listed in <code>.gitignore</code>, so your password never ends up in Git. Each time you open a new terminal, load it again, from any folder:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code></pre></div>
-<p>If you cloned the code somewhere else, change <code>~/acap</code> in both places.</p>
+<p>If you cloned the code somewhere else, change <code>~/acap</code> in the two load commands, and <code>$HOME/acap</code> in the <code>PATH</code> line of <code>camera.env</code>.</p>
 <p>Now ask the camera about itself:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh info</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
@@ -287,7 +287,7 @@ export VENDOR_ID=0123abcdef    # vendorId, from the Developer Mode page</code></
 <li><input disabled="" type="checkbox"> <code>docker run --rm hello-world</code> or <code>podman run --rm docker.io/library/hello-world</code> prints the hello message</li>
 <li><input disabled="" type="checkbox"> The tutorial code is on your computer</li>
 <li><input disabled="" type="checkbox"> <code>cam.sh&nbsp;info</code> prints your camera&#39;s details</li>
-<li><input disabled="" type="checkbox"> The camera allows your apps (unsigned apps on AXIS OS 12, Developer Mode on AXIS OS 13)</li>
+<li><input disabled="" type="checkbox"> The camera allows your apps (unsigned apps on AXIS OS 11 and 12, Developer Mode on AXIS OS 13)</li>
 </ul>
 <p>All four done? Go on to <a href="../01-hello/">lesson 1</a> and build your first app.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>

@@ -130,7 +130,7 @@ cv_yolo[562250]: Model input 416x416 RGB
 cv_yolo[562250]: Output: 10647 candidates x (5 + 2 classes), scale 0.00524339, zero point 2
 cv_yolo[562250]: Frames: 416x416 NV12, row pitch 416
 cv_yolo[562250]: [79.0 ms] 0 objects: none above the minimum confidence</code></pre></div>
-<p>The sample model knows two classes: <code>hardhat</code>, and <code>no-hardhat</code> (a head without one). A person walking into view should show up as <code>no-hardhat</code>, and with a helmet on, as <code>hardhat</code>. Our test cameras look at empty rooms, so they log <code>0&nbsp;objects</code>. On our test cameras a frame takes about 34 ms on ARTPEC-9 and 80 to 110 ms on ARTPEC-8.</p>
+<p>The sample model knows two classes: <code>hardhat</code>, and <code>no-hardhat</code> (a head without one). A person walking into view should show up as <code>no-hardhat</code>, and with a helmet on, as <code>hardhat</code>. Our test cameras look at rooms with nobody in them, so they log <code>0&nbsp;objects</code>. A frame takes about 34 ms on ARTPEC-9 and 80 to 110 ms on ARTPEC-8.</p>
 <h2 id="2-train-it-yourself"><a class="anchor" href="#2-train-it-yourself" aria-hidden="true">#</a>2. Train it yourself</h2>
 <p>The training kit runs in a container, like the build, so it works the same on Windows, Linux and macOS. It uses the processor, not a graphics card. On an Apple M4 Pro, training the sample takes about 20 minutes per chip; an older laptop may need an hour or more.</p>
 <div class="callout important"><strong>Important</strong><p>Give Docker or Podman enough of your computer: <strong>8 GB of memory or more</strong>, and as many CPUs as you can spare. On Linux they use the whole computer already. Otherwise:</p>
@@ -205,7 +205,7 @@ Transferred 342/349 items from runs/yolov5n_artpec9_coco.pt
 <td>0.39</td>
 </tr>
 </tbody></table>
-<p>The best version of the model is saved as <code>runs/artpec9/weights/best.pt</code>. <code>EPOCHS</code>, <code>IMG_SIZE</code> and <code>BATCH</code> change the defaults (30, 416 and 16), for example <code>EPOCHS=60 ./train.sh train artpec9</code>.</p>
+<p>The best version of the model is saved as <code>runs/artpec9/weights/best.pt</code>. <code>EPOCHS</code>, <code>IMG_SIZE</code>, <code>BATCH</code> and <code>MODEL</code> change the defaults (30, 416, 16 and <code>yolov5n</code>), for example <code>EPOCHS=60 ./train.sh train artpec9</code>.</p>
 <h3 id="export"><a class="anchor" href="#export" aria-hidden="true">#</a>Export</h3>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>./train.sh export artpec9</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Input [1, 416, 416, 3] uint8, output [1, 10647, 7] uint8
@@ -252,10 +252,13 @@ pallet</code></pre></div>
 <p><code>prepare</code> prints how many pictures and objects it found, for example:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>160 training and 40 validation pictures in data/
 Objects: forklift 212, pallet 388</code></pre></div>
+<p>If you have both kinds of camera, also train and export for the other chip (<code>./train.sh&nbsp;train&nbsp;artpec8</code> and <code>./train.sh export artpec8</code>): <code>out/</code> keeps the files for both.</p>
 <p>Then replace the sample models in the app with yours. Remove <strong>both</strong> chips&#39; sample models first: a leftover <code>artpec8.tflite</code> would otherwise run on an ARTPEC-8 camera with your new labels, and give nonsense without any error.</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>rm -f ../app/model/artpec8.* ../app/model/artpec9.*
-cp out/* ../app/model/</code></pre></div>
-<p>Export for the other chip too (<code>./train.sh&nbsp;train&nbsp;artpec8</code> and <code>./train.sh export artpec8</code>) if you have both kinds of camera.</p>
+cp out/* ../app/model/
+cd ..
+./build.sh</code></pre></div>
+<p>Then install the new package as in step 1.</p>
 <p><code>prepare</code> puts one picture in five aside for validation, and keeps pictures without boxes as &quot;nothing here&quot; examples.</p>
 <h2 id="what-train-sh-does-and-how-to-do-it-without-it"><a class="anchor" href="#what-train-sh-does-and-how-to-do-it-without-it" aria-hidden="true">#</a>What train.sh does, and how to do it without it</h2>
 <p><code>train.sh</code> is a short script that saves typing. It does two things, and you can do both yourself.</p>
@@ -355,7 +358,7 @@ python -c &#39;import yaml; n = yaml.safe_load(open(&quot;data/dataset.yaml&quot
 </tbody></table>
 <h3 id="2-dequantize"><a class="anchor" href="#2-dequantize" aria-hidden="true">#</a>2. Dequantize</h3>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>#define VALUE(byte) (((int)(byte) - zero_point) * scale)</code></pre></div>
-<p>The bytes become real numbers with the export&#39;s scale and zero point, which the app reads from <code>model/artpec9.txt</code> at startup.</p>
+<p>The bytes become real numbers with the export&#39;s scale and zero point, which the app reads at startup from <code>model/artpec9.txt</code> or <code>model/artpec8.txt</code>, whichever model it picked.</p>
 <h3 id="3-filter"><a class="anchor" href="#3-filter" aria-hidden="true">#</a>3. Filter</h3>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>float objectness = VALUE(row[4]);
 if (objectness &lt; threshold) {
@@ -373,12 +376,12 @@ duplicate = found[k].cls == found[i].cls &amp;&amp; iou(&amp;found[k], &amp;foun
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>A safety alarm.</strong> Combine this app with lesson 4: send an event while a <code>no-hardhat</code> is in view.</li>
-<li><strong>Bigger model.</strong> Set <code>MODEL=yolov5s</code> when training. It&#39;s more accurate and slower; compare the times on the camera.</li>
+<li><strong>Bigger model.</strong> Train with <code>MODEL=yolov5s ./train.sh train artpec9</code>, then export as usual. It&#39;s more accurate and slower; compare the times on the camera.</li>
 <li><strong>Smaller pictures.</strong> Train and export with <code>IMG_SIZE=320</code>: <code>IMG_SIZE=320 ./train.sh train artpec9</code>, then <code>IMG_SIZE=320 ./train.sh export artpec9</code>. Export needs it too, or it uses the default, 416. How much faster is the app, and how much lower is mAP?</li>
 <li><strong>More epochs.</strong> Train for 60 epochs. Does mAP keep rising, or level off?</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>How does lessons/05-train/app/main.c decode the YOLOv5 output? What does each row of the output contain?</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>

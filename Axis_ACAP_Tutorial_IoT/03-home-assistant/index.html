@@ -120,7 +120,8 @@ cam.sh install build/IoT_3_Home_Assistant_1_0_3_aarch64.eap
 cam.sh start iot_ha
 cam.sh set iot_ha Username camera
 cam.sh set iot_ha Password camera-pass
-cam.sh set iot_ha BrokerHost 192.168.1.20</code></pre></div>
+cam.sh set iot_ha BrokerHost 192.168.1.20
+cam.sh logs iot_ha</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=iot_mqtt&quot;
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/03-home-assistant
@@ -132,7 +133,9 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.iot_ha.Username=camera \
   --data-urlencode root.iot_ha.Password=camera-pass \
-  --data-urlencode root.iot_ha.BrokerHost=192.168.1.20</code></pre></div>
+  --data-urlencode root.iot_ha.BrokerHost=192.168.1.20
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i iot_ha</code></pre></div>
 </div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>As in lesson 2, the first settings can take a minute or two to arrive after an install. The app&#39;s log:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>iot_ha[3479263]: Settings: BrokerHost=&#39;192.168.1.20&#39; BrokerPort=1883 Username=&#39;camera&#39; DeviceName=&#39;Axis camera&#39; TopicPrefix=&#39;camera1&#39; IntervalSeconds=10
@@ -241,7 +244,7 @@ json_decref(readings);</code></pre></div>
 <li><strong>Remove it.</strong> Publish an empty retained message to the discovery topic: <code>docker exec mosquitto mosquitto_pub -u camera -P camera-pass -r -t homeassistant/device/&lt;id&gt;/config -n</code>. The device disappears from Home Assistant.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
-<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>What does lessons/03-home-assistant/app/main.c publish so that Home Assistant creates the device and its sensors by itself?</code></pre></div>
 <p><strong>Change it.</strong> This is exercise 2 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
@@ -264,7 +267,7 @@ json_decref(readings);</code></pre></div>
 </details><details>
 <summary>The sensors show <b>Unavailable</b></summary><p><code>camera1/status</code> isn&#39;t <code>online</code>: the app isn&#39;t connected. Check its log.</p>
 </details><details>
-<summary>The sensors show <b>Unknown</b></summary><p>No readings have arrived yet: wait for the next one. If it stays, check that <code>TopicPrefix</code> hasn&#39;t changed since the discovery message was sent; restarting the app sends it again.</p>
+<summary>The sensors show <b>Unknown</b></summary><p>No readings have arrived yet: wait for the next one. If it stays, check that the app&#39;s log shows <code>Published camera1/readings</code>, and that Home Assistant&#39;s MQTT integration uses the same broker as the app.</p>
 </details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
 <p>Home Assistant can see the camera; in <a href="../04-commands/">lesson 4</a> it starts telling the camera what to do.</p>
 
