@@ -162,9 +162,9 @@ Area #50f851, target #57f057, difference 8 (tolerance 30): match</code></pre></d
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Area #4a7469, target #57f057, difference 124 (tolerance 30): no match
 Event: the color no longer matches</code></pre></div>
 <p>To try it without changing anything in front of the camera, give the app another target color instead:</p>
-<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set ocv_color Color &quot;#ff0000&quot;</code></pre></div>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set ocv_color Color &#39;#ff0000&#39;</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
-  --data-urlencode &quot;root.ocv_color.Color=#ff0000&quot;</code></pre></div>
+  --data-urlencode &#39;root.ocv_color.Color=#ff0000&#39;</code></pre></div>
 </div></div><p>With the green lamp lit again:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Area #50f850, target #ff0000, difference 248 (tolerance 30): no match
 Area #50f750, target #ff0000, difference 247 (tolerance 30): no match

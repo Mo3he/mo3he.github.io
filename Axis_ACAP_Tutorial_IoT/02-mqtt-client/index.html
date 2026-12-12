@@ -186,11 +186,11 @@ root.Iot_mqtt.Username=camera</code></pre></div>
 <p>The SDK image is an Ubuntu system, so you can add tools to it with <code>apt-get</code>. Paho is built with <strong>CMake</strong>, which the SDK doesn&#39;t include.</p>
 <h3 id="2-get-the-source-at-a-fixed-version"><a class="anchor" href="#2-get-the-source-at-a-fixed-version" aria-hidden="true">#</a>2. Get the source, at a fixed version</h3>
 <div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ARG PAHO_VERSION=1.3.16
-RUN curl -fsSL &quot;https://github.com/eclipse-paho/paho.mqtt.c/archive/refs/tags/v${PAHO_VERSION}.tar.gz&quot; | tar -xz</code></pre></div>
+RUN curl -fsSL &quot;https://github.com/eclipse-paho/paho.mqtt.c/archive/refs/tags/v$PAHO_VERSION.tar.gz&quot; | tar -xz</code></pre></div>
 <p>Always pin the version: the build then gives the same result next year as today.</p>
 <h3 id="3-build-it-for-the-camera"><a class="anchor" href="#3-build-it-for-the-camera" aria-hidden="true">#</a>3. Build it for the camera</h3>
 <div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>RUN . /opt/axis/acapsdk/environment-setup* &amp;&amp; \
-    cmake -S &quot;paho.mqtt.c-${PAHO_VERSION}&quot; -B paho-build \
+    cmake -S &quot;paho.mqtt.c-$PAHO_VERSION&quot; -B paho-build \
         -D CMAKE_C_COMPILER=&quot;${CC%-gcc*}-gcc&quot; -D CMAKE_C_FLAGS=&quot;${CC#*-gcc}&quot; \
         -D CMAKE_INSTALL_PREFIX=/opt/paho -D CMAKE_BUILD_TYPE=Release \
         -D PAHO_BUILD_STATIC=TRUE -D PAHO_BUILD_SHARED=FALSE -D PAHO_WITH_SSL=FALSE \
@@ -212,7 +212,7 @@ CFLAGS += -Wall -Wextra -Werror -I$(PAHO)/include $(shell pkg-config --cflags $(
 LDLIBS += $(PAHO)/lib/libpaho-mqtt3c.a -lpthread $(shell pkg-config --libs $(PKGS))</code></pre></div>
 <p><code>-lpthread</code> is there because Paho runs its own thread.</p>
 <h3 id="5-ship-its-license"><a class="anchor" href="#5-ship-its-license" aria-hidden="true">#</a>5. Ship its license</h3>
-<div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>RUN src=&quot;/opt/build/paho.mqtt.c-${PAHO_VERSION}&quot; &amp;&amp; \
+<div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>RUN src=&quot;/opt/build/paho.mqtt.c-$PAHO_VERSION&quot; &amp;&amp; \
     { cat LICENSE; \
       printf &#39;\n\n==== Third-party software in this package ====\n\n&#39;; \
       ...

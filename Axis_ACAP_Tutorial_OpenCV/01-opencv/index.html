@@ -156,12 +156,12 @@ ocv_hello[878875]: brightness 121   center #606369 (R  96 G  99 B 105)   edges 1
 <h3 id="1-get-the-source-and-check-it"><a class="anchor" href="#1-get-the-source-and-check-it" aria-hidden="true">#</a>1. Get the source, and check it</h3>
 <div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ARG OPENCV_VERSION=4.11.0
 ARG OPENCV_SHA256=9a7c11f924eff5f8d8070e297b322ee68b9227e003fd600d4b8122198091665f
-RUN curl -fsSL -o opencv.tar.gz &quot;https://github.com/opencv/opencv/archive/${OPENCV_VERSION}.tar.gz&quot; &amp;&amp; \
-    echo &quot;${OPENCV_SHA256}  opencv.tar.gz&quot; | sha256sum -c - &amp;&amp; \
+RUN curl -fsSL -o opencv.tar.gz &quot;https://github.com/opencv/opencv/archive/$OPENCV_VERSION.tar.gz&quot; &amp;&amp; \
+    echo &quot;$OPENCV_SHA256  opencv.tar.gz&quot; | sha256sum -c - &amp;&amp; \
     ...</code></pre></div>
 <p>A fixed version, and its <strong>checksum</strong>: <code>sha256sum&nbsp;-c</code> stops the build if the download isn&#39;t exactly the file it should be.</p>
 <h3 id="2-build-it-for-the-camera"><a class="anchor" href="#2-build-it-for-the-camera" aria-hidden="true">#</a>2. Build it for the camera</h3>
-<div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cmake -S &quot;opencv-${OPENCV_VERSION}&quot; -B opencv-build \
+<div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cmake -S &quot;opencv-$OPENCV_VERSION&quot; -B opencv-build \
     -D CMAKE_TOOLCHAIN_FILE=&quot;.../platforms/linux/$toolchain&quot; \
     -D CMAKE_C_COMPILER=&quot;${CC%-gcc*}-gcc&quot; -D CMAKE_C_FLAGS=&quot;${CC#*-gcc}&quot; \
     -D CMAKE_CXX_COMPILER=&quot;${CXX%-g++*}-g++&quot; -D CMAKE_CXX_FLAGS=&quot;${CXX#*-g++}&quot; \
@@ -181,7 +181,7 @@ RUN curl -fsSL -o opencv.tar.gz &quot;https://github.com/opencv/opencv/archive/$
 LDLIBS += $(shell pkg-config --static --libs opencv4) $(shell pkg-config --libs $(PKGS))</code></pre></div>
 <p>OpenCV is a C++ library, so the app is C++ (<code>main.cpp</code>), built with the C++ compiler, <code>$CXX</code>. <code>pkg-config&nbsp;--static</code> lists everything a static OpenCV needs to link.</p>
 <h3 id="4-ship-its-license"><a class="anchor" href="#4-ship-its-license" aria-hidden="true">#</a>4. Ship its license</h3>
-<div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>RUN src=&quot;/opt/build/opencv-${OPENCV_VERSION}&quot; &amp;&amp; \
+<div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>RUN src=&quot;/opt/build/opencv-$OPENCV_VERSION&quot; &amp;&amp; \
     { cat LICENSE; \
       printf &#39;\n\n==== Third-party software in this package ====\n\n&#39;; \
       ...

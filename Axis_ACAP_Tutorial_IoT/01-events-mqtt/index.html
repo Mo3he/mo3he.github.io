@@ -127,8 +127,8 @@ END</code></pre></div>
 </ul>
 <p>Then create the user <code>camera</code> with the password <code>camera-pass</code>, and start the broker:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>docker run --rm -v &quot;$PWD:/mosquitto/config&quot; docker.io/library/eclipse-mosquitto:2 \
-  sh -c &quot;mosquitto_passwd -c -b /mosquitto/config/passwd camera camera-pass \
-         &amp;&amp; chown mosquitto:mosquitto /mosquitto/config/passwd&quot;
+  sh -c &#39;mosquitto_passwd -c -b /mosquitto/config/passwd camera camera-pass \
+         &amp;&amp; chown mosquitto:mosquitto /mosquitto/config/passwd&#39;
 docker run -d --name mosquitto -p 1883:1883 \
   -v &quot;$PWD:/mosquitto/config&quot; docker.io/library/eclipse-mosquitto:2</code></pre></div>
 <p>With Podman, write <code>podman</code> instead of <code>docker</code>, here and in the rest of the track.</p>

@@ -376,7 +376,7 @@ LDLIBS += $(shell pkg-config --libs $(PKGS))</code></pre></div>
 <p>Using another Axis API later is usually just a matter of adding its name to <code>PKGS</code> and including its header.</p>
 <h2 id="how-the-build-works"><a class="anchor" href="#how-the-build-works" aria-hidden="true">#</a>How the build works</h2>
 <p>The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/01-hello/Dockerfile" target="_blank" rel="noopener"><code>Dockerfile</code></a> is short. Leaving out the vendor details, it does three things:</p>
-<div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>FROM docker.io/axisecp/acap-native-sdk:${SDK_VERSION}-${ARCH}-ubuntu${UBUNTU_VERSION}
+<div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>FROM docker.io/axisecp/acap-native-sdk:$SDK_VERSION-$ARCH-ubuntu$UBUNTU_VERSION
 WORKDIR /opt/app
 COPY app/ ./
 RUN . /opt/axis/acapsdk/environment-setup* &amp;&amp; acap-build .</code></pre></div>

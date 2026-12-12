@@ -173,9 +173,9 @@ tools/plant.sh opcua alarms</code></pre></div>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Industrial
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/virtualinput/activate.cgi?schemaversion=1&amp;port=1&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/virtualinput/deactivate.cgi?schemaversion=1&amp;port=1&quot;
-tools/plant.sh opcua ack &quot;Virtual input 1&quot;</code></pre></div>
+tools/plant.sh opcua ack &#39;Virtual input 1&#39;</code></pre></div>
 <p>Then cover the camera&#39;s lens with your hand, or make its picture dark, for half a minute, and acknowledge that alarm too:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tools/plant.sh opcua ack &quot;Camera tampering&quot;</code></pre></div>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tools/plant.sh opcua ack &#39;Camera tampering&#39;</code></pre></div>
 <p>On the test camera, an AXIS P1465-LE, the track&#39;s <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_Industrial/panel/">control panel</a> went dark in front of it:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The alarms on the list now:
   (none)
