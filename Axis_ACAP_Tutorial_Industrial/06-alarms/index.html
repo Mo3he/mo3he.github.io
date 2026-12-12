@@ -189,7 +189,9 @@ ind_alarms[1084507]: Camera tampering (channel 1) happened: count 1</code></pre>
 <p><code>subscribe()</code> turns the topic into keys for axevent, as in Foundations lesson 3, one per level: <code>topic0</code> is <code>Device</code> in the namespace <code>tns1</code>, and so on. A level without a namespace, such as <code>VirtualInput</code>, has its parent&#39;s, <code>tnsaxis</code>. With a source value, the filter is a key of its own, with the value&#39;s type:</p>
 <div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ax_event_key_value_set_add_key_value(set, key, nullptr, &amp;number, AX_VALUE_TYPE_INT, nullptr);
 ...
-ax_event_handler_subscribe(app.events, set, &amp;alarm.subscription, on_event, &amp;alarm, &amp;error);</code></pre></div>
+ax_event_handler_subscribe(app.events, set, &amp;alarm.subscription, on_event, &amp;app, &amp;error);</code></pre></div>
+<p>A new <code>Events</code> setting ends the old subscriptions first. <code>ax_event_handler_unsubscribe()</code> waits for the main loop, so called on the main loop it blocks the app, for 2 seconds per subscription on our test cameras. <code>unsubscribe()</code> uses <code>ax_event_handler_unsubscribe_and_notify()</code> instead, which returns at once and calls <code>on_unsubscribed()</code> when it&#39;s done. AXIS OS 11.11 doesn&#39;t have that function, so there the old one runs in a short thread of its own. The line <code>#pragma&nbsp;weak</code> lets the app start without the function, and check for it.</p>
+<p>An event from an old subscription can still arrive after the change. So <code>on_event()</code> looks up its alarm by the subscription&#39;s number, and skips an event that has none.</p>
 <h3 id="4-state-and-count"><a class="anchor" href="#4-state-and-count" aria-hidden="true">#</a>4. State and count</h3>
 <p><code>on_event()</code> runs on the main loop for each event that arrives. An event without a state is counted. An event with one is counted when it turns on. Two details make the numbers right:</p>
 <ul>
