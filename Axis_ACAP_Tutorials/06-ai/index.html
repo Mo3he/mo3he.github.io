@@ -284,7 +284,7 @@ chmod -R u+w .sdk</code></pre></div>
 </tbody></table>
 <p><strong>Terminal -&gt; Run Build Task</strong> (<strong>Ctrl+Shift+B</strong>, macOS: <strong>Cmd+Shift+B</strong>) runs the first one directly. Compiler errors show up in the <strong>Problems</strong> panel. When the app&#39;s <code>main.c</code> is the open file, clicking an error jumps to its line.</p>
 <h3 id="what-the-tasks-do-and-how-to-do-it-without-them"><a class="anchor" href="#what-the-tasks-do-and-how-to-do-it-without-them" aria-hidden="true">#</a>What the tasks do, and how to do it without them</h3>
-<p>The tasks are in <code>.vscode/tasks.json</code>. Each one runs a short shell command that:</p>
+<p>The tasks are in <code>.vscode/tasks.json</code>. The copy-the-SDK-headers task just runs <code>tools/sdk-headers.sh</code>. Each of the other six runs a short shell command that:</p>
 <ol>
 <li>starts in the folder of the file you have open, and goes up until it finds the lesson&#39;s <code>build.sh</code>. That&#39;s how it knows which lesson you mean;</li>
 <li>loads <code>~/acap/Axis_ACAP_Tutorials/camera.env</code>, as you do in every new terminal;</li>

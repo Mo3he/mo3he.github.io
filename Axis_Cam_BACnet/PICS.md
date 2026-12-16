@@ -10,7 +10,7 @@ objects or services the app supports.
 | Product model number | the camera's model, reported in Model_Name |
 | Application software version | the ACAP version, reported in Application_Software_Version |
 | Firmware revision | the AXIS OS version, reported in Firmware_Revision |
-| BACnet protocol revision | 28 (bacnet-stack 1.7.0) |
+| BACnet protocol revision | 28 (bacnet-stack 1.8.0) |
 | Vendor name and identifier | build settings `BACNET_VENDOR_NAME` and `BACNET_VENDOR_ID`, default "BACnet Stack at SourceForge", 260 (the library default). A released product needs its own vendor identifier from ASHRAE. |
 | Product description | Exposes events from an Axis network camera (I/O, tamper, analytics, storage and other device events) as read-only BACnet values over BACnet/IP. |
 
@@ -47,9 +47,9 @@ app's settings page. Every property is read-only over BACnet.
 | Object type | Creatable / deletable | Required properties | Optional properties | Writable properties |
 | --- | --- | --- | --- | --- |
 | Device | no | all required properties of protocol revision 28 | Description, Location, Serial_Number, Device_UUID, Local_Time, Local_Date, UTC_Offset, Daylight_Savings_Status, Active_COV_Subscriptions, Time_Of_Device_Restart, Last_Restart_Reason | none |
-| Analog Value | no | Object_Identifier, Object_Name, Object_Type, Present_Value, Status_Flags, Event_State, Out_Of_Service, Units | Description, Reliability, COV_Increment, Min_Pres_Value, Max_Pres_Value | none |
-| Binary Value | no | Object_Identifier, Object_Name, Object_Type, Present_Value, Status_Flags, Event_State, Out_Of_Service | Description, Reliability, Active_Text, Inactive_Text | none |
-| Multi-state Value | no | Object_Identifier, Object_Name, Object_Type, Present_Value, Status_Flags, Event_State, Out_Of_Service, Number_Of_States | Description, Reliability, State_Text | none |
+| Analog Value | no | Object_Identifier, Object_Name, Object_Type, Property_List, Present_Value, Status_Flags, Event_State, Out_Of_Service, Units | Description, Reliability, COV_Increment, Min_Pres_Value, Max_Pres_Value | none |
+| Binary Value | no | Object_Identifier, Object_Name, Object_Type, Property_List, Present_Value, Status_Flags, Event_State, Out_Of_Service | Description, Reliability, Active_Text, Inactive_Text | none |
+| Multi-state Value | no | Object_Identifier, Object_Name, Object_Type, Property_List, Present_Value, Status_Flags, Event_State, Out_Of_Service, Number_Of_States | Description, Reliability, State_Text | none |
 
 The values are not commandable: there is no Priority_Array or
 Relinquish_Default. WriteProperty and WritePropertyMultiple are not

@@ -71,14 +71,16 @@
         "root.NetBird_VPN.ForwardPorts=80,443,554",
         "root.NetBird_VPN.InboundSocks5Port=1081",
         "root.NetBird_VPN.RoutingMode=off",
-        "root.NetBird_VPN.AcceptRoutes=no"
+        "root.NetBird_VPN.AcceptRoutes=no",
+        "root.NetBird_VPN.PostQuantum=permissive"
       ].join("\n"),
       status: {
         connected: true, management_connected: true, signal_connected: true,
         overlay_ip: "192.0.2.60/24", proxy_address: "127.0.0.1:8080",
         socks5_address: "127.0.0.1:1080", inbound_socks5_address: "overlay:1081",
         forward_ports: [80, 443, 554], routing_mode: "off", accept_routes: false,
-        served_routes: [], peer_routes: [], exit_node: ""
+        served_routes: [], peer_routes: [], exit_node: "",
+        post_quantum: "permissive", post_quantum_mode: "permissive", post_quantum_peers: 2
       },
       log: "Nov 26 10:40:00 camera NetBird starting (offline preview sample)\nNov 26 10:40:03 camera Connected to management.example.invalid\nNov 26 10:40:05 camera Signal connected; overlay address assigned"
     },

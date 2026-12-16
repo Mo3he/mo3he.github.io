@@ -108,6 +108,7 @@
 		<div class="row"><span class="label">Accept peer routes</span><span id="accept-routes" class="value">-</span></div>
 		<div class="row"><span class="label">Exit node in use</span><span id="exit-node" class="value">-</span></div>
 		<div class="row"><span class="label">Routes via peers</span><span id="peer-routes" class="value route-list">-</span></div>
+		<div class="row"><span class="label">Post-quantum (ML-KEM)</span><span id="post-quantum" class="value">-</span></div>
 	</section>
 	<section>
 		<h2>Settings</h2>
@@ -136,6 +137,13 @@
 			<option value="yes">Yes</option>
 		</select>
 		<p class="hint">Let the camera's outbound proxies reach networks behind other routing peers and use an exit node.</p>
+		<label for="post-quantum-input">Post-quantum key exchange (ML-KEM, experimental)</label>
+		<select id="post-quantum-input">
+			<option value="off">Off</option>
+			<option value="permissive">Permissive</option>
+			<option value="strict">Strict</option>
+		</select>
+		<p class="hint">Permissive uses a post-quantum key with peers that support it and plain WireGuard with the others. Strict blocks traffic to every peer until a post-quantum key is in place, so use it only when all peers run NetBird 0.85 or later with ML-KEM on. A minimum set in the NetBird account applies on top of this.</p>
 		<button id="save">Save and reconnect</button>
 	</section>
 	<section>
@@ -151,7 +159,8 @@
 		const PARAM_URL = '/axis-cgi/param.cgi';
 		// Fallback for devices without param.cgi (recorders, access control).
 		const SETTINGS_URL = '/local/NetBird_VPN/config/settings';
-		const PARAM_NAMES = ['ManagementURL', 'HTTPProxyPort', 'Socks5Port', 'ForwardPorts', 'InboundSocks5Port', 'RoutingMode', 'AcceptRoutes'];
+		const PARAM_NAMES = ['ManagementURL', 'HTTPProxyPort', 'Socks5Port', 'ForwardPorts', 'InboundSocks5Port', 'RoutingMode', 'AcceptRoutes', 'PostQuantum'];
+		const PQ_LABELS = { off: 'Off', permissive: 'Permissive', strict: 'Strict' };
 		const ROUTING_LABELS = { off: 'Off', internet: 'On, except own subnets', full: 'On, including own subnets' };
 		const byId = id => document.getElementById(id);
 		const root = document.documentElement;
@@ -269,6 +278,7 @@
 			if (typeof params.InboundSocks5Port === 'string') byId('inbound-socks5-port').value = params.InboundSocks5Port;
 			if (typeof params.RoutingMode === 'string') byId('routing-mode-input').value = ROUTING_LABELS[params.RoutingMode.trim().toLowerCase()] ? params.RoutingMode.trim().toLowerCase() : 'off';
 			if (typeof params.AcceptRoutes === 'string') byId('accept-routes-input').value = /^(yes|true|1|on)$/i.test(params.AcceptRoutes.trim()) ? 'yes' : 'no';
+			if (typeof params.PostQuantum === 'string') byId('post-quantum-input').value = PQ_LABELS[params.PostQuantum.trim().toLowerCase()] ? params.PostQuantum.trim().toLowerCase() : 'off';
 		}
 
 		// The daemon serving this doesn't run until a setup key is enrolled, so a
@@ -294,7 +304,7 @@
 				byId('status-label').textContent = 'Not running';
 				byId('connected').textContent = 'Not running';
 				byId('connected').className = 'value offline';
-				for (const id of ['overlay', 'management', 'signal', 'proxy', 'socks5', 'forward-ports', 'inbound-socks5', 'routing-mode', 'served-routes', 'accept-routes', 'exit-node', 'peer-routes']) byId(id).textContent = '-';
+				for (const id of ['overlay', 'management', 'signal', 'proxy', 'socks5', 'forward-ports', 'inbound-socks5', 'routing-mode', 'served-routes', 'accept-routes', 'exit-node', 'peer-routes', 'post-quantum']) byId(id).textContent = '-';
 				byId('message').textContent = 'Enter a setup key below and save to connect.';
 				return;
 			}
@@ -322,6 +332,8 @@
 			byId('served-routes').textContent = status.routing_mode && status.routing_mode !== 'off' ? (servedRoutes.length ? servedRoutes.join('\n') : 'None assigned') : '-';
 			byId('accept-routes').textContent = status.accept_routes ? 'Yes' : 'No';
 			byId('exit-node').textContent = status.exit_node || (status.accept_routes ? 'None' : '-');
+			const pqMode = PQ_LABELS[status.post_quantum_mode] || 'Off';
+			byId('post-quantum').textContent = status.post_quantum_mode && status.post_quantum_mode !== 'off' ? pqMode + ', ' + (status.post_quantum_peers || 0) + ' peer(s) on a post-quantum key' : pqMode;
 			byId('peer-routes').textContent = status.accept_routes ? (peerRoutes.length ? peerRoutes.map(route => route.network + ' via ' + route.peer).join('\n') : 'None') : '-';
 		}
 
@@ -333,7 +345,8 @@
 				ForwardPorts: byId('forward-ports-input').value,
 				InboundSocks5Port: byId('inbound-socks5-port').value,
 				RoutingMode: byId('routing-mode-input').value,
-				AcceptRoutes: byId('accept-routes-input').value
+				AcceptRoutes: byId('accept-routes-input').value,
+				PostQuantum: byId('post-quantum-input').value
 			};
 			if (byId('setup-key').value) values.SetupKey = byId('setup-key').value;
 			byId('message').textContent = 'Saving...';

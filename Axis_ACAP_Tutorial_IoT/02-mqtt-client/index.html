@@ -276,7 +276,7 @@ opts.will      = &amp;will;</code></pre></div>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Fill in the last will: if the camera disappears without saying goodbye, the broker publishes &quot;offline&quot; on the status topic, retained, with QoS 1.</p>
-<details><summary>Hint</summary><p>MQTTClient_willOptions has topicName, message, retained and qos. status already holds the topic, <TopicPrefix>/status.</p>
+<details><summary>Hint</summary><p>MQTTClient_willOptions has topicName, message, retained and qos. status already holds the topic, <code>&lt;TopicPrefix&gt;/status</code>.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Give the connection options the last will.</p>

@@ -114,7 +114,8 @@
       settings: {
         ports: [80, 443, 554], autoStart: false, pinAddress: false,
         exitNodeMode: "off", exitNodeAllow: [], allowedClients: [],
-        autoStopMode: "idle", autoStopMinutes: 60, derpMapUrl: "", verbose: false
+        autoStopMode: "idle", autoStopMinutes: 60, derpMapUrl: "", verbose: false,
+        accessLog: false
       },
       status: {
         running: true,

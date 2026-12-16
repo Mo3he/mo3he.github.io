@@ -142,12 +142,13 @@
       <section>
         <h2>Forwarded ports</h2>
         <table>
-          <thead><tr><th>Port</th><th>Camera service</th></tr></thead>
+          <thead><tr><th>Port</th><th>Service</th></tr></thead>
           <tbody id="ports"></tbody>
         </table>
         <p class="muted" style="margin-bottom:0">
-          Ports are forwarded to this device's own services. Connections are
-          authenticated by the camera, not by this app.
+          Ports are forwarded to this device's own services unless mapped to
+          another host. Connections are authenticated by the service they reach,
+          not by this app.
         </p>
       </section>
 
@@ -158,6 +159,12 @@
           <span>Forwarded TCP ports (comma separated)</span>
           <input type="text" id="ports_in" placeholder="80, 443, 554, 22" />
         </label>
+        <p class="muted" style="font-size:13px; margin:-6px 0 12px">
+          Use <code>8080:80</code> to serve this device's port 80 as port 8080, or
+          <code>5555:192.168.1.20:5555</code> to reach another host on the local
+          network. Mapping to a host exposes it to every allowed client, or to
+          anyone with the address if no client keys are listed.
+        </p>
 
         <div class="check">
           <input type="checkbox" id="autoStart" />
@@ -221,6 +228,15 @@
           <input type="checkbox" id="verbose" />
           <label for="verbose" style="margin:0">Verbose logging
             <span>Logs connection diagnostics to the system log. The address is never logged.</span>
+          </label>
+        </div>
+
+        <div class="check">
+          <input type="checkbox" id="accessLog" />
+          <label for="accessLog" style="margin:0">Access log
+            <span>Logs each client allowed or refused and each connection it opens, with
+              its key and whether the path is direct or relayed. The client's IP address
+              is logged on a direct path.</span>
           </label>
         </div>
 
@@ -292,11 +308,14 @@
         $("relayNote").classList.toggle("hidden", !s.running);
 
         $("ports").innerHTML = (s.ports || []).map((p) => {
-          const label = p.listening
+          const port = p.port + (p.target ? " → " + esc(p.target) : "");
+          const label = p.lan
+            ? "<span class='muted'>other host (not checked)</span>"
+            : p.listening
             ? "<span style='color:var(--ok)'>listening</span>"
             : "<span style='color:var(--warn)'>not listening" +
-              (p.port === 22 ? " (enable SSH on this device to use port 22)" : "") + "</span>";
-          return "<tr><td>" + p.port + "</td><td>" + label + "</td></tr>";
+              (Number(p.target || p.port) === 22 ? " (enable SSH on this device to use port 22)" : "") + "</span>";
+          return "<tr><td>" + port + "</td><td>" + label + "</td></tr>";
         }).join("");
       }
 
@@ -361,6 +380,7 @@
         $("autoStopMinutes").value = c.autoStopMinutes || 60;
         $("derpMapUrl").value = c.derpMapUrl || "";
         $("verbose").checked = !!c.verbose;
+        $("accessLog").checked = !!c.accessLog;
         syncExitNode();
       }
 
@@ -374,8 +394,31 @@
         return $(id).value.split("\n").map((s) => s.trim()).filter(Boolean);
       }
 
+      // Plain ports are sent as numbers and mappings as strings. The daemon
+      // checks them again in daemon/ports.go.
+      function parsePorts(text) {
+        return text.split(",").map((s) => s.trim()).filter(Boolean).map((entry) => {
+          const m = /^(\d+)(?::(?:(\[[^\]\s]+\]|[\w.-]+):)?(\d+))?$/.exec(entry);
+          if (!m) {
+            throw new Error('"' + entry + '" is not a port (80) or a mapping (8080:80 or 5555:192.168.1.20:5555).');
+          }
+          for (const p of [m[1], m[3]]) {
+            if (p !== undefined && (Number(p) < 1 || Number(p) > 65535)) {
+              throw new Error('"' + entry + '": port ' + p + " is out of range (1-65535).");
+            }
+          }
+          return m[3] === undefined ? Number(entry) : entry;
+        });
+      }
+
       async function saveSettings() {
-        const ports = $("ports_in").value.split(",").map((s) => parseInt(s.trim(), 10)).filter((n) => !isNaN(n));
+        let ports;
+        try {
+          ports = parsePorts($("ports_in").value);
+        } catch (e) {
+          $("saveMsg").textContent = e.message;
+          return;
+        }
         const body = {
           autoStart: $("autoStart").checked,
           ports: ports,
@@ -387,6 +430,7 @@
           autoStopMinutes: parseInt($("autoStopMinutes").value, 10) || 60,
           derpMapUrl: $("derpMapUrl").value.trim(),
           verbose: $("verbose").checked,
+          accessLog: $("accessLog").checked,
         };
         if (body.exitNodeMode === "full" &&
             !confirm("Full exit node access lets any client with the address reach this device's entire network. Continue?")) {

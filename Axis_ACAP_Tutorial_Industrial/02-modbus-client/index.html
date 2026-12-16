@@ -158,7 +158,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ind_plc</code></pre></div>
-</div></div><p>The other settings keep their defaults: unit ID 1, register 0, <code>HighAbove</code> 80, once a second. A real PLC listens on port 502; set <code>PlcPort</code> to 502 for one. The app connects <em>out</em>, so unlike the server in lesson 1, it may use a port below 1024.</p>
+</div></div><p>The other settings keep their defaults: <code>UnitId</code> 1, register 0, <code>HighAbove</code> 80, once a second. A real PLC listens on port 502; set <code>PlcPort</code> to 502 for one. The app connects <em>out</em>, so unlike the server in lesson 1, it may use a port below 1024.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_plc[443396]: PLC (not set):502, unit 1, register 0 every 1 s; Value high above 80
 ind_plc[443396]: Set PlcAddress to the PLC&#39;s address

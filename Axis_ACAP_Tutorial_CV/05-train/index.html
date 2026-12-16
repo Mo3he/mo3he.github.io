@@ -296,7 +296,7 @@ cd ..
 <td>The step to run: the image starts <code>steps.sh</code> with these words.</td>
 </tr>
 </tbody></table>
-<p><code>EPOCHS</code>, <code>IMG_SIZE</code> and <code>BATCH</code> are passed with <code>-e</code> too, such as <code>-e&nbsp;EPOCHS=60</code>. With Podman, write <code>podman</code> instead of <code>docker</code>. With Docker on Linux, also add <code>--user &quot;$(id -u):$(id -g)&quot;</code>, or the files are owned by root.</p>
+<p><code>EPOCHS</code>, <code>IMG_SIZE</code>, <code>BATCH</code>, <code>MODEL</code> and <code>SAMPLE_SIZE</code> are passed with <code>-e</code> too, such as <code>-e&nbsp;EPOCHS=60</code>. With Podman, write <code>podman</code> instead of <code>docker</code>. With Docker on Linux, also add <code>--user &quot;$(id -u):$(id -g)&quot;</code>, or the files are owned by root.</p>
 <h3 id="each-step-by-hand"><a class="anchor" href="#each-step-by-hand" aria-hidden="true">#</a>Each step by hand</h3>
 <p><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/05-train/train/steps.sh" target="_blank" rel="noopener"><code>steps.sh</code></a> is what runs inside the container. To type its commands yourself, start a shell in the container instead of a step:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>docker run --rm -it --shm-size=2g -v &quot;$PWD:/work&quot; -e HOME=/tmp \

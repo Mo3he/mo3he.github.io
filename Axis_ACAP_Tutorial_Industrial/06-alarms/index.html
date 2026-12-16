@@ -233,7 +233,7 @@ ax_event_handler_subscribe(app.events, set, &amp;alarm.subscription, on_event, &
 </details><details>
 <summary>An event never changes</summary><p>Check the event happens at all: make a rule in the camera&#39;s web page with the same event, and an action you can see, such as sending a notification. If the rule fires and the app doesn&#39;t, check the source: a camera can number its ports from 0, as the test camera does for its digital input. Choose the source from the list, not by hand.</p>
 </details><details>
-<summary><code>Skipping '...': not name|topic|source|state</code></summary><p>The <code>Events</code> setting has an entry that isn&#39;t four fields. Choose the events on the settings page, which writes them correctly, or fix the entry by hand.</p>
+<summary><code>Skipping '...': not name|topic|source|state</code></summary><p>The <code>Events</code> setting has an entry with a bad topic or source. Choose the events on the settings page, which writes them correctly, or fix the entry by hand.</p>
 </details><details>
 <summary>The PLC gets exception 2</summary><p>It asks for more addresses than there are events. The log&#39;s <code>Address</code> lines, or <code>plant.sh&nbsp;alarms</code>, say how many there are.</p>
 </details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
