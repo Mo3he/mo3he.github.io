@@ -43,11 +43,9 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">Industrial</a>
-      <ol><li><a href="../01-modbus-server/"><span class="num">1</span>A Modbus TCP server</a></li><li><a href="../02-modbus-client/"><span class="num">2</span>A Modbus client</a></li><li><a href="../03-opcua-server/"><span class="num">3</span>An OPC UA server</a></li><li><a href="../04-stack-light/"><span class="num">4</span>A stack light over OPC UA</a></li><li><a href="../05-gauge/"><span class="num">5</span>A gauge over OPC UA</a></li><li><a href="../06-alarms/"><span class="num">6</span>Camera alarms over Modbus</a></li><li><a href="../07-opcua-alarms/"><span class="num">7</span>Camera alarms over OPC UA</a></li><li class="current"><a href="../08-plc-overlay/" aria-current="page"><span class="num">8</span>PLC values on the video</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#the-overlay-call">The overlay call</a></li><li><a href="#1-start-the-plc">1. Start the PLC</a></li><li><a href="#2-make-the-overlay-once">2. Make the overlay, once</a></li><li><a href="#3-build-install-and-run">3. Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#4-make-it-fail-on-purpose">4. Make it fail on purpose</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#device-tests-results-and-what-is-open">Device tests: results and what is open</a></li><li><a href="#next">Next</a></li></ol></li></ol>
+      <ol><li><a href="../01-modbus-server/"><span class="num">1</span>A Modbus TCP server</a></li><li><a href="../02-modbus-client/"><span class="num">2</span>A Modbus client</a></li><li><a href="../03-opcua-server/"><span class="num">3</span>An OPC UA server</a></li><li><a href="../04-stack-light/"><span class="num">4</span>A stack light over OPC UA</a></li><li><a href="../05-gauge/"><span class="num">5</span>A gauge over OPC UA</a></li><li><a href="../06-alarms/"><span class="num">6</span>Camera alarms over Modbus</a></li><li><a href="../07-opcua-alarms/"><span class="num">7</span>Camera alarms over OPC UA</a></li><li class="current"><a href="../08-plc-overlay/" aria-current="page"><span class="num">8</span>PLC values on the video</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#make-it-fail-on-purpose">Make it fail on purpose</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li></ol>
     </aside>
     <article class="prose">
-<div class="callout important"><strong>Important</strong><p><strong>Device-tested, with open items.</strong> The hub&#39;s <code>ind_overlay</code> suite (10 steps) ran on 2026-12-17 on an AXIS P1465-LE (AXIS OS 11.11) and on an AXIS M3098-LV (AXIS OS 12.11). All 10 steps passed on both cameras. The logs and answers below are from the saved files of those runs. On 2026-12-18 a person watched the live view of the P1465-LE: no flashing.</p>
-</div>
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
 <ul>
 <li>How to read <strong>several PLC values in one Modbus request</strong>, and scale them (253 means 25.3)</li>
@@ -59,7 +57,7 @@
 <p>Lesson 2 turned one PLC value into a camera event. A plant operator watching the video often wants the values themselves next to the picture: the tank level, the temperature, the flow. The camera can burn them into the video, so every recording has them.</p>
 <p>This app reads up to four holding registers from a PLC every <code>PollSeconds</code>, in <strong>one</strong> request (function 3 with a count of up to 4). It fills a text such as <code>Tank 52 pct  Temp 25.3 C  Flow 0</code> and sends it to the camera&#39;s <strong>dynamic text</strong>. When the PLC goes away, it sends <code>PLC&nbsp;offline</code>, so nobody trusts an old number.</p>
 <p>The app only reads from the PLC. It never writes.</p>
-<p>Why dynamic text, and not a new overlay each time? In a real demo, on AXIS OS 11.11 (an AXIS P1465-LE), the overlay API (<code>setText</code> in the JSON API) flashed the overlay every second it was updated. A text overlay that contains the modifier <code>#D</code>, filled with <code>dynamicoverlay.cgi?action=settext</code>, did not flash. That is what we saw in that demo. This lesson&#39;s tests did not check the flashing: it needs a person to look at the live view (see the open items at the end).</p>
+<p>Why dynamic text, and not a new overlay each time? In a real demo, the overlay API (<code>setText</code> in the JSON API) flashed the overlay every time it was updated. A text overlay that contains the modifier <code>#D</code>, filled with <code>dynamicoverlay.cgi?action=settext</code>, did not flash. You check this yourself in <a href="#what-you-should-see">What you should see</a>.</p>
 <p>You don&#39;t need a PLC: <code>tools/plant.sh&nbsp;plc</code> runs a simulated one. The register map is lesson 2&#39;s, with three more registers:</p>
 <table>
 <thead>
@@ -95,10 +93,10 @@
 <td>The pump: 1 is on. The PLC&#39;s program switches it</td>
 </tr>
 </tbody></table>
-<h2 id="the-overlay-call"><a class="anchor" href="#the-overlay-call" aria-hidden="true">#</a>The overlay call</h2>
-<p>The app doesn&#39;t create the overlay. An operator makes a text overlay once, and the app only changes the text that a <strong>dynamic text modifier</strong> shows. Both parts are in the Overlay API page of the Axis VAPIX documentation: <a href="https://developer.axis.com/vapix/network-video/overlay-api/" target="_blank" rel="noopener">https://developer.axis.com/vapix/network-video/overlay-api/</a>.</p>
-<p><strong>1. The modifier.</strong> In the page&#39;s table of overlay modifiers, <code>#D&lt;index&gt;</code> is &quot;Dynamic text in an overlay&quot;, where <code>&lt;index&gt;</code> is optional and picks a dynamic text slot. The <em>Dynamic text</em> section says that <code>text_index</code> is 1 to 16, and that &quot;a text index for a slot maps text to the modifiers <code>#D1...#D16</code>. For example, <code>text_index=3&amp;text=Hello</code> means that <code>Hello</code> will be mapped to <code>#D3</code>.&quot;</p>
-<p><strong>2. The call.</strong> Also from <em>Dynamic text</em> (a GET call, security level Operator):</p>
+<h3 id="the-overlay-call"><a class="anchor" href="#the-overlay-call" aria-hidden="true">#</a>The overlay call</h3>
+<p>The app doesn&#39;t create the overlay. You make a text overlay once, and the app only changes the text that a <strong>dynamic text modifier</strong> shows. Both parts are in the Overlay API page of the Axis VAPIX documentation: <a href="https://developer.axis.com/vapix/network-video/overlay-api/" target="_blank" rel="noopener">https://developer.axis.com/vapix/network-video/overlay-api/</a>.</p>
+<p><strong>The modifier.</strong> In the page&#39;s table of overlay modifiers, <code>#D&lt;index&gt;</code> is &quot;Dynamic text in an overlay&quot;, where <code>&lt;index&gt;</code> is optional and picks a dynamic text slot. The <em>Dynamic text</em> section says that <code>text_index</code> is 1 to 16, and that &quot;a text index for a slot maps text to the modifiers <code>#D1...#D16</code>. For example, <code>text_index=3&amp;text=Hello</code> means that <code>Hello</code> will be mapped to <code>#D3</code>.&quot;</p>
+<p><strong>The call.</strong> Also from <em>Dynamic text</em> (a GET call, security level Operator):</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>GET /axis-cgi/dynamicoverlay.cgi?action=settext&amp;text=&lt;string&gt;&amp;text_index=&lt;1...16&gt;&amp;camera=&lt;n&gt;</code></pre></div>
 <table>
 <thead>
@@ -130,20 +128,9 @@
 </tr>
 </tbody></table>
 <p>The documentation gives no answer body for <code>settext</code>, so the app trusts the HTTP status: 200 is a success, and anything else is logged as a problem, once.</p>
-<p><strong>3. The overlay.</strong> A text overlay whose text contains <code>#D1</code>, made by an operator in the camera&#39;s overlay settings, or with the JSON API&#39;s <code>addText</code> (also in the documentation: <code>POST /axis-cgi/dynamicoverlay/dynamicoverlay.cgi</code>, with the text in <code>params.text</code>). The documentation&#39;s own <code>addText</code> example uses another modifier (<code>%c</code>); that overlay texts expand modifiers is stated in its <em>Overlay modifiers</em> section.</p>
-<div class="callout note"><strong>Note</strong><p><strong>Device-tested (2026-12-17).</strong> The hub&#39;s suite passed all 10 steps on an AXIS P1465-LE (AXIS OS 11.11) and an AXIS M3098-LV (AXIS OS 12.11). Per step, on both cameras:</p>
-<ul>
-<li>The app connected to the simulated PLC and read four registers in one request.</li>
-<li>The overlay made with the documented <code>addText</code> call and the text <code>#D1</code> was created and listed.</li>
-<li>The app&#39;s <code>settext</code> call, with its own service account, was answered with HTTP 200, and no refusal was logged.</li>
-<li>An operator account&#39;s <code>settext</code> call was answered with HTTP 200, and a viewer account&#39;s call with HTTP 401. So <strong>Operator is the lowest role that works</strong>, as the documentation says.</li>
-<li>A text with <code>%</code> and <code>#</code> was logged as set and answered 200. <code>gettext</code> returned it unchanged (<code>100%%</code> and <code>##x</code> stay as sent). What the video shows for it was not checked: a person has to look at the <code>06</code> snapshot.</li>
-<li>With the PLC stopped, the app showed <code>OfflineText</code>. With it started again, the values came back.</li>
-<li>After a camera restart, the app started again and the text came back.</li>
-<li>Three snapshots one second apart were taken. The hub can not return them. Instead, a person watched the live view of the P1465-LE: no flashing (see <a href="#3-build-install-and-run">step 3</a>). The M3098-LV was not watched.</li>
-</ul>
-</div>
-<h2 id="1-start-the-plc"><a class="anchor" href="#1-start-the-plc" aria-hidden="true">#</a>1. Start the PLC</h2>
+<p><strong>The overlay.</strong> A text overlay whose text contains <code>#D1</code>. You make it in <a href="#make-the-overlay">Make the overlay</a>. The documentation&#39;s own <code>addText</code> example uses another modifier (<code>%c</code>); that overlay texts expand modifiers is stated in its <em>Overlay modifiers</em> section.</p>
+<h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<h3 id="start-the-plc"><a class="anchor" href="#start-the-plc" aria-hidden="true">#</a>Start the PLC</h3>
 <p>In a terminal, start the simulated PLC and leave it running. It prints its values every second:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Industrial
 tools/plant.sh plc</code></pre></div>
@@ -153,8 +140,10 @@ level  51 %   pump off   temperature 25.0 C   flow   0   count 0
 level  52 %   pump off   temperature 25.2 C   flow   0   count 1
 level  53 %   pump off   temperature 25.4 C   flow   0   count 2</code></pre></div>
 <p>Find your computer&#39;s address as in <a href="../02-modbus-client/#your-computers-address">lesson 2</a>.</p>
-<h2 id="2-make-the-overlay-once"><a class="anchor" href="#2-make-the-overlay-once" aria-hidden="true">#</a>2. Make the overlay, once</h2>
-<p>You do this once, as an operator would. Make a text overlay whose text is <code>#D1</code> with the documented <code>addText</code> call. The tests made it this way on both cameras. You can also add a text overlay with <code>#D1</code> in the camera&#39;s web page, but that way was not tested.</p>
+<h3 id="make-the-overlay"><a class="anchor" href="#make-the-overlay" aria-hidden="true">#</a>Make the overlay</h3>
+<p>You do this once, as an operator would. You make a text overlay whose text is <code>#D1</code>. There are two ways.</p>
+<p><strong>In the camera&#39;s web page.</strong> This is the main way. Go to <strong>Video -&gt; Overlays</strong>, click <strong>+</strong>, and choose <strong>Text</strong>. Type <code>#D1</code> as the text, pick a position, and set the other options as you like.</p>
+<p><strong>With a script.</strong> Use the documented <code>addText</code> call. This is the way to take when you set up many cameras or want to repeat the setup:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env
 cat &gt; overlay.json &lt;&lt;&#39;JSON&#39;
 {
@@ -166,14 +155,12 @@ cat &gt; overlay.json &lt;&lt;&#39;JSON&#39;
 JSON
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --header &quot;Content-Type: application/json&quot; \
   --data @overlay.json &quot;http://$CAM/axis-cgi/dynamicoverlay/dynamicoverlay.cgi&quot;</code></pre></div>
-<p>The <code>addText</code> request is from the documentation&#39;s <em>Add text overlays</em> example, with the text <code>#D1</code>. On both test cameras the overlay was created and listed. <code>cam.sh</code> has no overlay command, so this one is plain curl.</p>
-<p>The answer of the <code>addText</code> call, on the P1465-LE (AXIS OS 11.11):</p>
+<p>The <code>addText</code> request is from the documentation&#39;s <em>Add text overlays</em> example, with the text <code>#D1</code>. <code>cam.sh</code> has no overlay command, so this one is plain curl.</p>
+<p>On our camera, the answer of the <code>addText</code> call was:</p>
 <div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>{&quot;http&quot;: 200, &quot;answer&quot;: {&quot;apiVersion&quot;: &quot;1.7&quot;, &quot;context&quot;: &quot;1&quot;, &quot;data&quot;: {&quot;camera&quot;: 1, &quot;identity&quot;: 1}, &quot;method&quot;: &quot;addText&quot;}}</code></pre></div>
-<p>On the M3098-LV (AXIS OS 12.11) it was the same, with <code>&quot;apiVersion&quot;:&nbsp;&quot;1.10&quot;</code>. The overlay&#39;s <code>identity</code> is 1 on both.</p>
-<figure><img src="images/live-view.webp?v=839cb0fd19" alt="The live view of the P1465-LE: a dark picture with the overlay text Tank 75 pct  Temp 26.9 C  Flow 0 in the top left corner." loading="lazy"></figure>
-<p>The live view of the P1465-LE (AXIS OS 11.11) on 2026-12-18, with the simulated PLC running. The picture is dark; the text is the overlay.</p>
-<h2 id="3-build-install-and-run"><a class="anchor" href="#3-build-install-and-run" aria-hidden="true">#</a>3. Build, install and run</h2>
-<p>Load your camera settings, build the lesson, and tell the app where the PLC is:</p>
+<figure><img src="images/live-view.webp?v=839cb0fd19" alt="The live view: a dark picture with the overlay text Tank 75 pct  Temp 26.9 C  Flow 0 in the top left corner." loading="lazy"></figure>
+<p>The live view with the simulated PLC running: a dark picture with the overlay text &quot;Tank 75 pct  Temp 26.9 C  Flow 0&quot; in the top left.</p>
+<p>Load your camera settings, build the lesson, and tell the app where the PLC is. Then use the tab for your way of working:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env
 cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/08-plc-overlay
 ./build.sh
@@ -245,26 +232,25 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 </tr>
 </tbody></table>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
-<p>The log of the app on the P1465-LE (AXIS OS 11.11), with the simulated PLC running (the host name is trimmed):</p>
+<p>For the logs below, <code>&nbsp;&nbsp;Cnt&nbsp;{4}</code> was added to the end of <code>OverlayText</code>, so the PLC&#39;s counter shows that the text changes every second. With the simulated PLC running, the app logs this (the host name is trimmed):</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>2026-12-17T16:57:42.697+01:00 [ INFO    ] ind_overlay[7910]: PLC 192.168.2.12:55797, unit 1, registers from 0 every 1 s; text #D1 on channel 1
 2026-12-17T16:57:42.745+01:00 [ INFO    ] ind_overlay[7910]: Connected to the PLC at 192.168.2.12:55797
 2026-12-17T16:57:42.749+01:00 [ INFO    ] ind_overlay[7910]: Read 4 register(s) from 0: 52 253 0 0
 2026-12-17T16:57:42.954+01:00 [ INFO    ] ind_overlay[7910]: Overlay text #D1 set (values): Tank 52 pct  Temp 25.3 C  Flow 0  Cnt 0</code></pre></div>
-<p>On the M3098-LV (AXIS OS 12.11) the same four lines came, with the last one <code>Overlay text #D1 set (values): Tank 52 pct  Temp 25.3 C  Flow 0  Cnt 0</code>. Reading the text back with <code>gettext</code> one second apart gave <code>Cnt&nbsp;13</code>, <code>Cnt&nbsp;14</code>, <code>Cnt&nbsp;15</code> (P1465-LE): the text changes every second.</p>
+<p>If you read the text back with <code>gettext</code> one second apart, it shows <code>Cnt&nbsp;13</code>, <code>Cnt&nbsp;14</code>, <code>Cnt&nbsp;15</code>: the text changes every second.</p>
 <p>The app logs the first value it reads, and the first overlay call that works. After that it sends the text again only when it changed: with the counter in the text, every second.</p>
-<p><strong>Does it flash?</strong> On 2026-12-18 a person watched the live view of the P1465-LE (AXIS OS 11.11) with the simulated PLC running. It looked good, with no flashing. Nobody watched the live view of the M3098-LV (AXIS OS 12.11).</p>
-<h2 id="4-make-it-fail-on-purpose"><a class="anchor" href="#4-make-it-fail-on-purpose" aria-hidden="true">#</a>4. Make it fail on purpose</h2>
-<p>Stop the simulated PLC with Ctrl+C. The app can&#39;t read it, and shows <code>OfflineText</code>. Start it again, and the values come back:</p>
-<p>The log on the M3098-LV (AXIS OS 12.11) with the PLC stopped, and then started again:</p>
+<p><strong>Does it flash?</strong> Look at the live view. The text changes each second, and the overlay does not flash.</p>
+<h2 id="make-it-fail-on-purpose"><a class="anchor" href="#make-it-fail-on-purpose" aria-hidden="true">#</a>Make it fail on purpose</h2>
+<p>Stop the simulated PLC with Ctrl+C. The app can&#39;t read it, and shows <code>OfflineText</code>. Start it again, and the values come back.</p>
+<p>On our camera, the app logged this while the PLC was stopped, and then started again:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>2026-12-17T17:00:19.488+01:00 [ WARNING ] ind_overlay[5596]: Can&#39;t reach the PLC at 192.168.2.12:58123: Could not connect to 192.168.2.12: Connection refused; trying again every 5 s
 2026-12-17T17:00:19.526+01:00 [ INFO    ] ind_overlay[5596]: Overlay text #D1 set (PLC offline): PLC offline
 2026-12-17T17:00:34.545+01:00 [ INFO    ] ind_overlay[5596]: Connected to the PLC at 192.168.2.12:58123
 2026-12-17T17:00:34.547+01:00 [ INFO    ] ind_overlay[5596]: Read 4 register(s) from 0: 52 253 0 4
 2026-12-17T17:00:34.587+01:00 [ INFO    ] ind_overlay[5596]: Overlay text #D1 set (values): Tank 52 pct  Temp 25.3 C  Flow 0  Cnt 4</code></pre></div>
-<p><code>gettext</code> answered <code>{&quot;text&quot;:&nbsp;&quot;PLC&nbsp;offline&quot;}</code> while the PLC was stopped. The P1465-LE did the same (<code>PLC&nbsp;offline</code>, then <code>Tank 52 pct  Temp 25.3 C  Flow 0  Cnt 6</code> after the restart).</p>
-<p>If the camera ever answers the overlay call with anything other than HTTP 200, the app logs the status once, and tries again at the next poll.</p>
-<p>In the tests the app&#39;s own call was never refused, so there is no real log line to show here. What the tests did show: the same <code>settext</code> call with a viewer account got HTTP 401, and with an operator account HTTP 200, on both cameras.</p>
-<p>What we have is a refusal by role: on both cameras the same <code>settext</code> call with a viewer account was answered <code>401&nbsp;Unauthorized</code>, and with an operator account <code>{&quot;message&quot;: &quot;Text updated in #D1&quot;, &quot;tag&quot;: &quot;#D1&quot;, &quot;index&quot;: 1}</code>.</p>
+<p>While the PLC was stopped, <code>gettext</code> answered <code>{&quot;text&quot;:&nbsp;&quot;PLC&nbsp;offline&quot;}</code>.</p>
+<p>If the camera answers the overlay call with anything other than HTTP 200, the app logs the status once, and tries again at the next poll. We have no real log line for this to show you.</p>
+<p>What you can see is a refusal by role: the same <code>settext</code> call with a viewer account is answered <code>401&nbsp;Unauthorized</code>, and with an operator account <code>{&quot;message&quot;: &quot;Text updated in #D1&quot;, &quot;tag&quot;: &quot;#D1&quot;, &quot;index&quot;: 1}</code>.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>The app is <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/08-plc-overlay/app/main.cpp" target="_blank" rel="noopener"><code>app/main.cpp</code></a>, with the text formatting in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/08-plc-overlay/app/format.h" target="_blank" rel="noopener"><code>app/format.h</code></a>. It starts from lesson 2: the same polling thread, <code>SharedConfig</code> and log-once messages.</p>
 <h3 id="1-a-block-read"><a class="anchor" href="#1-a-block-read" aria-hidden="true">#</a>1. A block read</h3>
@@ -282,6 +268,10 @@ put16(request, static_cast&lt;uint16_t&gt;(count));</code></pre></div>
 <p><code>show()</code> remembers the text that is on the video. It sends a new one only when it differs. A call that fails is not remembered as sent, so the next poll tries again, and the failure is logged once. Text over 512 characters, the documented limit, is cut.</p>
 <h3 id="5-which-thread"><a class="anchor" href="#5-which-thread" aria-hidden="true">#</a>5. Which thread</h3>
 <p>The call blocks (up to 5 seconds), so it runs on the polling thread, never on the main loop and never in a settings callback. The thread tells the main loop what to log with <code>g_idle_add()</code>, as in lesson 2.</p>
+<h3 id="how-we-tested-it"><a class="anchor" href="#how-we-tested-it" aria-hidden="true">#</a>How we tested it</h3>
+<p>The tests are the hub&#39;s suite for this app, 10 steps. It installs the app, points it at the simulated PLC, and checks that the app reads four registers in one request. It makes the overlay with the documented <code>addText</code> call and sets the text with the app&#39;s own account. It sends <code>settext</code> as an operator (HTTP 200) and as a viewer (HTTP 401), sets a text with <code>%</code> and <code>#</code>, stops and starts the PLC, restarts the camera, and takes snapshots. We ran it on 2026-12-17 on an AXIS P1465-LE (AXIS OS 11.11) and an AXIS M3098-LV (AXIS OS 12.11).</p>
+<p>The first run failed step 5 on both cameras, because the text from step 4 was still in <code>#D1</code>. The suite now waits for the app&#39;s text, and the second run passed 10 of 10 on both. The app did not change.</p>
+<p>Some things the suite cannot check. It can&#39;t return the snapshots, so a person watched the live view of the P1465-LE: the text changed each second, with no flashing. Nobody watched the M3098-LV. An overlay made in the web interface (Video -&gt; Overlays) worked on the P1465-LE. We did not look at what the video shows for <code>%%</code> and <code>##</code>.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>The same text with Axoverlay 2.</strong> On AXIS OS 12.10.68 or newer, ARTPEC-7, -8 and -9, an app can draw the text itself with the Axoverlay 2 API (<code>axoverlay2.h</code>) instead of calling the camera&#39;s VAPIX. Compare the two: what does each need, and does either flash?</li>
@@ -305,32 +295,21 @@ put16(request, static_cast&lt;uint16_t&gt;(count));</code></pre></div>
 <p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The app logs this:
 &lt;paste the lines&gt;</code></pre></div>
-<p><strong>What it did when we ran it</strong> (2026-12-18, GitHub Copilot agent with the GPT-6 Luna model): it added <code>LimitAbove</code> (default 65535) and <code>LimitText</code> (default <code>Limit&nbsp;exceeded</code>) to <code>manifest.json</code>, read them in <code>apply_settings()</code>, and in the polling thread sent <code>LimitText</code> instead of the normal line when value 1 was above <code>LimitAbove</code>, through the same <code>show()</code> call. The build worked the first time. The check list caught one miss: it did not add the two settings to the list of settings that register callbacks, so the app would not read a change to them until it restarts (we read this in the code; we did not install the changed app). Ask it to fix that, or add the two names to that list yourself.</p>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot (in agent mode, with the GPT-6 Luna model) added <code>LimitAbove</code> (default 65535) and <code>LimitText</code> (default <code>Limit&nbsp;exceeded</code>) to <code>manifest.json</code>, read them in <code>apply_settings()</code>, and in the polling thread sent <code>LimitText</code> instead of the normal line when value 1 was above <code>LimitAbove</code>, through the same <code>show()</code> call. The build worked the first time. The check list caught one miss: it did not add the two settings to the list of settings that register callbacks, so the app would not read a change to them until it restarts. We installed the changed app on a camera with the simulated PLC and <code>LimitAbove</code> set to 60. Up to 60 the overlay showed the normal line, such as <code>Tank 23 pct  Temp 21.7 C  Flow 120</code>; above 60 it showed <code>Limit&nbsp;exceeded</code>. Then we set <code>LimitAbove</code> to 20 while the tank was at 38: the overlay kept showing the values (<code>Tank 38 pct  Temp 21.6 C  Flow 120</code>), so the miss was real. After a restart of the app, the new limit worked, and the log said <code>Overlay text #D1 set (limit): Limit exceeded</code>. Ask the assistant to fix that, or add the two names to that list yourself.</p>
+</div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>The camera refused the overlay call: HTTP 401</code> or <code>403</code></summary><p>The app&#39;s service account was refused. The documentation says the call needs the Operator role. On both test cameras the app&#39;s service account was not refused (no refusal in the log), and a plain viewer account got 401; paste the log line in an issue if you see it.</p>
+<summary><code>The camera refused the overlay call: HTTP 401</code> or <code>403</code></summary><p>The camera refused the app&#39;s service account. The documentation says the call needs the Operator role, and a plain viewer account gets 401. The app&#39;s own account is normally accepted, so we have no real log line for this. If you see it, paste the line in an issue.</p>
 </details><details>
 <summary><code>Could not get a VAPIX account 'ind-overlay'</code></summary><p>The camera didn&#39;t give the app an account. Check that <code>manifest.json</code> still has the <code>resources</code> -&gt; <code>dbus</code> entry, and that the app was installed, not started by hand.</p>
 </details><details>
-<summary>The overlay call works, but no text shows</summary><p>The camera has no text overlay that contains <code>#D1</code> (or <code>#D&lt;TextIndex&gt;</code>). Make one as in step 2.</p>
+<summary>The overlay call works, but no text shows</summary><p>The camera has no text overlay that contains <code>#D1</code> (or <code>#D&lt;TextIndex&gt;</code>). Make one as in <a href="#make-the-overlay">Make the overlay</a>.</p>
 </details><details>
 <summary><code>Can't reach the PLC at ...</code>, or <code>The PLC refused ...</code></summary><p>The same as in <a href="../02-modbus-client/#if-something-goes-wrong">lesson 2</a>.</p>
 </details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <ul>
 <li>The VAPIX <a href="https://developer.axis.com/vapix/network-video/overlay-api/" target="_blank" rel="noopener">Overlay API</a>: the dynamic text call and the JSON overlay API used in this lesson.</li>
 </ul>
-<h2 id="device-tests-results-and-what-is-open"><a class="anchor" href="#device-tests-results-and-what-is-open" aria-hidden="true">#</a>Device tests: results and what is open</h2>
-<p>Run on 2026-12-17 with the hub&#39;s <code>ind_overlay</code> suite on an AXIS P1465-LE (AXIS OS 11.11) and an AXIS M3098-LV (AXIS OS 12.11). The first run failed step 5 on both cameras, because the text from step 4 was still in <code>#D1</code>. The suite now waits for the app&#39;s text, and the second run passed 10 of 10 on both.</p>
-<ol>
-<li>Install, set the PLC, and read the log: <strong>done on both</strong>. The app read four registers.</li>
-<li>Does <code>settext</code> return HTTP 200 with the app&#39;s service account? <strong>Yes on both.</strong> No refusal was logged.</li>
-<li>Does <code>#D1</code> in an overlay made with <code>addText</code> show the text? <strong>The text was set and read back with <code>gettext</code> on both.</strong> An overlay made in the web interface was <strong>not tested</strong>.</li>
-<li>Does the text change once a second without flashing? <code>gettext</code> showed a new counter each second on both cameras. A person watched the live view of the P1465-LE (AXIS OS 11.11): it looked good, with no flashing. Nobody watched the M3098-LV (AXIS OS 12.11).</li>
-<li>What does the camera show for <code>%</code> and <code>#</code>? <strong>Open for the video.</strong> The call was answered 200 on both, and <code>gettext</code> returned <code>Tank&nbsp;52%&nbsp;#1&nbsp;100%%&nbsp;##x&nbsp;17</code> (P1465-LE) and <code>...&nbsp;16</code> (M3098-LV), so the camera stores the text as sent. What the video shows for <code>%%</code> and <code>##</code> needs a person to look at the <code>06</code> snapshot.</li>
-<li>Stop and start <code>plant.sh&nbsp;plc</code>: <strong>the offline text showed and the values came back, on both.</strong></li>
-<li>Does the text survive a camera restart? <strong>The text was there again after the restart on both.</strong> The app log after the restart shows a new process (<code>ind_overlay[1825]</code> on the P1465-LE, <code>[1822]</code> on the M3098-LV) that connected and set the text, so the app sent it again.</li>
-<li>Which role does <code>settext</code> need? <strong>Operator.</strong> The operator account got HTTP 200 and the viewer account got HTTP 401, on both cameras.</li>
-</ol>
 <h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
 <p>The camera reads a PLC over Modbus and shows it on the video. The PLC may speak other protocols: an OPC UA client and an EtherNet/IP tag reader are planned for this track.</p>
 
