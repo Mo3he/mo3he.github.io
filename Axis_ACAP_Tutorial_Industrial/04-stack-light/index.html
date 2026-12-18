@@ -180,7 +180,7 @@ ind_light[1279111]: 3 lamps: red, amber, green; lit means 1.50 times brighter th
 ind_light[1279111]: The camera offers 2 sizes in 16:9; the smallest from 640x360 is 1920x1080
 ind_light[1279111]: Camera 1, frames: 1920x1080 NV12
 ind_light[1279111]: Stack light: green, steady (good)</code></pre></div>
-<p>The app asks for the smallest frame size the camera offers from 640x360, as in the OpenCV track: on this AXIS P1465-LE, with AXIS OS 11.11, that is 1920x1080. Any size is fine: the boxes are in percent of the picture.</p>
+<p>The app asks for the smallest frame size the camera offers from 640x360, as in the OpenCV track: on our camera, that is 1920x1080. Any size is fine: the boxes are in percent of the picture.</p>
 <p>Browse it, as in lesson 3:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Industrial
 tools/plant.sh opcua browse</code></pre></div>
@@ -274,8 +274,6 @@ dv.sourceTimestamp    = time * UA_DATETIME_USEC + UA_DATETIME_UNIX_EPOCH;
 dv.hasSourceTimestamp = true;
 UA_Server_writeDataValue(app.server, node(app, name), dv);</code></pre></div>
 <p>A subscriber gets a new status like a new value: that&#39;s how the watch above shows <code>(UncertainLastUsableValue)</code> while the value itself stays the same. The time is when the app got the frame, not when the client asked.</p>
-<h3 id="how-we-tested-it"><a class="anchor" href="#how-we-tested-it" aria-hidden="true">#</a>How we tested it</h3>
-<p>A laptop screen in front of an AXIS P1465-LE shows the track&#39;s control panel, and the tests switch its lamps over HTTP, so they know the right answer each time. The tests find the lamps in the camera&#39;s picture themselves, light each one in turn, and check steady, blinking at 0.5, 1 and 2 flashes a second, off, wrong names, new names and night mode. Watching real frames changed the app five times: the window grew from 2 to 4 seconds to see slow blinks; the color check got wide ranges, because red looks orange; it skips clipped frames, because a bright lamp looks yellow; changing the names stopped restarting the server; and in night mode, where the app saw <code>off</code> with green lit, it now marks its values <code>Uncertain</code>. The light in the room matters as much: in the dark, the screen set the camera&#39;s exposure and lit lamps turned white; with the room lit, they kept their colors.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>A fourth lamp.</strong> Many stack lights have a blue or white lamp on top. Add one on the settings page. What does <code>State</code> count up to now, and what&#39;s in <code>EnumStrings</code>?</li>

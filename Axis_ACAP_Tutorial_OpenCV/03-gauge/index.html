@@ -107,7 +107,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <p>Open the settings page (<strong>Apps -&gt; OpenCV 3 Gauge -&gt; Open</strong>), click the center, the lowest mark and the highest mark, fill in the values, and press <strong>Save</strong>.</p>
 <figure><img src="images/page.webp?v=64d3281ed4" alt="The settings page: the three points, Center, Min and Max, clicked on the gauge of the Industrial track&#39;s control panel, shown on a screen in front of the camera, with the values 0, 10 and 8, and the log reading 1.93" loading="lazy"></figure>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
-<p>We tested it with the gauge of the control panel, 0 to 10 bar, on a screen in front of an AXIS P1465-LE, with <code>MinValue</code> 0, <code>MaxValue</code> 10 and <code>AlarmAbove</code> 8. With the needle at 2, as in the picture above, then at 8.5:</p>
+<p>On our camera, we showed it the gauge of the control panel, 0 to 10 bar, on a screen, with <code>MinValue</code> 0, <code>MaxValue</code> 10 and <code>AlarmAbove</code> 8. With the needle at 2, as in the picture above, then at 8.5:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Needle at 19.3% of the scale: value 1.93 (alarm above 8)
 Needle at 19.3% of the scale: value 1.93 (alarm above 8)
 Needle at 85.9% of the scale: value 8.59 (alarm above 8)
@@ -209,8 +209,6 @@ cv::GaussianBlur(gray(box), gauge, cv::Size(5, 5), 0);</code></pre></div>
 value = config.min_value + fraction * (config.max_value - config.min_value);</code></pre></div>
 <p>A thick needle gives several best rays side by side; the app takes the middle one. Its angle, as part of the whole scale, is the fraction: 0 at the lowest mark, 1 at the highest. On a gauge from 0 to 10 bar, a fraction of 0.47 is 4.7 bar.</p>
 <p><code>atan2</code> gives the angles. In a picture, y grows downward, so the angles grow <strong>clockwise</strong>, unlike in school math.</p>
-<h3 id="how-we-tested-it"><a class="anchor" href="#how-we-tested-it" aria-hidden="true">#</a>How we tested it</h3>
-<p>A real gauge isn&#39;t always at hand, so we tested <code>read_gauge()</code> on drawn gauges too: OpenCV can draw circles, lines and text. A small test program drew 126 gauges with the needle at known angles: scales of 270, 180 and 90 degrees, both directions, with noise and uneven light. The reading was never more than 0.6% off, and a gauge without a needle gave no reading. That&#39;s a good way to test any vision code: make pictures where you know the right answer.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>Smoother.</strong> Average the last five readings before you log and compare the value.</li>
