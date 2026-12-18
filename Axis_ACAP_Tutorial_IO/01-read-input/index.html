@@ -139,7 +139,7 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i io_input</code></pre></div>
 </div></div><p>On a 32-bit camera, build with <code>ARCH=armv7hf&nbsp;./build.sh</code> and install the <code>_armv7hf.eap</code> package instead (<code>cam.sh&nbsp;info</code> shows the architecture).</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
-<p>Two seconds after the start, the app logs its setting and the input&#39;s state. These lines are from an AXIS P7304 with AXIS OS 11.11:</p>
+<p>Two seconds after the start, the app logs its setting and the input&#39;s state. On our camera:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_input[3861]: Settings: InputPort=1
 io_input[3861]: Input 1: inactive</code></pre></div>
 <p>Press the button, or plug in the wire, and read the log again. (On our P7304, output 2 is wired to input 1, so switching output 2 on and off changed the input.)</p>

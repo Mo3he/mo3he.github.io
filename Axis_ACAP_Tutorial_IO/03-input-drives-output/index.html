@@ -165,7 +165,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i io_link</code></pre></div>
 </div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
-<p>At the start, the app puts the output in step with the input. These lines are from an AXIS P7304 with AXIS OS 11.11:</p>
+<p>At the start, the app puts the output in step with the input. On our camera:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_link[6140]: Got a VAPIX account from the camera
 io_link[6140]: Settings: InputPort=1 OutputPort=2 Mode=follow PulseMs=1000
 io_link[6140]: Input 1: inactive -&gt; output 2: inactive</code></pre></div>
