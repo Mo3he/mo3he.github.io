@@ -136,9 +136,10 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ov_graphics</code></pre></div>
 </div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<p>The app logs this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ov_graphics[3356141]: Graphics ready: CPU load 1.84, temperature 52.0 °C
 ov_graphics[3356141]: Stream 2076 (3840x2160): panel is 1305x432</code></pre></div>
-<p>Watch the panel in the live view for a minute. The graph moves left, one point per second. It shows the kernel&#39;s one-minute load average from <code>/proc/loadavg</code>, which changes in steps about every 5 seconds and rises over about a minute, so expect slow ramps, not spikes. To make it rise, start an app that keeps the main processor busy, such as the classifier from <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_CV/02-classify/">computer vision lesson 2</a> set to run on the CPU (its &quot;Run it on the CPU&quot; exercise). On the DLPU, the classifier hardly changes the CPU load.</p>
+<p>Watch the panel in the live view for a minute. The graph moves left, one point per second. It shows the kernel&#39;s one-minute load average from <code>/proc/loadavg</code>, which changes in steps about every 5 seconds and rises over about a minute, so expect slow ramps, not spikes. This is optional: to make it rise, start an app that keeps the main processor busy, such as the classifier from <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_CV/02-classify/">computer vision lesson 2</a> set to run on the CPU (its &quot;Run it on the CPU&quot; exercise). On the AI accelerator (DLPU), the classifier hardly changes the CPU load.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/blob/main/lessons/03-graphics/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>.</p>
 <h3 id="1-a-minute-of-history"><a class="anchor" href="#1-a-minute-of-history" aria-hidden="true">#</a>1. A minute of history</h3>
@@ -155,9 +156,11 @@ cairo_line_to(cr, x + w, y + h);
 cairo_line_to(cr, x, y + h);
 cairo_close_path(cr);
 cairo_fill(cr);              // fill the area under it, see-through</code></pre></div>
+<p><code>HISTORY</code> is 60, the number of values kept. <code>top</code> is the value at the top of the graph: at least 1, and larger if any load in the history is larger. So the graph scales itself and the line never leaves the box.</p>
 <p>Screen coordinates grow <strong>downwards</strong>, so a high value means a small <code>y</code>: <code>y&nbsp;+&nbsp;h&nbsp;-&nbsp;value&nbsp;*&nbsp;h</code>. <code>cairo_stroke_preserve()</code> draws the line but keeps the path, so the same path can be closed along the bottom and filled.</p>
 <h3 id="3-the-gauge-two-arcs"><a class="anchor" href="#3-the-gauge-two-arcs" aria-hidden="true">#</a>3. The gauge: two arcs</h3>
-<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cairo_arc(cr, cx, cy, radius, start, start + sweep);           // the gray track
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);                  // round ends on the arcs
+cairo_arc(cr, cx, cy, radius, start, start + sweep);           // the gray track
 cairo_stroke(cr);
 cairo_set_source_rgb(cr, MIN(1, share * 2), MIN(1, 2 - share * 2), 0.2);
 cairo_arc(cr, cx, cy, radius, start, start + sweep * share);   // the colored part
@@ -171,7 +174,7 @@ cairo_fill(cr);</code></pre></div>
 <p>A white tube and a white circle, then a smaller red tube and circle inside them. Drawn like this, the icon stays sharp at any size and needs no image file in the package.</p>
 <h2 id="the-older-axoverlay-api"><a class="anchor" href="#the-older-axoverlay-api" aria-hidden="true">#</a>The older axoverlay API</h2>
 <p>The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/03-graphics/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written with the deprecated <strong>axoverlay</strong> API, for comparison with code you may meet elsewhere. Build it with <code>./build.sh</code> in that folder; it builds <code>build/Overlay_3_Graphics_legacy_1_0_2_aarch64.eap</code>. Install and start it the same way as <a href="../01-clock/#the-older-axoverlay-api">lesson 1&#39;s legacy clock</a>, with <code>ov_graphics</code> as the app name; lesson 1 also explains the differences.</p>
-<p><strong>On AXIS OS 11, use this version:</strong> AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with <code>undefined symbol: axo_get_aligned_size</code>. The legacy version works there; we tested it on an ARTPEC-8 camera with AXIS OS 11.11.</p>
+<p><strong>On AXIS OS 11, use this version:</strong> AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with <code>undefined symbol: axo_get_aligned_size</code>. The legacy version works there.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>A memory graph.</strong> Add a second line, in another color, for memory use from <code>/proc/meminfo</code>.</li>
@@ -193,7 +196,7 @@ cairo_fill(cr);</code></pre></div>
 <p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The memory line stays at 0. Here is what the app logs:
 &lt;paste the log lines&gt;</code></pre></div>
-<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot&#39;s version drew a blue memory line over the green CPU graph on an ARTPEC-8, with the title <code>CPU load / memory use (%)</code>, which suggests both are percentages.</p>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot&#39;s version drew a blue memory line over the green CPU graph on our camera, with the title <code>CPU load / memory use (%)</code>, which suggests both are percentages.</p>
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>

@@ -96,7 +96,7 @@
 </svg>
 </figure>
 <h2 id="run-home-assistant"><a class="anchor" href="#run-home-assistant" aria-hidden="true">#</a>Run Home Assistant</h2>
-<p>If you already use Home Assistant with an MQTT broker, skip to the next step, and use that broker. It must be recent enough to take one discovery message for a whole device; this lesson was tested with Home Assistant 2026.11.</p>
+<p>If you already use Home Assistant with an MQTT broker, skip to the next step, and use that broker. It must be recent enough to take one discovery message for a whole device (device-based MQTT discovery).</p>
 <p>Otherwise, run Home Assistant next to your broker, in a container:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>mkdir -p ~/acap/homeassistant
 docker run -d --name homeassistant -p 8123:8123 -v ~/acap/homeassistant:/config \
@@ -106,7 +106,7 @@ docker run -d --name homeassistant -p 8123:8123 -v ~/acap/homeassistant:/config 
 <li><code>-v</code> keeps its settings in <code>~/acap/homeassistant</code>, so they survive a restart.</li>
 <li><code>TZ</code> is your time zone, such as <code>America/New_York</code>.</li>
 </ul>
-<p>The image takes about 4 GB of disk space. When it runs, open <code>http://localhost:8123</code> in your browser, create an account, and follow the setup. Then connect it to the broker:</p>
+<p>The image takes about 4 GB of disk space. When it runs, open <code>http://localhost:8123</code> in your browser, create an account, and follow the setup. You can skip the optional integrations it offers; you only need the MQTT one. Then connect it to the broker:</p>
 <ol>
 <li>Go to <strong>Settings -&gt; Devices &amp; services</strong>, click <strong>Add integration</strong>, and choose <strong>MQTT</strong>.</li>
 <li>As <strong>Broker</strong>, enter your computer&#39;s address from lesson 1 (not <code>localhost</code>: inside its container, that&#39;s the container itself). <strong>Port</strong> <code>1883</code>, <strong>Username</strong> <code>camera</code>, <strong>Password</strong> <code>camera-pass</code>, then <strong>Submit</strong>.</li>
@@ -235,13 +235,13 @@ json_decref(readings);</code></pre></div>
 <li><code>state_topic</code> and <code>availability_topic</code> apply to every sensor: the values come from <code>camera1/readings</code>, and <code>online</code> or <code>offline</code> on <code>camera1/status</code> decides whether they are available.</li>
 </ul>
 <p>It&#39;s published <strong>retained</strong>, so the broker gives it to Home Assistant whenever Home Assistant restarts.</p>
-<p>To see the message yourself, subscribe to it: <code>docker exec mosquitto mosquitto_sub -u camera -P camera-pass -t &#39;homeassistant/#&#39; -v</code>.</p>
+<p>To see the message yourself, subscribe to it in your second terminal: <code>docker exec mosquitto mosquitto_sub -u camera -P camera-pass -t &#39;homeassistant/#&#39; -v</code>.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>Rename it.</strong> Set <code>DeviceName</code> to <code>Front&nbsp;door</code>. What changes in Home Assistant, and what stays?</li>
 <li><strong>Uptime.</strong> Add the uptime, in seconds, to the readings, and a fourth sensor with <code>&quot;device_class&quot;: &quot;duration&quot;</code> and <code>&quot;unit_of_measurement&quot;: &quot;s&quot;</code>.</li>
 <li><strong>A second camera.</strong> Install the app on another camera, with <code>TopicPrefix</code> <code>camera2</code>. It appears as its own device, because its network address differs.</li>
-<li><strong>Remove it.</strong> Publish an empty retained message to the discovery topic: <code>docker exec mosquitto mosquitto_pub -u camera -P camera-pass -r -t homeassistant/device/&lt;id&gt;/config -n</code>. The device disappears from Home Assistant.</li>
+<li><strong>Remove it.</strong> Publish an empty retained message to the discovery topic: <code>docker exec mosquitto mosquitto_pub -u camera -P camera-pass -r -t homeassistant/device/&lt;id&gt;/config -n</code>, where <code>&lt;id&gt;</code> is the lowercase MAC address from the log line, such as <code>accc8e012345</code>. The device disappears from Home Assistant.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
@@ -252,7 +252,7 @@ json_decref(readings);</code></pre></div>
 <p><strong>Check its work</strong> before you keep it:</p>
 <ul>
 <li>The discovery message is built with Jansson, like the rest, and the new sensor&#39;s <code>value_template</code> reads the field the readings message really contains.</li>
-<li>If the uptime can&#39;t be read, the other readings are still sent. In our tests the assistant skipped the whole message instead.</li>
+<li>If the uptime can&#39;t be read, the other readings are still sent. An assistant often skips the whole message instead.</li>
 </ul>
 <p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Home Assistant shows the Uptime sensor as Unavailable. Here is the readings message from mosquitto_sub:

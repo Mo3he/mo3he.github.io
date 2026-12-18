@@ -37,13 +37,13 @@
     <div class="kicker"><span class="k">IoT &middot; Lesson 5</span></div>
     <h1>REST API and live dashboard</h1>
     <p>Serve your own REST API from the camera, stream readings live with Server-Sent Events, and build a dashboard page that updates by itself. No broker needed.</p>
-    <div class="facts"><span>&#9201; 45 to 90 minutes</span><span>Needs: Lesson 3, and Foundations lesson 4</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/tree/main/lessons/05-rest-api" target="_blank" rel="noopener">Code on GitHub</a></div>
+    <div class="facts"><span>&#9201; 45 to 90 minutes</span><span>Needs: Lesson 3 (for the Jansson JSON library), and Foundations lesson 4</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/tree/main/lessons/05-rest-api" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">IoT</a>
-      <ol><li><a href="../01-events-mqtt/"><span class="num">1</span>Events over MQTT</a></li><li><a href="../02-mqtt-client/"><span class="num">2</span>Your own MQTT client</a></li><li><a href="../03-home-assistant/"><span class="num">3</span>Home Assistant</a></li><li><a href="../04-commands/"><span class="num">4</span>Commands from Home Assistant</a></li><li class="current"><a href="../05-rest-api/" aria-current="page"><span class="num">5</span>REST API and live dashboard</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#use-the-api">Use the API</a></li><li><a href="#open-the-dashboard">Open the dashboard</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-yourself">Build it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li></ol>
+      <ol><li><a href="../01-events-mqtt/"><span class="num">1</span>Events over MQTT</a></li><li><a href="../02-mqtt-client/"><span class="num">2</span>Your own MQTT client</a></li><li><a href="../03-home-assistant/"><span class="num">3</span>Home Assistant</a></li><li><a href="../04-commands/"><span class="num">4</span>Commands from Home Assistant</a></li><li class="current"><a href="../05-rest-api/" aria-current="page"><span class="num">5</span>REST API and live dashboard</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#use-the-api">Use the API</a></li><li><a href="#open-the-dashboard">Open the dashboard</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-yourself">Build it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -149,7 +149,9 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=iot_api&quot;
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i iot_api</code></pre></div>
-</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>iot_api[3485873]: Settings: IntervalSeconds=2
+</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<p>The app logs this:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>iot_api[3485873]: Settings: IntervalSeconds=2
 iot_api[3485873]: REST API listening on 127.0.0.1:2305</code></pre></div>
 <h2 id="use-the-api"><a class="anchor" href="#use-the-api" aria-hidden="true">#</a>Use the API</h2>
 <p>The API is yours, not VAPIX, so there&#39;s no <code>cam.sh</code> command for it: use <code>curl</code>, like any other client would. Every request goes through the camera, at <code>/local/iot_api/api/...</code>, with your camera login.</p>
@@ -193,7 +195,14 @@ if (g_str_equal(method, &quot;GET&quot;) &amp;&amp; g_str_has_suffix(path, &quot
 } else if (g_str_equal(method, &quot;PUT&quot;) &amp;&amp; g_str_has_suffix(path, &quot;/settings&quot;)) {
     change_settings(out, body);
 }</code></pre></div>
-<p>Each <strong>resource</strong> (<code>readings</code>, <code>settings</code>, <code>events</code>) has a path, and the <strong>method</strong> says what to do with it: <code>GET</code> reads, <code>PUT</code> replaces. Every answer is JSON, with an HTTP status that says how it went: <code>200&nbsp;OK</code>, <code>400&nbsp;Bad&nbsp;Request</code> when the request is wrong, <code>405&nbsp;Method&nbsp;Not&nbsp;Allowed</code> with an <code>Allow</code> header when the path exists but not for that method (such as <code>DELETE&nbsp;api/settings</code>), and <code>404&nbsp;Not&nbsp;Found</code> for an unknown path. A query string, such as <code>?x=1</code>, is ignored.</p>
+<p>Each <strong>resource</strong> (<code>readings</code>, <code>settings</code>, <code>events</code>) has a path, and the <strong>method</strong> says what to do with it: <code>GET</code> reads, <code>PUT</code> replaces. Every answer is JSON, with an HTTP status that says how it went:</p>
+<ul>
+<li><code>200&nbsp;OK</code>: it worked.</li>
+<li><code>400&nbsp;Bad&nbsp;Request</code>: the request is wrong.</li>
+<li><code>405&nbsp;Method&nbsp;Not&nbsp;Allowed</code>, with an <code>Allow</code> header: the path exists but not for that method (such as <code>DELETE&nbsp;api/settings</code>).</li>
+<li><code>404&nbsp;Not&nbsp;Found</code>: an unknown path.</li>
+</ul>
+<p>A query string, such as <code>?x=1</code>, is ignored.</p>
 <h3 id="2-read-json-safely"><a class="anchor" href="#2-read-json-safely" aria-hidden="true">#</a>2. Read JSON safely</h3>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>json_t* request = json_loads(body, 0, &amp;error);
 json_t* value   = json_object_get(request, &quot;interval&quot;);
@@ -212,7 +221,11 @@ app.streams = g_list_prepend(app.streams, g_object_ref(connection));</code></pre
 
 </code></pre></div>
 <p>The format is that simple: <code>data:</code>, the message, and an empty line to end it. When a write fails, the browser has left, and the app closes the connection and drops it from the list.</p>
-<p>Two details keep this robust. Every 15 seconds the app also writes <code>:&nbsp;ping</code>, a comment line that browsers ignore, so a stream with a long interval never looks idle to a proxy. And every connection has a 5-second timeout (<code>g_socket_set_timeout()</code>), because the app reads and writes while the main loop waits: a client that stops answering mustn&#39;t hold up everything else.</p>
+<p>Two details keep this robust:</p>
+<ul>
+<li>Every 15 seconds the app also writes <code>:&nbsp;ping</code>, a comment line that browsers ignore, so a stream with a long interval never looks idle to a proxy.</li>
+<li>Every connection has a 5-second timeout (<code>g_socket_set_timeout()</code>), because the app reads and writes while the main loop waits: a client that stops answering mustn&#39;t hold up everything else.</li>
+</ul>
 <h3 id="4-the-dashboard"><a class="anchor" href="#4-the-dashboard" aria-hidden="true">#</a>4. The dashboard</h3>
 <p>The page, <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/blob/main/lessons/05-rest-api/app/html/index.html" target="_blank" rel="noopener"><code>app/html/index.html</code></a>, is served by the camera at <code>/local/iot_api/index.html</code> (manifest: <code>settingPage</code>). Its script does three things:</p>
 <div class="code"><span class="lang">js</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>events = new EventSource(&quot;api/events&quot;);

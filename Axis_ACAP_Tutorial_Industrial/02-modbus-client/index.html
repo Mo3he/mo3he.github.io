@@ -158,7 +158,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ind_plc</code></pre></div>
-</div></div><p>The other settings keep their defaults: <code>UnitId</code> 1, register 0, <code>HighAbove</code> 80, once a second. A real PLC listens on port 502; set <code>PlcPort</code> to 502 for one. The app connects <em>out</em>, so unlike the server in lesson 1, it may use a port below 1024.</p>
+</div></div><p>The other settings keep their defaults: <code>UnitId</code> 1, register 0, <code>HighAbove</code> 80, once a second. <code>PlcPort</code> defaults to 502, the port real PLCs use. The simulated PLC uses 5020, so you set it above. The app connects <em>out</em>, so unlike the server in lesson 1, it may use a port below 1024.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_plc[443396]: PLC (not set):502, unit 1, register 0 every 1 s; Value high above 80
 ind_plc[443396]: Set PlcAddress to the PLC&#39;s address
@@ -220,7 +220,7 @@ put16(request, 1);  // one register</code></pre></div>
     changes = changes_;
     return config_;
 }</code></pre></div>
-<p>The thread remembers the count it connected with. When the count moves on, a setting changed: it closes the connection and connects again with the new ones. While it waits between requests, it checks the count every tenth of a second, so a new address takes effect at once, not after the next 60-second wait.</p>
+<p>The thread remembers the count it connected with. When the count moves on, a setting changed: it closes the connection and connects again with the new ones. While it waits between requests, it checks the count every tenth of a second, so a new address takes effect at once, not after the next <code>PollSeconds</code> wait.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>Hysteresis.</strong> Near 80 % a noisy value would switch Value high on and off again and again. Add a setting <code>OffBelow</code>, and switch the event off only below it: on above 80, off below 75.</li>
@@ -251,7 +251,7 @@ put16(request, 1);  // one register</code></pre></div>
 <details>
 <summary><code>Can't reach the PLC at ...: Connection refused</code></summary><p>Nothing listens on that address and port: the PLC isn&#39;t running, or the port is wrong. Check that <code>plant.sh&nbsp;plc</code> runs, and that <code>PlcPort</code> is 5020 for it.</p>
 </details><details>
-<summary><code>Can't reach the PLC at ...: No route to host</code>, or a timeout</summary><p>Nothing answers at that address. Check that <code>PlcAddress</code> is your computer&#39;s address on the network, not <code>localhost</code> or <code>127.0.0.1</code>: on the camera, those mean the camera itself. If the address is right but the connection times out, a firewall on your computer drops it; allow incoming connections on port 5020. On Windows and macOS you may get a question about it the first time.</p>
+<summary><code>Can't reach the PLC at ...: No route to host</code>, or a timeout</summary><p>Nothing answers at that address. Check that <code>PlcAddress</code> is your computer&#39;s address on the network, not <code>localhost</code> or <code>127.0.0.1</code>: on the camera, those mean the camera itself. If the address is right but the connection times out, a firewall on your computer drops it; allow incoming connections on port 5020 in your firewall settings. On Windows and macOS you may get a question about it the first time.</p>
 </details><details>
 <summary><code>The PLC refused to read register ...: exception 2</code></summary><p>The PLC has no such register. Check its register map, and whether it numbers registers from 1, or as 40001: then the app&#39;s register 0 is the map&#39;s 1 or 40001.</p>
 </details><details>

@@ -217,7 +217,7 @@ systemd[1]: sdktut_debug.service: Scheduled restart job, restart counter is at 1
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh restart tut_debug</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=restart&amp;package=tut_debug&quot;</code></pre></div>
-</div></div><p>It takes <strong>20 to 40 seconds</strong>. systemd first asks the app to stop (SIGTERM), waits, and only then forces it (SIGKILL), because a stuck app can&#39;t react to the polite request.</p>
+</div></div><p>It takes <strong>20 to 40 seconds</strong>. systemd first asks the app to stop (SIGTERM, a polite request to stop), waits, and only then forces it (SIGKILL, which the app can&#39;t ignore), because a stuck app can&#39;t react to the polite request.</p>
 <p>How hangs happen in real apps:</p>
 <ul>
 <li>A loop whose exit condition is never met</li>

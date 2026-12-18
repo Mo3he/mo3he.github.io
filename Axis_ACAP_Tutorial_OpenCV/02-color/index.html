@@ -49,7 +49,7 @@
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
 <ul>
 <li>How to measure the <strong>average color</strong> of an area, and compare colors</li>
-<li>A <strong>settings page</strong> that shows the camera&#39;s picture, where you drag a box, using only the camera&#39;s own APIs</li>
+<li>How to build a <strong>settings page</strong> that shows the camera&#39;s picture, where you drag a box, using only the camera&#39;s own APIs</li>
 <li>How a page can read a <strong>color from the picture</strong>, and how an app <strong>saves a setting itself</strong></li>
 <li>How to keep an event <strong>steady</strong>, so it doesn&#39;t flicker on and off</li>
 </ul>
@@ -65,7 +65,7 @@
 </thead>
 <tbody><tr>
 <td><code>Area</code></td>
-<td>The area: left, top, width and height, in percent of the picture</td>
+<td>The area: left, top, width and height, in percent of the picture (default 40,40,20,20)</td>
 </tr>
 <tr>
 <td><code>Color</code></td>
@@ -73,11 +73,11 @@
 </tr>
 <tr>
 <td><code>Tolerance</code></td>
-<td>How far red, green and blue may each be from the target, 1 to 255</td>
+<td>How far red, green and blue may each be from the target, 1 to 255 (default 30)</td>
 </tr>
 <tr>
 <td><code>Camera</code></td>
-<td>Which view to look at: <code>1</code>, or a view area such as <code>2</code></td>
+<td>Which view to look at: <code>1</code>, or a view area such as <code>2</code> (default <code>1</code>)</td>
 </tr>
 <tr>
 <td><code>FrameSize</code></td>
@@ -142,7 +142,9 @@
 cd ~/acap/Axis_ACAP_Tutorial_OpenCV/lessons/02-color
 ./build.sh
 cam.sh install build/OpenCV_2_Color_1_0_3_aarch64.eap
-cam.sh start ocv_color</code></pre></div>
+cam.sh start ocv_color
+cam.sh logs ocv_color</code></pre></div>
+<p>The last command prints the app&#39;s log. The settings page shows the latest log lines too.</p>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=ocv_hello&quot;
 cd ~/acap/Axis_ACAP_Tutorial_OpenCV/lessons/02-color
@@ -155,14 +157,15 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <figure><img src="images/page.webp?v=14db99a111" alt="The settings page: a picture of the Industrial track&#39;s control panel from the camera, with the area over the lit green lamp of its stack light, #57f057 as the target color, and the log saying match" loading="lazy"></figure>
 <p>Drag a box over something with a clear color. Click a spot in it to take its color, or choose one with the color picker. Then press <strong>Save</strong>.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
-<p>The page shows the app&#39;s latest log lines. We tested it with the Industrial track&#39;s <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_Industrial/panel/">control panel</a> on a screen in front of the camera: no colorful thing at hand? Show it on a phone or tablet. In the picture above, the color was taken from the middle of the lit green lamp; the whole area is a little different, but well within the tolerance:</p>
+<p>The page shows the app&#39;s latest log lines. On our camera, we showed it the Industrial track&#39;s <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_Industrial/panel/">control panel</a> on a screen. No colorful thing at hand? Show it on a phone or tablet. In the picture above, the color was taken from the middle of the lit green lamp; the whole area is a little different, but well within the tolerance:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Area #50f751, target #57f057, difference 7 (tolerance 30): match
 Area #50f851, target #57f057, difference 8 (tolerance 30): match</code></pre></div>
-<p>Now put something of another color in the area, or switch the light off, and after two seconds the event goes off. We tapped <strong>Red</strong> on the panel, so the green lamp went dark:</p>
+<p>Now put something of another color in the area, or switch the light off, and after two seconds the event goes off. If you tap <strong>Red</strong> on the panel, the green lamp goes dark:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Area #4a7469, target #57f057, difference 124 (tolerance 30): no match
 Event: the color no longer matches</code></pre></div>
 <p>To try it without changing anything in front of the camera, give the app another target color instead:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set ocv_color Color &#39;#ff0000&#39;</code></pre></div>
+<p><code>cam.sh&nbsp;set</code> sets one setting of the app, here <code>Color</code>.</p>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode &#39;root.ocv_color.Color=#ff0000&#39;</code></pre></div>
 </div></div><p>With the green lamp lit again:</p>
@@ -199,8 +202,8 @@ Event: the color no longer matches</code></pre></div>
 </tbody></table>
 <p>The manifest makes it the app&#39;s page, with an <strong>Open</strong> button:</p>
 <div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>&quot;settingPage&quot;: &quot;index.html&quot;,</code></pre></div>
-<p>The page asks for the same view (<code>Camera</code>) and size (<code>FrameSize</code>) as the app&#39;s frames, so a box on the page covers the same part of the picture the app looks at. The app saves <code>FrameSize</code> when it starts: the smallest size the camera offers from 640x360, as in lesson 1, such as 1920x1080 on an AXIS P1465-LE. The page saves the box in <strong>percent</strong> of the picture, so it&#39;s right at any size.</p>
-<p><strong>Taking a color.</strong> When you click without dragging, the page draws the picture on a hidden canvas, and averages the pixels around the spot with <code>getImageData</code>. A page may read a picture&#39;s pixels only when it comes from the same place as the page; here both come from the camera. The picture is a JPEG made by the camera from the same frames, so its colors are very close to what the app sees: in the example above, 7 or 8 apart.</p>
+<p>The page asks for the same view (<code>Camera</code>) and size (<code>FrameSize</code>) as the app&#39;s frames, so a box on the page covers the same part of the picture the app looks at. The app saves <code>FrameSize</code> when it starts: the smallest size the camera offers from 640x360, as in lesson 1, such as 1920x1080 on some cameras. The page saves the box in <strong>percent</strong> of the picture, so it&#39;s right at any size.</p>
+<p><strong>Taking a color.</strong> When you click without dragging, the page draws the picture on a hidden canvas, and averages the pixels around the spot with <code>getImageData</code>. A <strong>canvas</strong> is a drawing area in a web page that code can read pixel by pixel. A page may read a picture&#39;s pixels only when the picture comes from the same place as the page (the same <strong>origin</strong>: the same address and port); here both come from the camera. The picture is a JPEG made by the camera from the same frames, so its colors are very close to what the app sees: in the example above, 7 or 8 apart.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/blob/main/lessons/02-color/app/main.cpp" target="_blank" rel="noopener"><code>app/main.cpp</code></a>. Frames come in as in lesson 1; settings and events work as in Foundations lessons 2 and 3.</p>
 <h3 id="1-only-the-area-in-color"><a class="anchor" href="#1-only-the-area-in-color" aria-hidden="true">#</a>1. Only the area, in color</h3>
@@ -208,13 +211,13 @@ Event: the color no longer matches</code></pre></div>
 cv::cvtColorTwoPlane(gray(a), uv(cv::Rect(a.x / 2, a.y / 2, a.width / 2, a.height / 2)),
                      area_bgr, cv::COLOR_YUV2BGR_NV12);
 cv::Scalar seen = cv::mean(area_bgr);</code></pre></div>
-<p>Only the area is turned into color, not the whole picture. Its UV part is the same rectangle at half the size. <code>&amp;&nbsp;~1</code> makes the numbers even, because each U, V pair covers 2x2 pixels.</p>
+<p>Only the area is turned into color, not the whole picture. Its UV part is the same rectangle at half the size. <code>&amp;&nbsp;~1</code> clears the last bit, so a number is rounded down to an even number, because each U, V pair covers 2x2 pixels.</p>
 <h3 id="2-settings-arrive-when-they-change"><a class="anchor" href="#2-settings-arrive-when-they-change" aria-hidden="true">#</a>2. Settings arrive when they change</h3>
 <div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>for (const char* name : {&quot;Camera&quot;, &quot;Area&quot;, &quot;Color&quot;, &quot;Tolerance&quot;}) {
     watch_setting(params, name);
 }</code></pre></div>
 <p><code>watch_setting()</code> reads a setting once, at the start, and asks the camera to call <code>on_setting()</code> whenever it changes. <code>on_setting()</code> keeps the newest values in <code>settings_now</code>, and the frame loop reads them from there with <code>get_setting()</code>, which costs nothing.</p>
-<p>Why not ask the camera each second with <code>ax_parameter_get</code>? We tried: right after the settings page saved several settings at once, the camera took a whole minute to answer, and the app looked at no frames meanwhile. With the callback, a change shows within a second. Axis&#39;s <a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axparameter" target="_blank" rel="noopener">axparameter example</a> works the same way.</p>
+<p>Asking the camera each second with <code>ax_parameter_get</code> can stall the app for a long time when many settings change at once, and the app looks at no frames meanwhile. With the callback, a change shows within a second. Axis&#39;s <a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axparameter" target="_blank" rel="noopener">axparameter example</a> works the same way.</p>
 <p>The camera&#39;s calls come through GLib&#39;s main loop, so the frame loop lets GLib do its work after each frame: see part 6.</p>
 <h3 id="3-settings-the-app-saves-itself"><a class="anchor" href="#3-settings-the-app-saves-itself" aria-hidden="true">#</a>3. Settings the app saves itself</h3>
 <div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ax_parameter_set(params, &quot;FrameSize&quot;, frame_size, TRUE, NULL);

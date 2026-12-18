@@ -43,7 +43,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">I/O</a>
-      <ol><li><a href="../01-read-input/"><span class="num">1</span>Read an input</a></li><li class="current"><a href="../02-drive-output/" aria-current="page"><span class="num">2</span>Switch an output</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#1-set-up-the-output-port">1. Set up the output port</a></li><li><a href="#2-build-install-and-run">2. Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-yourself">Build it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../03-input-drives-output/"><span class="num">3</span>An input switches an output</a></li></ol>
+      <ol><li><a href="../01-read-input/"><span class="num">1</span>Read an input</a></li><li class="current"><a href="../02-drive-output/" aria-current="page"><span class="num">2</span>Switch an output</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#set-up-the-output-port">Set up the output port</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-yourself">Build it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../03-input-drives-output/"><span class="num">3</span>An input switches an output</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -54,11 +54,12 @@
 <li>How <code>setStateSequence</code> lets the camera run a timed <strong>pulse</strong> by itself</li>
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
+<p>This is the longest of the three IO lessons: the app talks to the camera over D-Bus and HTTP, and builds JSON. Take it one part at a time.</p>
 <p>An <strong>output</strong> is the other direction: a switch the camera controls. Often it&#39;s a small relay, or a transistor that drives one, which turns a lamp, a door lock or a siren on and off. Like an input, it has an <strong>open</strong> and a <strong>closed</strong> circuit state, and a <strong>normal state</strong>: the state while the output is off. Switching it to the other state makes it <strong>active</strong>.</p>
 <p>There is no ACAP library for the I/O ports. An app does what any other program does: it asks the camera with <strong>VAPIX</strong>, the HTTP API that the camera&#39;s own web page uses. The output API is <strong>I/O port management</strong>, <code>io/portmanagement.cgi</code>, which takes JSON:</p>
 <div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>{&quot;apiVersion&quot;:&quot;1.0&quot;,&quot;method&quot;:&quot;setPorts&quot;,&quot;params&quot;:{&quot;ports&quot;:[{&quot;port&quot;:&quot;1&quot;,&quot;state&quot;:&quot;closed&quot;}]}}</code></pre></div>
 <p>An app can&#39;t use your login for this. Instead, the camera makes a <strong>VAPIX service account</strong> for each app that asks, with a new random password at every start, valid only on <code>127.0.0.12</code>, an address that only apps on the camera can reach. The app asks for it over <strong>D-Bus</strong>, the message bus that programs on the camera use to talk to each other:</p>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>app --D-Bus: GetCredentials--&gt; camera: &quot;a0-io-output:p4ssw0rd...&quot;
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>app --D-Bus: GetCredentials--&gt; camera: &quot;&lt;user&gt;:&lt;password&gt;&quot;
 app --HTTP POST 127.0.0.12/axis-cgi/io/portmanagement.cgi--&gt; camera --&gt; relay</code></pre></div>
 <figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Your app, io_output, first asks the camera over D-Bus for its own VAPIX service account, io-output. Then it sends a setPorts request with that account to the I/O port management API, portmanagement.cgi on 127.0.0.12. The camera switches output port 2, which is wired to a light or relay.">
   
@@ -130,7 +131,7 @@ app --HTTP POST 127.0.0.12/axis-cgi/io/portmanagement.cgi--&gt; camera --&gt; re
 <td>How long a pulse lasts, in milliseconds</td>
 </tr>
 </tbody></table>
-<h2 id="1-set-up-the-output-port"><a class="anchor" href="#1-set-up-the-output-port" aria-hidden="true">#</a>1. Set up the output port</h2>
+<h2 id="set-up-the-output-port"><a class="anchor" href="#set-up-the-output-port" aria-hidden="true">#</a>Set up the output port</h2>
 <p>Connect something you can see to the output: a small lamp or an LED with its own power supply, through the output&#39;s pins (the installation guide shows how; an output switches small loads only, so use a relay for anything bigger). Or connect nothing, and watch the port&#39;s state on the web page.</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="web-interface" aria-selected="true">Web interface</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="web-interface"><ol>
 <li>Go to <strong>System -&gt; Accessories -&gt; I/O ports</strong>.</li>
@@ -144,7 +145,8 @@ app --HTTP POST 127.0.0.12/axis-cgi/io/portmanagement.cgi--&gt; camera --&gt; re
 <p>Find the port with <code>&quot;direction&quot;:&nbsp;&quot;output&quot;</code>. Port 2 on the web page is <code>&quot;port&quot;:&nbsp;&quot;1&quot;</code> here.</p>
 </div></div><div class="callout warning"><strong>Warning</strong><p>An output can switch real equipment. Check what is connected before you run the app, and don&#39;t use a door lock or a siren while you learn.</p>
 </div>
-<h2 id="2-build-install-and-run"><a class="anchor" href="#2-build-install-and-run" aria-hidden="true">#</a>2. Build, install and run</h2>
+<h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<p>If you opened a new terminal, load <code>camera.env</code> first. Then go to this lesson&#39;s folder, and build, install and start the app. <code>cam.sh</code> is the helper script from the setup lessons; the curl tab does the same without it.</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_IO/lessons/02-drive-output
 ./build.sh
 cam.sh install build/IO_2_Output_1_0_0_aarch64.eap
@@ -169,6 +171,10 @@ io_output[4976]: Output 2: inactive</code></pre></div>
   --data-urlencode root.io_output.Active=yes</code></pre></div>
 </div></div><p>The lamp turns on, the port&#39;s state on the web page changes, and the log says <code>Output&nbsp;2:&nbsp;active</code>. Set <code>Active</code> back to <code>no</code> to turn it off.</p>
 <p>Then let it blink by itself: set <code>PulseEverySeconds</code> to <code>3</code>. Every three seconds the output flips for half a second:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set io_output PulseEverySeconds 3</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode root.io_output.PulseEverySeconds=3</code></pre></div>
+</div></div><p>The log shows:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_output[4976]: Settings: OutputPort=2 Active=no PulseEverySeconds=3 PulseMs=500
 io_output[4976]: Output 2: inactive
 io_output[4976]: Output 2: pulse of 500 ms
@@ -177,7 +183,7 @@ io_output[4976]: Output 2: pulse of 500 ms</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_output[4976]: Output 2: inactive
 io_output[4976]: Stopped</code></pre></div>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
-<p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IO/blob/main/lessons/02-drive-output/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>.</p>
+<p>The app is <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IO/blob/main/lessons/02-drive-output/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. It is C. It has five parts.</p>
 <h3 id="1-ask-for-a-vapix-account"><a class="anchor" href="#1-ask-for-a-vapix-account" aria-hidden="true">#</a>1. Ask for a VAPIX account</h3>
 <p>The manifest lists the one D-Bus method the app may call:</p>
 <div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>&quot;resources&quot;: {
@@ -192,14 +198,27 @@ GVariant* result = g_dbus_connection_call_sync(
     &quot;com.axis.HTTPConf1.VAPIXServiceAccounts1&quot;, &quot;GetCredentials&quot;,
     g_variant_new(&quot;(s)&quot;, VAPIX_ACCOUNT), G_VARIANT_TYPE(&quot;(s)&quot;), G_DBUS_CALL_FLAGS_NONE, -1, NULL,
     &amp;error);</code></pre></div>
-<p>The method takes a name for the account, <code>io-output</code>, and answers one string, <code>user:password</code>. The name may only have letters, digits and dashes: the appName <code>io_output</code> would be refused for its underscore, so the app has a separate constant, <code>VAPIX_ACCOUNT</code>. The app keeps it in memory only, and asks again at every start: the camera forgets the accounts when it restarts. The account has administrator rights on <code>127.0.0.12</code> and nowhere else.</p>
+<p>The method takes a name for the account, <code>io-output</code>, and answers one string, <code>user:password</code>.</p>
+<ul>
+<li>The name may only have letters, digits and dashes. The appName <code>io_output</code> would be refused for its underscore, so the app has a separate constant, <code>VAPIX_ACCOUNT</code>.</li>
+<li>The app keeps the password in memory only, and asks again at every start. The camera forgets the accounts when it restarts.</li>
+<li>The account has administrator rights on <code>127.0.0.12</code> and nowhere else.</li>
+</ul>
 <h3 id="2-a-request-with-libcurl"><a class="anchor" href="#2-a-request-with-libcurl" aria-hidden="true">#</a>2. A request with libcurl</h3>
-<p><a href="https://curl.se/libcurl/" target="_blank" rel="noopener">libcurl</a> is the library behind the <code>curl</code> command, and part of the SDK. <code>setup_curl()</code> sets what is the same for every request: the address, the login with Basic authentication (fine here: the request never leaves the camera), the JSON header, a function that collects the answer, and a 5-second timeout. <code>port_api()</code> adds the body and sends it:</p>
+<p><a href="https://curl.se/libcurl/" target="_blank" rel="noopener">libcurl</a> is the library behind the <code>curl</code> command, and part of the SDK. <code>setup_curl()</code> sets what is the same for every request:</p>
+<ul>
+<li>the address</li>
+<li>the login with Basic authentication (fine here: the request never leaves the camera)</li>
+<li>the JSON header</li>
+<li>a function that collects the answer</li>
+<li>a 5-second timeout</li>
+</ul>
+<p><code>port_api()</code> adds the body and sends it:</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl_easy_setopt(app-&gt;curl, CURLOPT_POSTFIELDS, body);
 curl_easy_perform(app-&gt;curl);</code></pre></div>
-<p>The request runs on the main loop and waits for the answer. That&#39;s fine for a request to the camera itself, which answers in milliseconds; the timeout makes sure a stuck request can&#39;t stop the app for long.</p>
+<p>The request runs on the main loop, the one place where the app&#39;s code runs one piece at a time, and waits for the answer. That&#39;s fine for a request to the camera itself, which answers in milliseconds; the timeout makes sure a stuck request can&#39;t stop the app for long.</p>
 <h3 id="3-json-in-and-out"><a class="anchor" href="#3-json-in-and-out" aria-hidden="true">#</a>3. JSON in and out</h3>
-<p>The requests are built with Jansson&#39;s <code>json_pack()</code>, which takes a template: <code>{s:s}</code> is an object with a string key and a string value, <code>[...]</code> an array:</p>
+<p>The requests are built with Jansson&#39;s <code>json_pack()</code>, which takes a template: <code>{s:s}</code> is an object with a string key and a string value, <code>i</code> is an integer, and <code>[...]</code> an array:</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>json_pack(&quot;{s:s, s:s, s:{s:[{s:s, s:s}]}}&quot;, &quot;apiVersion&quot;, &quot;1.0&quot;, &quot;method&quot;, &quot;setPorts&quot;,
           &quot;params&quot;, &quot;ports&quot;, &quot;port&quot;, id, &quot;state&quot;, active ? app-&gt;on_state : app-&gt;off_state)</code></pre></div>
 <p>The API answers HTTP 200 even when it refuses a request: then the answer has an <code>error</code> with a message and a code, which the app logs. Otherwise it returns the answer&#39;s <code>data</code>.</p>
@@ -210,7 +229,7 @@ curl_easy_perform(app-&gt;curl);</code></pre></div>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>json_pack(&quot;{s:s, s:s, s:{s:s, s:[{s:s, s:i}, {s:s, s:i}]}}&quot;, &quot;apiVersion&quot;, &quot;1.0&quot;,
           &quot;method&quot;, &quot;setStateSequence&quot;, &quot;params&quot;, &quot;port&quot;, id, &quot;sequence&quot;,
           &quot;state&quot;, flipped, &quot;time&quot;, app-&gt;pulse_ms, &quot;state&quot;, now, &quot;time&quot;, 0)</code></pre></div>
-<p><code>setStateSequence</code> takes a list of states, each with how long to keep it, in milliseconds. The last one, with time 0, stays. The camera runs it, so the pulse is exactly as long as asked, even if the app is busy. A new sequence while one still runs is refused: keep each pulse shorter than the time between pulses.</p>
+<p>Here <code>id</code> is the port as a string, <code>flipped</code> is the state that is not the current one, and <code>now</code> is the current one. <code>setStateSequence</code> takes a list of states, each with how long to keep it, in milliseconds. The last one, with time 0, stays. The camera runs it, so the pulse is exactly as long as asked, even if the app is busy. A new sequence while one still runs is refused: keep each pulse shorter than the time between pulses.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>Double blink.</strong> Make each pulse two short flashes: a sequence of four states.</li>
@@ -219,7 +238,7 @@ curl_easy_perform(app-&gt;curl);</code></pre></div>
 <li><strong>A rule instead.</strong> In <strong>System -&gt; Events -&gt; Rules</strong>, make a rule with the action <strong>Toggle I/O while the rule is active</strong> that turns the output on while your Switch from Foundations lesson 3 is on.</li>
 </ol>
 <h2 id="build-it-yourself"><a class="anchor" href="#build-it-yourself" aria-hidden="true">#</a>Build it yourself</h2>
-<p>Would you rather write the code than read it? The <code>exercise</code> folder is this lesson&#39;s app with the important pieces taken out, and a <code>TODO</code> comment where each one was. Fill them in, with <em>How the code works</em> above as your guide, then build and install it as before:</p>
+<p>Would you rather write the code than read it? The <code>exercise</code> folder is this lesson&#39;s app with the important pieces taken out, and a <code>TODO</code> comment where each one was. Fill them in, with <em>How the code works</em> above as your guide, then build it. Install and start it the same way as above, with the package from the <code>exercise</code> folder:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_IO/lessons/02-drive-output/exercise
 ./build.sh</code></pre></div>
 <!-- exercise-steps --><ol>
@@ -247,7 +266,7 @@ curl_easy_perform(app-&gt;curl);</code></pre></div>
 <details><summary>Hint</summary><p>getPorts in find_output() shows the outer part. In a json_pack() format, [...] is a list, and {s:s, s:s} an object with two strings.</p>
 </details></li>
 </ol>
-<!-- /exercise-steps --><p>With the TODOs open, the exercise builds, with warnings such as <code>unused&nbsp;variable&nbsp;&#39;normal&#39;</code> that point at them. The app starts, logs <code>Could not get a VAPIX account &#39;io-output&#39;: TODO 2 is still open</code> and stops, and the camera starts it again: the line repeats until TODO 2 is done and the line under it deleted. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IO/tree/main/lessons/02-drive-output/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
+<!-- /exercise-steps --><p>Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IO/tree/main/lessons/02-drive-output/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>

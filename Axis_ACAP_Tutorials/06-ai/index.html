@@ -117,7 +117,7 @@
 <p>You stay in charge: you decide what to ask, you review every change, and you test it on the camera.</p>
 <div class="callout tip"><strong>Tip</strong><p><strong>Letting an assistant write a whole app?</strong> The lessons so far are what let you check its work, so keep doing the steps yourself where you can. When you do hand over a whole app, point the assistant to <a href="https://mo3he.github.io/llms.txt">axis.mohome.net/llms.txt</a> first: a short page made for AI assistants, with how ACAP apps are built and the traps that make them fail on a real device, such as made-up functions and settings read in the wrong place. Paste the link into your first prompt, such as <code>Read https://axis.mohome.net/llms.txt, then ...</code>. It&#39;s also in this repository as <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/ACAP_FOR_AI.md" target="_blank" rel="noopener">ACAP_FOR_AI.md</a>.</p>
 </div>
-<div class="callout note"><strong>Note</strong><p><strong>Using another AI assistant?</strong> The step-by-step instructions here are for GitHub Copilot in VS Code, and the prompts in the lessons were tested with it. Most of the setup works with any assistant that can read your files, though: <code>AGENTS.md</code>, the SDK headers, the VS Code tasks and the prompts themselves. Only signing in, the modes and the buttons differ. See <a href="#using-another-assistant">Using another assistant</a>.</p>
+<div class="callout note"><strong>Note</strong><p><strong>Using another AI assistant?</strong> The step-by-step instructions here are for GitHub Copilot in VS Code, and the prompts in the lessons are written for it. Most of the setup works with any assistant that can read your files, though: <code>AGENTS.md</code>, the SDK headers, the VS Code tasks and the prompts themselves. Only signing in, the modes and the buttons differ. See <a href="#using-another-assistant">Using another assistant</a>.</p>
 </div>
 <h2 id="1-install-vs-code"><a class="anchor" href="#1-install-vs-code" aria-hidden="true">#</a>1. Install VS Code</h2>
 <p><a href="https://code.visualstudio.com/" target="_blank" rel="noopener">Visual Studio Code</a> is a free code editor from Microsoft, for Windows, Linux and macOS. GitHub Copilot is built into it.</p>
@@ -330,8 +330,8 @@ git status</code></pre></div>
 step by step, from the moment I change it on the camera until the app uses
 the new value. Name the functions involved.</code></pre></div>
 <figure><img src="images/chat-ask.webp?v=823a4e4a31" alt="Copilot Chat in Ask mode explains, in seven steps, how the lesson 2 app reacts to a changed setting: ax_parameter_register_callback, on_param_changed, g_idle_add, apply_settings, get_param and the new timer." loading="lazy"></figure>
-<p>Compare the answer with the lesson text. It should mention that axparameter calls <code>on_param_changed</code> on its own thread, and that the work is moved to the main loop with <code>g_timeout_add</code>. If anything is unclear, ask a follow-up question in the same chat.</p>
-<p>Look closely and you&#39;ll see a mistake in this answer: it says <code>g_idle_add</code>, but the code uses <code>g_timeout_add</code>. An earlier version of lesson 2 used <code>g_idle_add</code>, and the AI repeated it. The difference matters: <code>g_idle_add</code> runs <code>apply_settings</code> as soon as the main loop is free, while the camera may still be reporting the other changed settings, and reading them then can hold the app up for 20 seconds or more. <code>g_timeout_add(300,&nbsp;...)</code> waits 300 milliseconds until it&#39;s done. That&#39;s the habit this lesson is about: check what the AI says against the code, every time.</p>
+<p>Compare the answer with the lesson text. It should mention that the work is moved to the main loop with <code>g_timeout_add</code>. If anything is unclear, ask a follow-up question in the same chat.</p>
+<p>Look closely and you&#39;ll see a mistake in this answer: it says <code>g_idle_add</code>, but the code uses <code>g_timeout_add</code>. Assistants often suggest <code>g_idle_add</code>, an older and simpler way. The difference matters: <code>g_idle_add</code> runs <code>apply_settings</code> as soon as the main loop is free, while the camera may still be reporting the other changed settings, and reading them then can hold the app up for 20 seconds or more. <code>g_timeout_add(300,&nbsp;...)</code> waits 300 milliseconds until it&#39;s done. That&#39;s the habit this lesson is about: check what the AI says against the code, every time.</p>
 <p><strong>Then change it.</strong> Switch the chat to <strong>Agent</strong>, and send:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/02-parameters, add a new string setting called Prefix, with the
 default &quot;[tut]&quot;. Log it in front of the message, and react when it changes,
@@ -339,7 +339,7 @@ the same way the other settings do. Then build the lesson with ./build.sh and
 fix any errors.</code></pre></div>
 <p>Copilot reads the code, edits <code>main.c</code> and <code>manifest.json</code>, and then asks before it runs a command:</p>
 <figure><img src="images/chat-approve.webp?v=035c1df7ad" alt="Copilot asks for confirmation before it runs ./build.sh in the terminal, with the buttons Allow Once, Skip and Explain. Below, 2 files changed, with Keep and Undo." loading="lazy"></figure>
-<p>Read the command. <strong>Allow Once</strong> runs it, <strong>Skip</strong> doesn&#39;t, and <strong>Explain</strong> asks Copilot what it&#39;s for. Here it&#39;s the build you asked for, so allow it. In our test, Copilot first ran <code>./build.sh</code> in the repository&#39;s top folder, read the error, and ran it again in the lesson folder: it fixes small mistakes like that by itself.</p>
+<p>Read the command. <strong>Allow Once</strong> runs it, <strong>Skip</strong> doesn&#39;t, and <strong>Explain</strong> asks Copilot what it&#39;s for. Here it&#39;s the build you asked for, so allow it. Copilot may first run <code>./build.sh</code> in the repository&#39;s top folder, read the error, and run it again in the lesson folder: it fixes small mistakes like that by itself.</p>
 <p>The editor shows each change as you go, the old line in red and the new one in green, and the chat lists the changed files. Click a file to jump to its changes:</p>
 <figure><img src="images/chat-agent.webp?v=4092bae290" alt="VS Code with main.c open: the editor shows the new Prefix entry in the list of settings and g_free(app.prefix) in green. The chat lists the 2 changed files, manifest.json and main.c, with Keep and Undo." loading="lazy"></figure>
 <p>Review it like a teacher marking homework:</p>
@@ -412,7 +412,7 @@ What&#39;s wrong?
 <p>This whole lesson is about building with AI. Every other lesson ends with a section like this, with three kinds of prompts for that lesson&#39;s app:</p>
 <ul>
 <li><strong>Understand it:</strong> an Ask-mode question about how the code works.</li>
-<li><strong>Change it:</strong> an Agent-mode request based on one of the lesson&#39;s <em>Try it yourself</em> exercises, tested with Copilot.</li>
+<li><strong>Change it:</strong> an Agent-mode request based on one of the lesson&#39;s <em>Try it yourself</em> exercises.</li>
 <li><strong>When it goes wrong:</strong> what to paste, and what to look for.</li>
 </ul>
 <p>Try the exercise yourself first, then with the assistant, and compare the two.</p>

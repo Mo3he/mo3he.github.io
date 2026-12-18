@@ -57,7 +57,7 @@
 <p>Lesson 2 turned one PLC value into a camera event. A plant operator watching the video often wants the values themselves next to the picture: the tank level, the temperature, the flow. The camera can burn them into the video, so every recording has them.</p>
 <p>This app reads up to four holding registers from a PLC every <code>PollSeconds</code>, in <strong>one</strong> request (function 3 with a count of up to 4). It fills a text such as <code>Tank 52 pct  Temp 25.3 C  Flow 0</code> and sends it to the camera&#39;s <strong>dynamic text</strong>. When the PLC goes away, it sends <code>PLC&nbsp;offline</code>, so nobody trusts an old number.</p>
 <p>The app only reads from the PLC. It never writes.</p>
-<p>Why dynamic text, and not a new overlay each time? In a real demo, the overlay API (<code>setText</code> in the JSON API) flashed the overlay every time it was updated. A text overlay that contains the modifier <code>#D</code>, filled with <code>dynamicoverlay.cgi?action=settext</code>, did not flash. You check this yourself in <a href="#what-you-should-see">What you should see</a>.</p>
+<p>Why dynamic text, and not a new overlay each time? A text overlay that contains the modifier <code>#D</code>, filled with <code>dynamicoverlay.cgi?action=settext</code>, updates in place, so the overlay doesn&#39;t flash. You check this yourself in <a href="#what-you-should-see">What you should see</a>.</p>
 <p>You don&#39;t need a PLC: <code>tools/plant.sh&nbsp;plc</code> runs a simulated one. The register map is lesson 2&#39;s, with three more registers:</p>
 <table>
 <thead>
@@ -128,7 +128,7 @@
 </tr>
 </tbody></table>
 <p>The documentation gives no answer body for <code>settext</code>, so the app trusts the HTTP status: 200 is a success, and anything else is logged as a problem, once.</p>
-<p><strong>The overlay.</strong> A text overlay whose text contains <code>#D1</code>. You make it in <a href="#make-the-overlay">Make the overlay</a>. The documentation&#39;s own <code>addText</code> example uses another modifier (<code>%c</code>); that overlay texts expand modifiers is stated in its <em>Overlay modifiers</em> section.</p>
+<p><strong>The overlay.</strong> A text overlay whose text contains <code>#D1</code>. You make it in <a href="#make-the-overlay">Make the overlay</a>. The documentation&#39;s own <code>addText</code> example uses another modifier (<code>%c</code>); the documentation&#39;s <em>Overlay modifiers</em> section says that overlay texts expand modifiers.</p>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <h3 id="start-the-plc"><a class="anchor" href="#start-the-plc" aria-hidden="true">#</a>Start the PLC</h3>
 <p>In a terminal, start the simulated PLC and leave it running. It prints its values every second:</p>
@@ -159,7 +159,6 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --header &quot;Content-Type: a
 <p>On our camera, the answer of the <code>addText</code> call was:</p>
 <div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>{&quot;http&quot;: 200, &quot;answer&quot;: {&quot;apiVersion&quot;: &quot;1.7&quot;, &quot;context&quot;: &quot;1&quot;, &quot;data&quot;: {&quot;camera&quot;: 1, &quot;identity&quot;: 1}, &quot;method&quot;: &quot;addText&quot;}}</code></pre></div>
 <figure><img src="images/live-view.webp?v=839cb0fd19" alt="The live view: a dark picture with the overlay text Tank 75 pct  Temp 26.9 C  Flow 0 in the top left corner." loading="lazy"></figure>
-<p>The live view with the simulated PLC running: a dark picture with the overlay text &quot;Tank 75 pct  Temp 26.9 C  Flow 0&quot; in the top left.</p>
 <p>Load your camera settings, build the lesson, and tell the app where the PLC is. Then use the tab for your way of working:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env
 cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/08-plc-overlay
@@ -232,12 +231,11 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 </tr>
 </tbody></table>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
-<p>For the logs below, <code>&nbsp;&nbsp;Cnt&nbsp;{4}</code> was added to the end of <code>OverlayText</code>, so the PLC&#39;s counter shows that the text changes every second. With the simulated PLC running, the app logs this (the host name is trimmed):</p>
+<p>Add <code>&nbsp;&nbsp;Cnt&nbsp;{4}</code> to the end of <code>OverlayText</code>, so the PLC&#39;s counter shows that the text changes every second. With the simulated PLC running, the app logs this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>2026-12-17T16:57:42.697+01:00 [ INFO    ] ind_overlay[7910]: PLC 192.168.2.12:55797, unit 1, registers from 0 every 1 s; text #D1 on channel 1
 2026-12-17T16:57:42.745+01:00 [ INFO    ] ind_overlay[7910]: Connected to the PLC at 192.168.2.12:55797
 2026-12-17T16:57:42.749+01:00 [ INFO    ] ind_overlay[7910]: Read 4 register(s) from 0: 52 253 0 0
 2026-12-17T16:57:42.954+01:00 [ INFO    ] ind_overlay[7910]: Overlay text #D1 set (values): Tank 52 pct  Temp 25.3 C  Flow 0  Cnt 0</code></pre></div>
-<p>If you read the text back with <code>gettext</code> one second apart, it shows <code>Cnt&nbsp;13</code>, <code>Cnt&nbsp;14</code>, <code>Cnt&nbsp;15</code>: the text changes every second.</p>
 <p>The app logs the first value it reads, and the first overlay call that works. After that it sends the text again only when it changed: with the counter in the text, every second.</p>
 <p><strong>Does it flash?</strong> Look at the live view. The text changes each second, and the overlay does not flash.</p>
 <h2 id="make-it-fail-on-purpose"><a class="anchor" href="#make-it-fail-on-purpose" aria-hidden="true">#</a>Make it fail on purpose</h2>
@@ -248,9 +246,7 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 2026-12-17T17:00:34.545+01:00 [ INFO    ] ind_overlay[5596]: Connected to the PLC at 192.168.2.12:58123
 2026-12-17T17:00:34.547+01:00 [ INFO    ] ind_overlay[5596]: Read 4 register(s) from 0: 52 253 0 4
 2026-12-17T17:00:34.587+01:00 [ INFO    ] ind_overlay[5596]: Overlay text #D1 set (values): Tank 52 pct  Temp 25.3 C  Flow 0  Cnt 4</code></pre></div>
-<p>While the PLC was stopped, <code>gettext</code> answered <code>{&quot;text&quot;:&nbsp;&quot;PLC&nbsp;offline&quot;}</code>.</p>
-<p>If the camera answers the overlay call with anything other than HTTP 200, the app logs the status once, and tries again at the next poll. We have no real log line for this to show you.</p>
-<p>What you can see is a refusal by role: the same <code>settext</code> call with a viewer account is answered <code>401&nbsp;Unauthorized</code>, and with an operator account <code>{&quot;message&quot;: &quot;Text updated in #D1&quot;, &quot;tag&quot;: &quot;#D1&quot;, &quot;index&quot;: 1}</code>.</p>
+<p>If the camera answers the overlay call with anything other than HTTP 200, the app logs the status once, and tries again at the next poll.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>The app is <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/08-plc-overlay/app/main.cpp" target="_blank" rel="noopener"><code>app/main.cpp</code></a>, with the text formatting in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/08-plc-overlay/app/format.h" target="_blank" rel="noopener"><code>app/format.h</code></a>. It starts from lesson 2: the same polling thread, <code>SharedConfig</code> and log-once messages.</p>
 <h3 id="1-a-block-read"><a class="anchor" href="#1-a-block-read" aria-hidden="true">#</a>1. A block read</h3>
@@ -261,7 +257,7 @@ put16(request, static_cast&lt;uint16_t&gt;(count));</code></pre></div>
 <h3 id="2-the-text"><a class="anchor" href="#2-the-text" aria-hidden="true">#</a>2. The text</h3>
 <p><code>format_text()</code> in <code>format.h</code> replaces <code>{1}</code> to <code>{4}</code> with the values, each divided by its scale. It has no camera or GLib code, so <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/08-plc-overlay/test/format_test.cpp" target="_blank" rel="noopener"><code>test/format_test.cpp</code></a> tests it on any computer. For a scale of 10 it prints the whole part, a dot and one decimal with integers, so 253 is exactly <code>25.3</code>.</p>
 <h3 id="3-the-overlay-call"><a class="anchor" href="#3-the-overlay-call" aria-hidden="true">#</a>3. The overlay call</h3>
-<p><code>Overlay::set_text()</code> builds the documented URL, escapes the text with <code>curl_easy_escape()</code>, and sends it with libcurl to <code>http://127.0.0.12</code>, the camera itself. The login is the app&#39;s own <strong>VAPIX service account</strong>: the app asks the camera for it over D-Bus (<code>GetCredentials</code>, allowed in <code>manifest.json</code> under <code>resources</code>), and never logs it. The pattern is the one the Occupancy Arm app uses for other VAPIX calls.</p>
+<p><code>Overlay::set_text()</code> builds the documented URL, escapes the text with <code>curl_easy_escape()</code>, and sends it with libcurl to <code>http://127.0.0.12</code>, the camera itself. The login is the app&#39;s own <strong>VAPIX service account</strong>: the app asks the camera for it over D-Bus (<code>GetCredentials</code>, allowed in <code>manifest.json</code> under <code>resources</code>), and never logs it.</p>
 <div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>std::string url = std::string(OVERLAY_URL) + &quot;?action=settext&amp;text_index=&quot; + std::to_string(text_index) +
                   &quot;&amp;camera=&quot; + std::to_string(channel) + &quot;&amp;text=&quot; + escaped;</code></pre></div>
 <h3 id="4-only-when-it-changed"><a class="anchor" href="#4-only-when-it-changed" aria-hidden="true">#</a>4. Only when it changed</h3>
@@ -291,11 +287,11 @@ put16(request, static_cast&lt;uint16_t&gt;(count));</code></pre></div>
 <p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The app logs this:
 &lt;paste the lines&gt;</code></pre></div>
-<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot (in agent mode, with the GPT-6 Luna model) added <code>LimitAbove</code> (default 65535) and <code>LimitText</code> (default <code>Limit&nbsp;exceeded</code>) to <code>manifest.json</code>, read them in <code>apply_settings()</code>, and in the polling thread sent <code>LimitText</code> instead of the normal line when value 1 was above <code>LimitAbove</code>, through the same <code>show()</code> call. The build worked the first time. The check list caught one miss: it did not add the two settings to the list of settings that register callbacks, so the app would not read a change to them until it restarts. We installed the changed app on a camera with the simulated PLC and <code>LimitAbove</code> set to 60. Up to 60 the overlay showed the normal line, such as <code>Tank 23 pct  Temp 21.7 C  Flow 120</code>; above 60 it showed <code>Limit&nbsp;exceeded</code>. Then we set <code>LimitAbove</code> to 20 while the tank was at 38: the overlay kept showing the values (<code>Tank 38 pct  Temp 21.6 C  Flow 120</code>), so the miss was real. After a restart of the app, the new limit worked, and the log said <code>Overlay text #D1 set (limit): Limit exceeded</code>. Ask the assistant to fix that, or add the two names to that list yourself.</p>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot in agent mode added <code>LimitAbove</code> (default 65535) and <code>LimitText</code> (default <code>Limit&nbsp;exceeded</code>) to <code>manifest.json</code>, read them in <code>apply_settings()</code>, and in the polling thread sent <code>LimitText</code> instead of the normal line when value 1 was above <code>LimitAbove</code>, through the same <code>show()</code> call. The build worked the first time. The check list caught one miss: it did not add the two settings to the list of settings that register callbacks, so the app would not read a change to them until it restarts. We installed the changed app on a camera with the simulated PLC and <code>LimitAbove</code> set to 60. Up to 60 the overlay showed the normal line, such as <code>Tank 23 pct  Temp 21.7 C  Flow 120</code>; above 60 it showed <code>Limit&nbsp;exceeded</code>. Then we set <code>LimitAbove</code> to 20 while the tank was at 38: the overlay kept showing the values (<code>Tank 38 pct  Temp 21.6 C  Flow 120</code>), so the miss was real. After a restart of the app, the new limit worked, and the log said <code>Overlay text #D1 set (limit): Limit exceeded</code>. Ask the assistant to fix that, or add the two names to that list yourself.</p>
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>The camera refused the overlay call: HTTP 401</code> or <code>403</code></summary><p>The camera refused the app&#39;s service account. The documentation says the call needs the Operator role, and a plain viewer account gets 401. The app&#39;s own account is normally accepted, so we have no real log line for this. If you see it, paste the line in an issue.</p>
+<summary><code>The camera refused the overlay call: HTTP 401</code> or <code>403</code></summary><p>The camera refused the app&#39;s service account. The documentation says the call needs the Operator role, and a plain viewer account gets 401. The app&#39;s own account is normally accepted.</p>
 </details><details>
 <summary><code>Could not get a VAPIX account 'ind-overlay'</code></summary><p>The camera didn&#39;t give the app an account. Check that <code>manifest.json</code> still has the <code>resources</code> -&gt; <code>dbus</code> entry, and that the app was installed, not started by hand.</p>
 </details><details>
@@ -307,7 +303,7 @@ put16(request, static_cast&lt;uint16_t&gt;(count));</code></pre></div>
 <li>The VAPIX <a href="https://developer.axis.com/vapix/network-video/overlay-api/" target="_blank" rel="noopener">Overlay API</a>: the dynamic text call and the JSON overlay API used in this lesson.</li>
 </ul>
 <h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
-<p>The camera reads a PLC over Modbus and shows it on the video. The PLC may speak other protocols: an OPC UA client and an EtherNet/IP tag reader are planned for this track.</p>
+<p>The camera reads a PLC over Modbus and shows it on the video. The PLC may speak other protocols: this is the last lesson of the track so far.</p>
 
       <nav class="pager" aria-label="Lesson navigation">
         <a class="prev" href="../07-opcua-alarms/"><small>Previous</small>Camera alarms over OPC UA</a>

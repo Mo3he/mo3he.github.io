@@ -50,8 +50,8 @@
 <ul>
 <li>How to build <strong>OpenCV</strong> for the camera, and link it into your app</li>
 <li>How to hand a video frame to OpenCV <strong>without copying</strong> it</li>
-<li>The first OpenCV tools: color conversion, averages and edges</li>
-<li>The little <strong>C++</strong> you need to use OpenCV</li>
+<li>What the first OpenCV tools are: color conversion, averages and edges</li>
+<li>What <strong>C++</strong> you need to use OpenCV</li>
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p><a href="https://opencv.org/" target="_blank" rel="noopener">OpenCV</a> is the most widely used library for computer vision. It has thousands of ready-made tools: color conversion, filters, edges, shapes, measurements. With it, a camera can check a warning light, read a dial or watch a shelf, all without an AI model, in a few milliseconds per frame on the camera&#39;s own processor.</p>
@@ -122,7 +122,7 @@
 </figure>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>This track builds on the <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/">ACAP Foundations</a>: do lessons 0 to 3 there first. They set up Docker or Podman, <code>camera.env</code> and <code>cam.sh</code>, and teach settings and events. The frames come from VDO, the camera&#39;s video API; <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_CV/01-frames/">computer vision lesson 1</a> explains VDO in detail, but you don&#39;t need it for this track.</p>
-<p>Open a terminal and load your camera settings, so <code>cam.sh</code> works:</p>
+<p>Open a terminal and load your camera settings, so <code>cam.sh</code> works. This is the <code>camera.env</code> you made in Foundations lesson 0; change the path if you keep it somewhere else:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code></pre></div>
 <p>Then get this track&#39;s code next to the Foundations, in <code>~/acap</code>, and build the lesson:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap
@@ -132,6 +132,7 @@ cd Axis_ACAP_Tutorial_OpenCV/lessons/01-opencv
 cam.sh install build/OpenCV_1_Hello_1_0_3_aarch64.eap
 cam.sh start ocv_hello
 cam.sh follow ocv_hello</code></pre></div>
+<p><code>cam.sh&nbsp;follow</code> keeps printing new log lines until you press Ctrl+C.</p>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV.git
 cd Axis_ACAP_Tutorial_OpenCV/lessons/01-opencv
@@ -150,9 +151,9 @@ ocv_hello[878875]: The camera offers 2 sizes in 16:9; the smallest from 640x360 
 ocv_hello[878875]: Frames: 640x360 NV12, row pitch 640
 ocv_hello[878875]: brightness 121   center #606369 (R  96 G  99 B 105)   edges 16.3%   [11.6 ms]
 ocv_hello[878875]: brightness 121   center #606369 (R  96 G  99 B 105)   edges 16.3%   [8.2 ms]</code></pre></div>
-<p>Hold something colorful in front of the middle of the picture: the center color changes. Cover the lens: brightness and edges drop to almost 0. The time in brackets is how long OpenCV took for all three measurements: a few milliseconds on ARTPEC-8 and ARTPEC-9. The app asks for the smallest frame size the camera offers from 640x360, in 16:9: on the test camera, 640x360 itself. An AXIS P1465-LE on AXIS OS 11.11 offers nothing smaller than 1920x1080, and there the three measurements took about 45 ms.</p>
+<p>Hold something colorful in front of the middle of the picture: the center color changes. Cover the lens: brightness and edges drop to almost 0. The time in brackets is how long OpenCV took for all three measurements: a few milliseconds. The app asks for the smallest frame size the camera offers from 640x360, in 16:9: on our camera, 640x360 itself. Some cameras offer nothing smaller than 1920x1080, and there the measurements take longer, about 45 ms.</p>
 <h2 id="how-the-build-works-adding-opencv"><a class="anchor" href="#how-the-build-works-adding-opencv" aria-hidden="true">#</a>How the build works: adding OpenCV</h2>
-<p>Open the <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/blob/main/lessons/01-opencv/Dockerfile" target="_blank" rel="noopener"><code>Dockerfile</code></a>. Like <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_IoT/02-mqtt-client/">IoT lesson 2</a>, it has two parts: the library, then the app as usual. If you&#39;ve done that lesson, this will look familiar.</p>
+<p>Open the <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/blob/main/lessons/01-opencv/Dockerfile" target="_blank" rel="noopener"><code>Dockerfile</code></a>. Like <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_IoT/02-mqtt-client/">IoT lesson 2</a>, it has two parts: the library, then the app as usual. If you&#39;ve done that lesson, this will look familiar. The snippets below are shortened: <code>...</code> marks lines left out.</p>
 <h3 id="1-get-the-source-and-check-it"><a class="anchor" href="#1-get-the-source-and-check-it" aria-hidden="true">#</a>1. Get the source, and check it</h3>
 <div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ARG OPENCV_VERSION=4.11.0
 ARG OPENCV_SHA256=9a7c11f924eff5f8d8070e297b322ee68b9227e003fd600d4b8122198091665f
@@ -168,6 +169,7 @@ RUN curl -fsSL -o opencv.tar.gz &quot;https://github.com/opencv/opencv/archive/$
     -D CMAKE_INSTALL_PREFIX=&quot;$SDKTARGETSYSROOT/usr&quot; \
     -D BUILD_LIST=core,imgproc -D BUILD_SHARED_LIBS=OFF -D OPENCV_GENERATE_PKGCONFIG=ON \
     ...</code></pre></div>
+<p>You don&#39;t need to change this. Read it to see what the build does.</p>
 <ul>
 <li>The SDK&#39;s compiler builds OpenCV for the camera&#39;s processor (<strong>cross-compiling</strong>), and the <strong>toolchain file</strong>, which comes with OpenCV, tells it which processor: <code>aarch64</code> or <code>armv7hf</code>.</li>
 <li><code>BUILD_LIST=core,imgproc</code> builds only the two parts the lessons use: the image type and image processing. All of OpenCV takes much longer to build and is much bigger.</li>
@@ -197,7 +199,7 @@ LDLIBS += $(shell pkg-config --static --libs opencv4) $(shell pkg-config --libs 
 <li>OpenCV&#39;s names start with <code>cv::</code>, such as <code>cv::Mat</code> and <code>cv::mean</code>.</li>
 <li><strong>Images free themselves.</strong> A <code>cv::Mat</code> releases its memory when it goes out of scope, at the closing <code>}</code> of its block. There&#39;s no <code>free()</code> to forget.</li>
 <li><code>cv::Scalar</code> holds up to four numbers, such as the blue, green and red of a color.</li>
-<li>C++ has its own <code>bool</code>, with <code>true</code> and <code>false</code>. The lessons use it, and <code>int</code> and <code>double</code>, like OpenCV does. They use GLib&#39;s types, such as <code>gchar</code> and <code>gboolean</code>, only where a GLib or ACAP function asks for them. The two booleans aren&#39;t the same: <code>gboolean</code> is a whole <code>int</code>, and C++&#39;s <code>bool</code> a single byte. So where axevent wants a pointer to a <code>gboolean</code>, in lesson 2, the app gives it one.</li>
+<li>C++ has its own <code>bool</code>, with <code>true</code> and <code>false</code>. The lessons use it, and <code>int</code> and <code>double</code>, like OpenCV does. They use GLib&#39;s types, such as <code>gchar</code> and <code>gboolean</code>, only where a GLib or ACAP function asks for them. The two booleans aren&#39;t the same: <code>gboolean</code> is a whole <code>int</code>, and C++&#39;s <code>bool</code> a single byte.</li>
 </ul>
 <p><strong>Which size.</strong> <code>choose_size()</code> asks VDO which frame sizes the camera offers, in NV12 and 16:9, and takes the smallest from 640x360. Asked for a size it doesn&#39;t offer, a camera may give a much bigger one, which takes longer to look at. The other lessons in this track do the same.</p>
 <h3 id="1-a-frame-as-an-opencv-image"><a class="anchor" href="#1-a-frame-as-an-opencv-image" aria-hidden="true">#</a>1. A frame as an OpenCV image</h3>
@@ -275,7 +277,7 @@ double edge_percent = 100.0 * cv::countNonZero(edges) / (width * height);</code>
 <details><summary>Hint</summary><p>Canny works on a gray image and writes white (255) where it finds an edge; cv::countNonZero() on the next line counts them.</p>
 </details></li>
 </ol>
-<!-- /exercise-steps --><p>TODO 1 is in the Makefile: until it&#39;s done, the build ends with <code>undefined&nbsp;reference</code> errors for OpenCV, such as <code>cv::Mat::~Mat()</code>. After that the app runs, but every line reads brightness 0, center #000000 and edges 0.0%: until TODOs 2 to 6, OpenCV gets empty images and measures nothing. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/tree/main/lessons/01-opencv/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
+<!-- /exercise-steps --><p>TODO 1 is in the Makefile. Until it&#39;s done, the build ends with <code>undefined&nbsp;reference</code> errors for OpenCV, such as <code>cv::Mat::~Mat()</code>. After that the app runs, but every line reads brightness 0, center #000000 and edges 0.0%. Until TODOs 2 to 6 are done, OpenCV gets empty images and measures nothing. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/tree/main/lessons/01-opencv/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>

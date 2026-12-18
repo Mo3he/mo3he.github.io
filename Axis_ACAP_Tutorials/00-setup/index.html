@@ -43,15 +43,15 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">ACAP Foundations</a>
-      <ol><li class="current"><a href="../00-setup/" aria-current="page"><span class="num">0</span>Set up your computer and camera</a><ol class="toc"><li><a href="#what-youll-do">What you&#39;ll do</a></li><li><a href="#1-install-docker-or-podman">1. Install Docker or Podman</a></li><li><a href="#2-get-the-tutorial-code">2. Get the tutorial code</a></li><li><a href="#3-tell-the-tools-where-your-camera-is">3. Tell the tools where your camera is</a></li><li><a href="#4-allow-your-own-apps-on-the-camera">4. Allow your own apps on the camera</a></li><li><a href="#what-you-should-have-now">What you should have now</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li></ol></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li><li><a href="../06-ai/"><span class="num">6</span>Code with an AI assistant</a></li></ol>
+      <ol><li class="current"><a href="../00-setup/" aria-current="page"><span class="num">0</span>Set up your computer and camera</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#1-install-docker-or-podman">1. Install Docker or Podman</a></li><li><a href="#2-get-the-tutorial-code">2. Get the tutorial code</a></li><li><a href="#3-tell-the-tools-where-your-camera-is">3. Tell the tools where your camera is</a></li><li><a href="#4-allow-your-own-apps-on-the-camera">4. Allow your own apps on the camera</a></li><li><a href="#what-you-should-have-now">What you should have now</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li></ol></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li><li><a href="../06-ai/"><span class="num">6</span>Code with an AI assistant</a></li></ol>
     </aside>
     <article class="prose">
-<h2 id="what-youll-do"><a class="anchor" href="#what-youll-do" aria-hidden="true">#</a>What you&#39;ll do</h2>
+<h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
 <ul>
-<li>Install a <strong>container runtime</strong> (Docker or Podman). The ACAP build tools run inside a container, so you don&#39;t install a compiler on your computer.</li>
-<li>Download the tutorial code.</li>
-<li>Run one command that proves your computer can reach the camera.</li>
-<li>Allow your own apps on the camera (and on AXIS OS 13, turn on Developer Mode).</li>
+<li>How to install a <strong>container runtime</strong> (Docker or Podman). The ACAP (Axis Camera Application Platform) build tools run inside a container, so you don&#39;t install a compiler on your computer.</li>
+<li>How to download the tutorial code.</li>
+<li>How to run one command that proves your computer can reach the camera.</li>
+<li>How to allow your own apps on the camera (and on AXIS OS 13, turn on Developer Mode).</li>
 </ul>
 <p>You do this once. Every later lesson reuses this setup.</p>
 <div class="callout note"><strong>Note</strong><p><strong>Why containers?</strong> Axis devices run Linux on ARM processors. To build programs for them you need a <em>cross compiler</em> and the right libraries. Axis ships all of that as a ready-made container image, the <strong>ACAP Native SDK</strong>. Docker or Podman runs that image for you, the same way on every operating system.</p>
@@ -235,7 +235,7 @@ Properties.EmbeddedDevelopment.EmbeddedDevelopment=yes</code></pre></div>
 <li><strong>Soc</strong>, the chip. The lessons need an ARTPEC-7, -8 or -9; cameras with an Ambarella CV25 or CV75 chip don&#39;t work with every lesson.</li>
 </ul>
 <h2 id="4-allow-your-own-apps-on-the-camera"><a class="anchor" href="#4-allow-your-own-apps-on-the-camera" aria-hidden="true">#</a>4. Allow your own apps on the camera</h2>
-<p>The Foundations lesson packages require <strong>AXIS OS 11.11 up to 13</strong>. They were tested on AXIS OS 11.11, 12.11 and 13.0. On AXIS OS 11, the overlays track uses the legacy version of each lesson.</p>
+<p>The Foundations lesson packages require <strong>AXIS OS 11.11 up to 13</strong>. On AXIS OS 11, the overlays track uses the legacy version of each lesson.</p>
 <p>Apps you build yourself are <strong>unsigned</strong>. Axis devices only accept them when you allow it, and how depends on the AXIS OS version: <code>Properties.Firmware.Version</code> in the <code>cam.sh&nbsp;info</code> output above (or <strong>System -&gt; About</strong> on the camera&#39;s web page).</p>
 <h3 id="axis-os-11-and-12-allow-unsigned-apps"><a class="anchor" href="#axis-os-11-and-12-allow-unsigned-apps" aria-hidden="true">#</a>AXIS OS 11 and 12: allow unsigned apps</h3>
 <ol>

@@ -50,7 +50,7 @@
 <ul>
 <li>How the <strong>Bounding Box API</strong> draws boxes on the live video, in step with it</li>
 <li>How to give the detector the <strong>whole</strong> picture, so its boxes line up with the video</li>
-<li>Why boxes belong in <code>bbox</code>, and text and graphics in Axoverlay 2</li>
+<li>What <code>bbox</code> is for, and why text and graphics stay in Axoverlay 2</li>
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p>The <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_CV/03-detect/">computer vision track</a> built a detector that logs what it finds. This app runs the same detector and draws a box around each object, on the video, many times a second. On ARTPEC-8 and ARTPEC-9 cameras the detector runs on the AI accelerator; on others, such as ARTPEC-7 or Ambarella CV25 and CV75 cameras, it runs on the main processor, much more slowly, so the boxes update less often.</p>
@@ -132,6 +132,7 @@
 <p>In the computer vision track, the detector asked for square 300x300 frames, so the camera cropped the middle of its wide view and the model never saw the edges. Boxes from that model are fractions of the square, not of the video.</p>
 <p>This app asks for small <strong>wide</strong> frames instead, 512x288, the same 16:9 shape as the video. larod then squeezes each frame into the model&#39;s 300x300 square. Objects look a little narrower to the model, but it sees everything, and its box coordinates are fractions of the whole picture: exactly what bbox wants.</p>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<p>Stop any other AI app first, such as <code>ov_clock</code>, <code>ov_values</code>, <code>ov_graphics</code> or the computer vision track&#39;s detector: they share the AI accelerator, and the boxes lag if two apps use it.</p>
 <p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/04-boxes
 ./build.sh
@@ -149,6 +150,7 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ov_boxes</code></pre></div>
 </div></div><p>The build downloads the detector model, as in the computer vision track.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<p>The app logs this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ov_boxes[558385]: Using larod device axis-a8-dlpu-tflite
 ov_boxes[558385]: Loading model (the first load on a camera can take a minute)
 ov_boxes[558385]: Model loaded in 3202 ms
@@ -189,7 +191,7 @@ bbox_commit(boxes, 0);
 bbox_destroy(boxes);</code></pre></div>
 <p>When the app stops, it removes its boxes, so none are left frozen on the video.</p>
 <h2 id="a-legacy-version-for-axis-os-11"><a class="anchor" href="#a-legacy-version-for-axis-os-11" aria-hidden="true">#</a>A legacy version, for AXIS OS 11</h2>
-<p>On AXIS OS 11.11 the camera has bbox, but apps can&#39;t use it: the app stops with <code>Could not start the Bounding Box API: Resource temporarily unavailable</code>. The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/04-boxes/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written for those cameras. It runs the same detector and draws the same boxes, with the older <strong>axoverlay</strong> API and Cairo, like the legacy versions of lessons 1 to 3. It needs an ARTPEC-7, -8 or -9 chip. We tested it on an ARTPEC-8 camera with AXIS OS 11.11, and with AXIS OS 12.11.</p>
+<p>On AXIS OS 11.11 the camera has bbox, but apps can&#39;t use it: the app stops with <code>Could not start the Bounding Box API: Resource temporarily unavailable</code>. The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/04-boxes/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written for those cameras. It runs the same detector and draws the same boxes, with the older <strong>axoverlay</strong> API and Cairo, like the legacy versions of lessons 1 to 3. It needs an ARTPEC-7, -8 or -9 chip.</p>
 <p>Build it in the <code>legacy</code> folder, then install and start it:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/04-boxes/legacy
 ./build.sh
@@ -201,17 +203,15 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Overlay_4_Bo
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ov_boxes&quot;</code></pre></div>
-</div></div><p>It has the same <code>appName</code>, so it replaces the bbox version on the camera. What changes in the code:</p>
+</div></div><p>It has the same <code>appName</code>, so it replaces the bbox version on the camera. What changes in the code (see <a href="../01-clock/#the-older-axoverlay-api">lesson 1&#39;s legacy section</a> for the API differences):</p>
 <ul>
-<li><strong>One overlay over the whole picture.</strong> The app creates it once with <code>axoverlay_create_overlay()</code>, sized for the camera&#39;s largest picture. The camera scales it to every stream.</li>
-<li><strong>Drawing is a callback.</strong> After each frame the app stores the boxes and calls <code>axoverlay_redraw()</code>. The camera then calls the app&#39;s render function, which draws an outline for each box with Cairo.</li>
-<li><strong>Draw in the overlay&#39;s size.</strong> axoverlay has already scaled the Cairo context to the stream, so the render function multiplies the box fractions by the overlay&#39;s own width and height, not the stream&#39;s.</li>
-<li><strong>GLib also drives the drawing.</strong> Both versions run <code>g_main_context_iteration()</code> after each frame, for the <code>MinConfidence</code> callback. axoverlay works through GLib too, so here the same call also lets it run the render function. The frame loop is the one from <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_CV/04-act/">computer vision lesson 4</a>.</li>
+<li><strong>One overlay over the whole picture.</strong> The app creates it once, sized for the camera&#39;s largest picture, and the camera scales it to every stream.</li>
+<li><strong>Drawing is a callback.</strong> After each frame the app stores the boxes and asks for a redraw. The camera then calls the app&#39;s render function, which draws an outline for each box with Cairo, using the overlay&#39;s own width and height.</li>
 <li><strong>The manifest</strong> asks for D-Bus access to <code>com.axis.Graphics2.*</code> and <code>com.axis.Overlay2.*</code>, as in the other legacy lessons.</li>
 </ul>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
-<li><strong>Labels.</strong> Add an Axoverlay 2 overlay per stream, as in lesson 1, that writes each object&#39;s name next to its box. bbox uses fractions of the picture; multiply by the overlay&#39;s width and height to get pixels. A full-picture overlay at 4K is about 33 MB per buffer, so keep it small: for example, a strip along the top with the names.</li>
+<li><strong>Labels (advanced).</strong> This one is harder than the others: it needs lesson 1&#39;s whole overlay setup plus bbox. Add an Axoverlay 2 overlay per stream, as in lesson 1, that writes each object&#39;s name next to its box. bbox uses fractions of the picture; multiply by the overlay&#39;s width and height to get pixels. A full-picture overlay at 4K is about 33 MB per buffer, so keep it small: for example, a strip along the top with the names.</li>
 <li><strong>Only people.</strong> Draw boxes only for <code>person</code>, and use <code>bbox_style_corners()</code> for a different look.</li>
 <li><strong>Thicker when sure.</strong> Draw objects above 80% with <code>bbox_thickness_thick()</code>.</li>
 <li><strong>Your own model.</strong> Swap in the YOLOv5 model and output parsing from <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_CV/05-train/">computer vision lesson 5</a>.</li>
@@ -230,7 +230,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>No boxes appear on the video, but the log shows people:
 &lt;paste the log lines&gt;</code></pre></div>
-<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot checked <code>bbox.h</code> as asked and added error checks to every bbox call. Our test camera only saw a plant, so it rightly drew nothing.</p>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot checked <code>bbox.h</code> as asked and added error checks to every bbox call. On our camera the only object in view was a plant, so it rightly drew nothing.</p>
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
@@ -238,7 +238,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 </details><details>
 <summary>The boxes are shifted or too narrow</summary><p>The frames and the video have different shapes. If your camera&#39;s video is 4:3, ask VDO for 4:3 frames, such as 512x384, so the model sees the same picture as the video.</p>
 </details><details>
-<summary>The boxes lag behind moving objects</summary><p>Each frame takes as long as the detector, about 110 ms on ARTPEC-8 and less on ARTPEC-9. Boxes are drawn when a result is ready, so they trail fast movement a little. A smaller model, or stopping other AI apps that share the accelerator, helps.</p>
+<summary>The boxes lag behind moving objects</summary><p>Each frame takes as long as the detector, about 110 ms in the log above. Boxes are drawn when a result is ready, so they trail fast movement a little. A smaller model, or stopping other AI apps that share the accelerator, helps.</p>
 </details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <p>Axis&#39;s own example code for the same thing, to compare with:</p>
 <ul>
@@ -246,7 +246,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/object-detection" target="_blank" rel="noopener"><code>object-detection</code></a>: the SSD MobileNet detector the boxes come from.</li>
 </ul>
 <h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
-<p>That&#39;s the Overlays track. The <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_IoT/">IoT track</a> sends what your apps see and measure to other systems, such as MQTT and Home Assistant, and the <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_CV/">computer vision track</a> goes deeper into the detector behind this lesson.</p>
+<p>That&#39;s the Overlays track. The <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_IoT/">IoT track</a> sends what your apps see to other systems, such as MQTT and Home Assistant.</p>
 
       <nav class="pager" aria-label="Lesson navigation">
         <a class="prev" href="../03-graphics/"><small>Previous</small>Graphics on the video</a>

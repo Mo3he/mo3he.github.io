@@ -51,7 +51,7 @@
 <li>How to compare a picture with a <strong>reference</strong>: the difference, a threshold, and a count</li>
 <li>How an app <strong>keeps a file</strong> on the camera, in its own folder</li>
 <li>How a page can tell an app to do something once, with a setting</li>
-<li>Why <strong>light</strong> is the hardest part of simple vision</li>
+<li>What makes <strong>light</strong> the hardest part of simple vision</li>
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p>Lesson 2 checked one color. Often you want to know something broader: does this area look as it normally does? Is the parking space empty, the emergency exit clear, the shelf full, the gate closed?</p>
@@ -144,7 +144,9 @@
 cd ~/acap/Axis_ACAP_Tutorial_OpenCV/lessons/04-change
 ./build.sh
 cam.sh install build/OpenCV_4_Change_1_0_3_aarch64.eap
-cam.sh start ocv_change</code></pre></div>
+cam.sh start ocv_change
+cam.sh logs ocv_change</code></pre></div>
+<p>The last command prints the app&#39;s log. The settings page shows the latest log lines too.</p>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=ocv_gauge&quot;
 cd ~/acap/Axis_ACAP_Tutorial_OpenCV/lessons/04-change
@@ -160,7 +162,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Saved this view as the reference
 0% of the area differs from the reference (event at 20%)
 0% of the area differs from the reference (event at 20%)</code></pre></div>
-<p>Now put something in the area, take something away, or switch off a lamp that lights it. On a phone or tablet, the panel is an easy test. Moving the needle from 5 to 8.5 changed only a little of the area:</p>
+<p>Now put something in the area, take something away, or switch off a lamp that lights it. If you show the panel on a phone or tablet, you can move the needle from 5 to 8.5 and see only a little of the area change:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>2% of the area differs from the reference (event at 20%)</code></pre></div>
 <p>Taking the gauge away (<strong>Stack light</strong> in the panel&#39;s controls) changed much more. After two seconds:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>41% of the area differs from the reference (event at 20%)
@@ -169,7 +171,7 @@ Event: the area changed
 <p>Not 100%: the area also covers some of the gray panel around the gauge, which stayed the same. And with the gauge back:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>0% of the area differs from the reference (event at 20%)
 Event: the area is back to normal</code></pre></div>
-<p>Restart the app: it says <code>Loaded&nbsp;the&nbsp;reference</code>, and carries on with the same reference.</p>
+<p>Restart the app (<code>cam.sh&nbsp;stop&nbsp;ocv_change</code>, then <code>cam.sh&nbsp;start&nbsp;ocv_change</code>): it says <code>Loaded&nbsp;the&nbsp;reference</code>, and carries on with the same reference.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_OpenCV/blob/main/lessons/04-change/app/main.cpp" target="_blank" rel="noopener"><code>app/main.cpp</code></a>.</p>
 <h3 id="1-smooth-then-compare"><a class="anchor" href="#1-smooth-then-compare" aria-hidden="true">#</a>1. Smooth, then compare</h3>
@@ -182,7 +184,7 @@ percent = 100 * cv::countNonZero(different) / (int)config.area.area();</code></p
 <ol>
 <li><strong><code>absdiff</code></strong>: for each pixel, how much brighter or darker it is than in the reference.</li>
 <li><strong><code>threshold</code></strong>: white where that&#39;s more than <code>PIXEL_DIFFERENCE</code> (30 of 255), black elsewhere. Small differences, from camera noise, don&#39;t count.</li>
-<li><strong><code>countNonZero</code></strong>: how many pixels are white, as a percentage of the area.</li>
+<li><strong><code>countNonZero</code></strong>: how many pixels are white, as a percentage of the area (<code>area()</code> is the number of pixels in the rectangle).</li>
 </ol>
 <p>Both pictures are blurred first, so single noisy pixels don&#39;t count either.</p>
 <h3 id="2-keep-the-reference-in-a-file"><a class="anchor" href="#2-keep-the-reference-in-a-file" aria-hidden="true">#</a>2. Keep the reference in a file</h3>
@@ -190,7 +192,7 @@ percent = 100 * cv::countNonZero(different) / (int)config.area.area();</code></p
     g_strdup_printf(LOCALDATA &quot;/reference-%u-%dx%d.gray&quot;, camera, width, height);
 ...
 g_file_set_contents(path, (const gchar*)reference.data, reference.total(), &amp;error)</code></pre></div>
-<p>Every app has its own folder on the camera, <code>localdata</code>, where it may keep files. The camera keeps it when the app is upgraded, and removes it with the app. The reference is the whole gray picture, one byte per pixel, saved as it is: 640x360 bytes on a camera that offers that size, 1920x1080 on the AXIS P1465-LE. So you can move the area later without a new reference.</p>
+<p>Every app has its own folder on the camera, <code>localdata</code>, where it may keep files. The camera keeps it when the app is upgraded, and removes it with the app. The reference is the whole gray picture, one byte per pixel, saved as it is: 640x360 bytes on a camera that offers that size, 1920x1080 on some cameras. So you can move the area later without a new reference.</p>
 <p>The file name has the camera view and the frame size in it, such as <code>reference-1-640x360.gray</code>: a reference of another view or size is no use. When you change <code>Camera</code>, the app looks for that view&#39;s own reference, or takes a new one. <code>g_file_set_contents()</code> from GLib writes the whole file in one go, and <code>g_file_get_contents()</code> reads it back.</p>
 <h3 id="3-do-this-once-with-a-setting"><a class="anchor" href="#3-do-this-once-with-a-setting" aria-hidden="true">#</a>3. &quot;Do this once&quot; with a setting</h3>
 <div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>if (config.new_reference || !have_reference) {

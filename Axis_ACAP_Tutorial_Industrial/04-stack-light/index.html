@@ -308,7 +308,7 @@ UA_Server_writeDataValue(app.server, node(app, name), dv);</code></pre></div>
 </details><details>
 <summary><code>Could not start the OPC UA server on port 4840</code></summary><p>Lesson 3&#39;s app, or another OPC UA server, already uses the port. Stop it with <code>cam.sh&nbsp;stop&nbsp;ind_opcua</code>, or set <code>Port</code> to another number. The app keeps running and starts the server at once.</p>
 </details><details>
-<summary><code>The picture has no color: is the camera in night mode?</code></summary><p>In the dark, the camera switches to black and white, with infrared. Then the lamps look much alike and their colors are gone, so the app marks every value <code>Uncertain</code>. On the test camera it said <code>off</code> while green was lit. Light the machine, or set the camera&#39;s day-night mode to day in its image settings.</p>
+<summary><code>The picture has no color: is the camera in night mode?</code></summary><p>In the dark, the camera switches to black and white, with infrared. Then the lamps look much alike and their colors are gone, so the app marks every value <code>Uncertain</code>. In night mode the app can say <code>off</code> while a lamp is lit. Light the machine, or set the camera&#39;s day-night mode to day in its image settings.</p>
 </details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <p>Axis&#39;s own example code for the parts, to compare with:</p>
 <ul>

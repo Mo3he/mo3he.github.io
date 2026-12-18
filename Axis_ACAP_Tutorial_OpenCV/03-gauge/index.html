@@ -48,10 +48,9 @@
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
 <ul>
-<li>How to find a <strong>needle</strong> in a picture: thresholds, and a ray search</li>
+<li>What a <strong>ray search</strong> is, and how to find a <strong>needle</strong> in a picture with thresholds and rays</li>
 <li>How to turn an <strong>angle</strong> into a value on a scale, such as 4.7 bar</li>
 <li>Why comparing a pixel with its <strong>surroundings</strong> works better than a fixed level</li>
-<li>How to test vision code with <strong>drawn pictures</strong>, without a camera</li>
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p>Factories, boiler rooms and pump stations are full of dial gauges: pressure, temperature, level. Many are never read, because someone has to walk there. A camera can read them all day.</p>
@@ -65,19 +64,19 @@
 </thead>
 <tbody><tr>
 <td><code>Center</code>, <code>Min</code>, <code>Max</code></td>
-<td>The three points, as x,y in percent of the picture</td>
+<td>The three points, as x,y in percent of the picture (defaults 50,50, 35,70 and 65,70)</td>
 </tr>
 <tr>
 <td><code>Clockwise</code></td>
-<td><code>yes</code> if the needle goes clockwise from the lowest to the highest mark</td>
+<td><code>yes</code> if the needle goes clockwise from the lowest to the highest mark (default <code>yes</code>)</td>
 </tr>
 <tr>
 <td><code>MinValue</code>, <code>MaxValue</code></td>
-<td>The values at the lowest and highest marks</td>
+<td>The values at the lowest and highest marks (defaults 0 and 100)</td>
 </tr>
 <tr>
 <td><code>AlarmAbove</code></td>
-<td>The event is on while the value is above this</td>
+<td>The event is on while the value is above this (default 80)</td>
 </tr>
 <tr>
 <td><code>Camera</code></td>
@@ -94,7 +93,9 @@
 cd ~/acap/Axis_ACAP_Tutorial_OpenCV/lessons/03-gauge
 ./build.sh
 cam.sh install build/OpenCV_3_Gauge_1_0_3_aarch64.eap
-cam.sh start ocv_gauge</code></pre></div>
+cam.sh start ocv_gauge
+cam.sh logs ocv_gauge</code></pre></div>
+<p>The last command prints the app&#39;s log. The settings page shows the latest log lines too.</p>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=ocv_color&quot;
 cd ~/acap/Axis_ACAP_Tutorial_OpenCV/lessons/03-gauge
@@ -202,7 +203,7 @@ cv::GaussianBlur(gray(box), gauge, cv::Size(5, 5), 0);</code></pre></div>
         if (... dark.at&lt;uchar&gt;(y, x)) {
             count++;</code></pre></div>
 <p>The app walks from the lowest mark to the highest, half a degree at a time. For each angle, it looks at 30 points on a <strong>ray</strong> from the center, and counts how many are dark. The needle is the ray that is dark nearly all the way.</p>
-<p>The ray runs from a quarter of the radius to about two thirds: outside the hub in the middle, which is dark in every direction, and inside the marks and numbers at the edge. If even the best ray is less than 70% dark, the app says it found no needle, instead of guessing.</p>
+<p>The ray runs from a quarter of the radius to 65% of the radius: outside the hub in the middle, which is dark in every direction, and inside the marks and numbers at the edge. If even the best ray is less than 70% dark, the app says it found no needle, instead of guessing.</p>
 <h3 id="4-from-an-angle-to-a-value"><a class="anchor" href="#4-from-an-angle-to-a-value" aria-hidden="true">#</a>4. From an angle to a value</h3>
 <div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>return CLAMP((first_best + last_best) / 2 / sweep, 0.0, 1.0);
 ...
@@ -235,7 +236,7 @@ value = config.min_value + fraction * (config.max_value - config.min_value);</co
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>No needle found (best ray 40% dark)</code></summary><p>Check the three points on the settings page: the center must be the needle&#39;s pivot. The gauge should fill at least a third of the picture&#39;s height; zoom in, or move the camera closer. A light needle on a dark dial isn&#39;t found: see <em>Try it yourself</em>.</p>
+<summary><code>No needle found (best ray 40% dark)</code></summary><p>Check the three points on the settings page, and that <code>Clockwise</code> matches the way the needle turns: the center must be the needle&#39;s pivot. The gauge should fill at least a third of the picture&#39;s height; zoom in, or move the camera closer. A light needle on a dark dial isn&#39;t found: see <em>Try it yourself</em>.</p>
 </details><details>
 <summary>The value is wrong, or jumps</summary><p>Check <code>Clockwise</code>, and that <code>Min</code> and <code>Max</code> are on the lowest and highest marks. Reflections on the glass can look like a second needle: light the gauge from the side, not from the camera&#39;s direction.</p>
 </details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>

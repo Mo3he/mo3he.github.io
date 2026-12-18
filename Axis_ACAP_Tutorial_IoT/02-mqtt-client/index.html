@@ -197,7 +197,7 @@ RUN curl -fsSL &quot;https://github.com/eclipse-paho/paho.mqtt.c/archive/refs/ta
         -D PAHO_BUILD_SAMPLES=FALSE -D PAHO_ENABLE_TESTING=FALSE &amp;&amp; \
     cmake --build paho-build -j &quot;$(nproc)&quot; &amp;&amp; \
     cmake --install paho-build</code></pre></div>
-<p>This is the important step. Your computer&#39;s processor is not the camera&#39;s, so the library must be <strong>cross-compiled</strong> with the SDK&#39;s compiler.</p>
+<p>This is the important step. What to take from it: the library must be built with the camera&#39;s compiler. Your computer&#39;s processor is not the camera&#39;s, so the library must be <strong>cross-compiled</strong> with the SDK&#39;s compiler.</p>
 <ul>
 <li><code>environment-setup*</code> sets <code>$CC</code> to that compiler, followed by the options it needs, such as <code>aarch64-linux-gnu-gcc -mcpu=cortex-a53 ... --sysroot=...</code>.</li>
 <li>CMake wants the compiler and its options apart: <code>${CC%-gcc*}-gcc</code> is everything up to <code>-gcc</code>, and <code>${CC#*-gcc}</code> everything after it. This is how Axis&#39;s own examples build libraries too.</li>
@@ -218,7 +218,12 @@ LDLIBS += $(PAHO)/lib/libpaho-mqtt3c.a -lpthread $(shell pkg-config --libs $(PKG
       ...
       cat &quot;$src/NOTICE&quot;; echo; cat &quot;$src/edl-v10&quot;; } &gt; LICENSE.full &amp;&amp; \
     mv LICENSE.full LICENSE</code></pre></div>
-<p>Paho is free to use, under the Eclipse Distribution License; its license must go along with it. The camera shows one license per app: the package&#39;s <code>LICENSE</code> file, under <strong>Apps -&gt; (app) -&gt; About</strong>. So the build adds a &quot;third-party software&quot; part to it, after your own license: Paho&#39;s version, where its source is, its notice and its license, read from the source that was built. Your <code>app/LICENSE</code> stays as it is.</p>
+<p>Paho is free to use, under the Eclipse Distribution License; its license must go along with it. The camera shows one license per app: the package&#39;s <code>LICENSE</code> file, under <strong>Apps -&gt; (app) -&gt; About</strong>. So the build adds a &quot;third-party software&quot; part to it, after your own license. It holds:</p>
+<ul>
+<li>Paho&#39;s version and where its source is.</li>
+<li>Paho&#39;s notice and its license, read from the source that was built.</li>
+</ul>
+<p>Your <code>app/LICENSE</code> stays as it is.</p>
 <p>To try these steps by hand, start a shell in the SDK image, as <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/01-hello/">Foundations lesson 1</a> shows, and run the commands after each <code>RUN</code> in order.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/blob/main/lessons/02-mqtt-client/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>.</p>

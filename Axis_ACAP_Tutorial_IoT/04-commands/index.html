@@ -193,7 +193,7 @@ camera1/set/alarm OFF
 camera1/alarm OFF</code></pre></div>
 <p>Each command (<code>set/...</code>), except <code>trigger</code>, is followed by the app&#39;s answer on the state topic. The new interval is kept: <code>cam.sh params iot_control</code> shows <code>IntervalSeconds=15</code>, also after a restart.</p>
 <h2 id="make-a-rule-show-the-alarm-on-the-video"><a class="anchor" href="#make-a-rule-show-the-alarm-on-the-video" aria-hidden="true">#</a>Make a rule: show the alarm on the video</h2>
-<p>The overlay text action fills in a text overlay that contains the <code>#D</code> code. If you didn&#39;t add one in Foundations lesson 3, go to <strong>Video -&gt; Overlays</strong>, add a <strong>Text</strong> overlay, and type <code>#D</code> in it.</p>
+<p>The overlay text action fills in a text overlay that contains the <code>#D</code> code (<code>#D</code> is the camera&#39;s date code; any text overlay that contains it works). If you didn&#39;t add one in Foundations lesson 3, go to <strong>Video -&gt; Overlays</strong>, add a <strong>Text</strong> overlay, and type <code>#D</code> in it.</p>
 <ol>
 <li>On the camera&#39;s web page, go to <strong>System -&gt; Events</strong> and open the <strong>Rules</strong> tab.</li>
 <li>Click <strong>Add a rule</strong> and name it <code>Home&nbsp;Assistant&nbsp;alarm</code>.</li>
@@ -201,7 +201,8 @@ camera1/alarm OFF</code></pre></div>
 <li>Under <strong>Action</strong>, pick <strong>Use overlay text while the rule is active</strong>. Choose the video channel and type <code>ALARM</code>.</li>
 <li>Click <strong>Save</strong>.</li>
 </ol>
-<p>Turn <strong>Alarm</strong> on in Home Assistant, and <code>ALARM</code> appears on the video until you turn it off. Any action works the same way: try <strong>Record video while the rule is active</strong>, or, on a camera with a status LED, <strong>Flash status LED while the rule is active</strong>. For <strong>Trigger</strong>, a stateless event, pick an action that runs once, such as <strong>Record video</strong> or <strong>Flash status LED</strong>.</p>
+<p>Turn <strong>Alarm</strong> on in Home Assistant, and <code>ALARM</code> appears on the video until you turn it off. Any action works the same way: try <strong>Record video while the rule is active</strong>, or, on a camera with a status LED, <strong>Flash status LED while the rule is active</strong>.</p>
+<p>For <strong>Trigger</strong>, a stateless event, pick an action that runs once, such as <strong>Record video</strong> or <strong>Flash status LED</strong>.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/blob/main/lessons/04-commands/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. It&#39;s lesson 3&#39;s app, with events from Foundations lesson 3, and three new parts.</p>
 <h3 id="1-controls-in-the-discovery-message"><a class="anchor" href="#1-controls-in-the-discovery-message" aria-hidden="true">#</a>1. Controls in the discovery message</h3>
@@ -217,7 +218,7 @@ camera1/alarm OFF</code></pre></div>
 <p>Lesson 3&#39;s message had one <code>state_topic</code> for every sensor. A control with its own <code>state_topic</code> uses that instead.</p>
 <h3 id="2-subscribe-and-hand-messages-to-the-main-loop"><a class="anchor" href="#2-subscribe-and-hand-messages-to-the-main-loop" aria-hidden="true">#</a>2. Subscribe, and hand messages to the main loop</h3>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>MQTTClient_subscribe(app.client, commands, 1);   // camera1/set/#, QoS 1</code></pre></div>
-<p><code>#</code> matches everything below <code>camera1/set/</code>, so one subscription covers all three controls, and any you add. The app subscribes each time it connects: with <code>cleansession</code>, the broker forgets subscriptions when a client disconnects.</p>
+<p><code>#</code> matches everything below <code>camera1/set/</code>, so one subscription covers all three controls, and any you add. The app subscribes each time it connects: with a clean session (the client&#39;s <code>cleansession</code> option), the broker forgets subscriptions when a client disconnects.</p>
 <p>Paho calls <code>message_arrived()</code> on its own thread, for every message:</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>static int message_arrived(void* context, char* topic, int length, MQTTClient_message* message) {
     ...
@@ -252,7 +253,7 @@ camera1/alarm OFF</code></pre></div>
 <ol>
 <li><strong>Check the values.</strong> Send <code>camera1/set/interval</code> a word instead of a number with <code>mosquitto_pub</code>. What happens? Make the app ignore values that aren&#39;t numbers.</li>
 <li><strong>A light.</strong> Add a second switch, <strong>Light</strong>, with its own event, and a rule with the action <strong>Use lights while the rule is active</strong>, on a camera with IR or white light.</li>
-<li><strong>The camera&#39;s own subscriptions.</strong> Under <strong>System -&gt; MQTT -&gt; MQTT subscriptions</strong>, the camera can also turn MQTT messages into events, without an app. Compare it with this lesson: when is an app worth it?</li>
+<li><strong>The camera&#39;s own subscriptions.</strong> In <strong>System -&gt; MQTT</strong>, open the <strong>MQTT subscriptions</strong> tab. The camera can also turn MQTT messages into events, without an app. Compare it with this lesson: when is an app worth it?</li>
 <li><strong>Remember the alarm.</strong> The alarm is off after a restart. Keep it in a setting, like the interval, so it survives.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>

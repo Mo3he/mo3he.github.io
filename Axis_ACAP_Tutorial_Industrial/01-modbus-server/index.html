@@ -172,7 +172,7 @@
 </figure>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>This track builds on the <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/">ACAP Foundations</a>: do lessons 0 to 3 there first. They set up Docker or Podman, <code>camera.env</code> and <code>cam.sh</code>, and teach settings and events.</p>
-<p>Open a terminal and load your camera settings, so <code>cam.sh</code> works:</p>
+<p>Open a terminal and load <code>camera.env</code>, which holds your camera&#39;s address and login, so <code>cam.sh</code> works:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code></pre></div>
 <p>Then get this track&#39;s code next to the Foundations, in <code>~/acap</code>, and build the lesson:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap
@@ -213,7 +213,7 @@ ind_modbus[432648]: TooHotAbove set to 70 °C by 192.168.1.1
 ind_modbus[432648]: Too hot is now OFF (52.0 °C)
 ind_modbus[432648]: 192.168.1.1 disconnected</code></pre></div>
 <p>The address is your computer&#39;s, as the camera sees it. The limit also shows on the app&#39;s settings page, under <strong>Apps</strong>, because a write from Modbus <em>is</em> the setting. To use the event, make a rule as in <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>, with <strong>Industrial 1 Modbus server: Too hot</strong> as its condition.</p>
-<p>Cameras without a chip temperature sensor, such as the AXIS M3098-LV and the AXIS D6310, read 0 °C, so they&#39;re never too hot.</p>
+<p>Devices without a chip temperature sensor read 0 °C, so they&#39;re never too hot.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>The app is <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/01-modbus-server/app/main.cpp" target="_blank" rel="noopener"><code>app/main.cpp</code></a>, in C++17. It uses GLib and the ACAP libraries the same way the C lessons do, and a few C++ tools where they make the code shorter: a small class with a lock, and <code>std::vector</code> for the bytes.</p>
 <h3 id="1-a-request-on-the-wire"><a class="anchor" href="#1-a-request-on-the-wire" aria-hidden="true">#</a>1. A request on the wire</h3>
@@ -380,7 +380,7 @@ g_idle_add(save_too_hot_above, new std::pair&lt;App*, std::string&gt;(&amp;app, 
 <details>
 <summary><code>Could not connect to ... Is the app running, and is the port right?</code></summary><p>Check that the app runs (<code>cam.sh&nbsp;list</code> shows it as running) and that its log says <code>Modbus TCP server on port 1502</code>. If you changed <code>Port</code>, give <code>plant.sh</code> the new one: <code>tools/plant.sh&nbsp;read&nbsp;1503</code>. A firewall between your computer and the camera can also block the port.</p>
 </details><details>
-<summary><code>Could not listen on port 1502</code></summary><p>The rest of the line says why. <code>Address&nbsp;already&nbsp;in&nbsp;use</code> means something else on the device already uses the port: another app, or the device itself. On our AXIS D6310 Air Quality Sensor, port 1502 was taken. The app keeps running without a server; set <code>Port</code> to another number, from 1024 up, such as 1503, and it starts listening at once.</p>
+<summary><code>Could not listen on port 1502</code></summary><p>The rest of the line says why. <code>Address&nbsp;already&nbsp;in&nbsp;use</code> means something else on the device already uses the port: another app, or the device itself. On some Axis devices, port 1502 is already taken. The app keeps running without a server; set <code>Port</code> to another number, from 1024 up, such as 1503, and it starts listening at once.</p>
 </details><details>
 <summary>A Modbus tool says "illegal data address"</summary><p>The tool probably numbers registers from 1. Ask for register 1 (or 30001) to get the app&#39;s input register 0, or switch the tool to addresses from 0.</p>
 </details><details>

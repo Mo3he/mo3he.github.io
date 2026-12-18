@@ -43,7 +43,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">IoT</a>
-      <ol><li class="current"><a href="../01-events-mqtt/" aria-current="page"><span class="num">1</span>Events over MQTT</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#1-run-a-broker-on-your-computer">1. Run a broker on your computer</a></li><li><a href="#2-build-install-and-run-the-app">2. Build, install and run the app</a></li><li><a href="#3-connect-the-camera-to-the-broker">3. Connect the camera to the broker</a></li><li><a href="#4-publish-the-apps-events">4. Publish the app&#39;s events</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-mqtt-client/"><span class="num">2</span>Your own MQTT client</a></li><li><a href="../03-home-assistant/"><span class="num">3</span>Home Assistant</a></li><li><a href="../04-commands/"><span class="num">4</span>Commands from Home Assistant</a></li><li><a href="../05-rest-api/"><span class="num">5</span>REST API and live dashboard</a></li></ol>
+      <ol><li class="current"><a href="../01-events-mqtt/" aria-current="page"><span class="num">1</span>Events over MQTT</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#run-a-broker-on-your-computer">Run a broker on your computer</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#connect-the-camera-to-the-broker">Connect the camera to the broker</a></li><li><a href="#publish-the-apps-events">Publish the app&#39;s events</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-mqtt-client/"><span class="num">2</span>Your own MQTT client</a></li><li><a href="../03-home-assistant/"><span class="num">3</span>Home Assistant</a></li><li><a href="../04-commands/"><span class="num">4</span>Commands from Home Assistant</a></li><li><a href="../05-rest-api/"><span class="num">5</span>REST API and live dashboard</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -112,7 +112,7 @@
   <text class="s page-text" x="670" y="142" text-anchor="middle">3. pass on</text>
 </svg>
 </figure>
-<h2 id="1-run-a-broker-on-your-computer"><a class="anchor" href="#1-run-a-broker-on-your-computer" aria-hidden="true">#</a>1. Run a broker on your computer</h2>
+<h2 id="run-a-broker-on-your-computer"><a class="anchor" href="#run-a-broker-on-your-computer" aria-hidden="true">#</a>Run a broker on your computer</h2>
 <p><a href="https://mosquitto.org/" target="_blank" rel="noopener">Mosquitto</a> is a small, free MQTT broker. Run it in a container, with a login, so only clients with the password can connect. Make a folder for its settings first:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>mkdir -p ~/acap/mqtt
 cd ~/acap/mqtt
@@ -150,7 +150,7 @@ docker run -d --name mosquitto -p 1883:1883 \
 <li><strong>Linux:</strong> <code>hostname&nbsp;-I</code>, the first address</li>
 </ul>
 <p>The examples use <code>192.168.1.20</code>; use yours.</p>
-<h2 id="2-build-install-and-run-the-app"><a class="anchor" href="#2-build-install-and-run-the-app" aria-hidden="true">#</a>2. Build, install and run the app</h2>
+<h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>In your first terminal, load your camera settings, get this track&#39;s code next to the Foundations in <code>~/acap</code>, and build the lesson:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code></pre></div>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap
@@ -170,11 +170,12 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=iot_events&quot;
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i iot_events</code></pre></div>
-</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>iot_events[3468989]: Settings: IntervalSeconds=10 HotTemperature=70
+</div></div><p>The app logs this:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>iot_events[3468989]: Settings: IntervalSeconds=10 HotTemperature=70
 iot_events[3468989]: Reading: temperature 52.0 °C, CPU load 2.42, memory 87 %
 iot_events[3468989]: Reading: temperature 53.0 °C, CPU load 2.64, memory 87 %</code></pre></div>
-<p>The app is sending events. Next, tell the camera to publish them.</p>
-<h2 id="3-connect-the-camera-to-the-broker"><a class="anchor" href="#3-connect-the-camera-to-the-broker" aria-hidden="true">#</a>3. Connect the camera to the broker</h2>
+<p>The first line shows the two settings the app started with. Each <code>Reading</code> line is one event, sent every <code>IntervalSeconds</code>, with the temperature, CPU load and memory use as its data. The app is sending events. Next, tell the camera to publish them.</p>
+<h2 id="connect-the-camera-to-the-broker"><a class="anchor" href="#connect-the-camera-to-the-broker" aria-hidden="true">#</a>Connect the camera to the broker</h2>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="web-interface" aria-selected="true">Web interface</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="web-interface"><ol>
 <li>Open the camera&#39;s web page and go to <strong>System -&gt; MQTT</strong>.</li>
 <li>Under <strong>Broker</strong>, set <strong>Host</strong> to your computer&#39;s address, <strong>Protocol</strong> to <strong>MQTT over TCP</strong>, <strong>Port</strong> to <code>1883</code>, <strong>Username</strong> to <code>camera</code>, <strong>Password</strong> to <code>camera-pass</code>, and <strong>Client ID</strong> to a name for the camera, such as <code>my-camera</code>.</li>
@@ -193,7 +194,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -H &#39;Content-Type: applicat
   &quot;http://$CAM/axis-cgi/mqtt/client.cgi&quot; \
   -d &#39;{&quot;apiVersion&quot;:&quot;1.0&quot;,&quot;method&quot;:&quot;getClientStatus&quot;}&#39;</code></pre></div>
 <p><code>configureClient</code> saves the settings, <code>activateClient</code> connects, and <code>getClientStatus</code> should say <code>&quot;connectionStatus&quot;: &quot;connected&quot;</code>. The MQTT client API takes JSON instead of URL parameters. <code>configureClient</code> refuses a request without <code>clientId</code> or <code>cleanSession</code>; the other fields shown are the ones this lesson sets.</p>
-</div></div><h2 id="4-publish-the-apps-events"><a class="anchor" href="#4-publish-the-apps-events" aria-hidden="true">#</a>4. Publish the app&#39;s events</h2>
+</div></div><h2 id="publish-the-apps-events"><a class="anchor" href="#publish-the-apps-events" aria-hidden="true">#</a>Publish the app&#39;s events</h2>
 <p>The client is connected, but publishes nothing until you choose which events to send. Each choice is a <strong>condition</strong>.</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="web-interface" aria-selected="true">Web interface</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="web-interface"><ol>
 <li>Still under <strong>System -&gt; MQTT</strong>, open the <strong>MQTT publication</strong> tab, and click <strong>Add condition</strong>.</li>
@@ -214,7 +215,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -H &#39;Content-Type: applicat
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>axis/ACCC8E012345/event/tns:axis/CameraApplicationPlatform/iot_events/Hot {&quot;topic&quot;:&quot;axis:CameraApplicationPlatform/iot_events/Hot&quot;,&quot;timestamp&quot;:1796231037127,&quot;message&quot;:{&quot;source&quot;:{},&quot;key&quot;:{},&quot;data&quot;:{&quot;active&quot;:&quot;0&quot;}}}
 axis/ACCC8E012345/event/tns:axis/CameraApplicationPlatform/iot_events/Reading {&quot;topic&quot;:&quot;axis:CameraApplicationPlatform/iot_events/Reading&quot;,&quot;timestamp&quot;:1796231107135,&quot;message&quot;:{&quot;source&quot;:{},&quot;key&quot;:{},&quot;data&quot;:{&quot;Temperature&quot;:&quot;53.000000&quot;,&quot;CpuLoad&quot;:&quot;1.400000&quot;,&quot;Memory&quot;:&quot;86&quot;}}}
 axis/ACCC8E012345/event/tns:axis/CameraApplicationPlatform/iot_events/Reading {&quot;topic&quot;:&quot;axis:CameraApplicationPlatform/iot_events/Reading&quot;,&quot;timestamp&quot;:1796231117135,&quot;message&quot;:{&quot;source&quot;:{},&quot;key&quot;:{},&quot;data&quot;:{&quot;Temperature&quot;:&quot;52.000000&quot;,&quot;CpuLoad&quot;:&quot;1.330000&quot;,&quot;Memory&quot;:&quot;86&quot;}}}</code></pre></div>
-<p><code>ACCC8E012345</code> stands for your camera&#39;s serial number. Each line is a <strong>topic</strong>, then the <strong>message</strong>, in JSON.</p>
+<p><code>ACCC8E012345</code> stands for your camera&#39;s network (MAC) address. Each line is a <strong>topic</strong>, then the <strong>message</strong>, in JSON.</p>
 <p>The <strong>topic</strong> is made of:</p>
 <table>
 <thead>
@@ -225,7 +226,7 @@ axis/ACCC8E012345/event/tns:axis/CameraApplicationPlatform/iot_events/Reading {&
 </thead>
 <tbody><tr>
 <td><code>axis/ACCC8E012345</code></td>
-<td>The camera&#39;s <strong>device topic prefix</strong>: <code>axis/</code> and its serial number, so messages from several cameras don&#39;t mix</td>
+<td>The camera&#39;s <strong>device topic prefix</strong>: <code>axis/</code> and its network (MAC) address, so messages from several cameras don&#39;t mix</td>
 </tr>
 <tr>
 <td><code>event</code></td>

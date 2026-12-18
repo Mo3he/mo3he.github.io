@@ -147,7 +147,7 @@ ind_alarms[1084507]: Address 1: Live stream accessed (state and count)
 ind_alarms[1084507]: Address 2: Camera tampering (count only, channel 1)
 ind_alarms[1084507]: Modbus TCP server on port 1502
 ind_alarms[1084507]: Live stream accessed is on: count 0</code></pre></div>
-<p>A <strong>virtual input</strong> is an input with no wire: you switch it over the camera&#39;s API, which makes it the easiest event to try. <strong>Live stream accessed</strong> is on while something watches the camera&#39;s video; on the test camera, something was. <strong>Camera tampering</strong> happens when the view is blocked, covered or turned.</p>
+<p>A <strong>virtual input</strong> is an input with no wire: you switch it over the camera&#39;s API, which makes it the easiest event to try. <strong>Live stream accessed</strong> is on while something watches the camera&#39;s video; if something does, its count rises and its state is 1. <strong>Camera tampering</strong> happens when the view is blocked, covered or turned.</p>
 <h2 id="read-it-like-a-plc"><a class="anchor" href="#read-it-like-a-plc" aria-hidden="true">#</a>Read it like a PLC</h2>
 <p><code>tools/plant.sh&nbsp;alarms</code> polls the camera twice a second, as a PLC would, and prints what changed:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Industrial
@@ -155,7 +155,7 @@ tools/plant.sh alarms</code></pre></div>
 <p>In another terminal (load <code>camera.env</code> there too), switch virtual input 1 on and off, twice:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/virtualinput/activate.cgi?schemaversion=1&amp;port=1&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/virtualinput/deactivate.cgi?schemaversion=1&amp;port=1&quot;</code></pre></div>
-<p>Then cover the camera&#39;s lens with your hand, or make its picture dark, for half a minute. On the test camera, the track&#39;s <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_Industrial/panel/">control panel</a> went dark in front of it:</p>
+<p>Then cover the camera&#39;s lens with your hand, or make its picture dark, for half a minute. On our camera, the track&#39;s <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_Industrial/panel/">control panel</a> went dark in front of it:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The camera serves 3 events, at addresses 0 to 2.
 13:03:36  address 0: state 0, count 0
 13:03:36  address 1: state 1, count 0
@@ -165,14 +165,14 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/vir
 13:03:45  address 0: state 1, count 2
 13:03:48  address 0: state 0, count 2
 13:04:12  address 2: state 0, count 1</code></pre></div>
-<p>Address 0 follows the virtual input, and counts each time it turns on. Address 2 is tampering: it has no state, so its discrete input stays 0, but its count went up. The camera waited 21 seconds of a dark picture before it called it tampering: its own minimum, 20 seconds on the test camera (the setting <code>Tampering.T0.MinDuration</code>). The app logs the same:</p>
+<p>Address 0 follows the virtual input, and counts each time it turns on. Address 2 is tampering: it has no state, so its discrete input stays 0, but its count went up. The camera waits for a minimum time of dark picture before it reports tampering, about 20 seconds on ours. The app logs the same:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_alarms[1084507]: 192.168.1.1 connected
 ind_alarms[1084507]: Virtual input 1 (port 1) is on: count 1
 ind_alarms[1084507]: Virtual input 1 (port 1) is off: count 1
 ind_alarms[1084507]: Virtual input 1 (port 1) is on: count 2
 ind_alarms[1084507]: Virtual input 1 (port 1) is off: count 2
 ind_alarms[1084507]: Camera tampering (channel 1) happened: count 1</code></pre></div>
-<p>Tampering needs the camera&#39;s tampering detection, with dark images counted for a covered lens: on the test camera, the setting <code>Tampering.T0.DarkDetectionEnabled</code> is <code>yes</code>. See your camera&#39;s user manual for where it is in the web page.</p>
+<p>Tampering needs the camera&#39;s tampering detection to count a dark picture as a covered lens. Find it in your device&#39;s tampering settings.</p>
 <h2 id="choose-your-own-events"><a class="anchor" href="#choose-your-own-events" aria-hidden="true">#</a>Choose your own events</h2>
 <p>Open the app&#39;s settings page: in the camera&#39;s web page, go to <strong>Apps</strong>, and click <strong>Open</strong> on <strong>Industrial 6 Alarms</strong>. Or go straight to <code>http://&lt;camera address&gt;/local/ind_alarms/index.html</code>.</p>
 <figure><img src="images/page.webp?v=2ec1399b6c" alt="The settings page. Under Choose an event: the event Device / Input ports / Digital input port, its Port 1 (0), and the name Digital input port, Port 1, with a note that the event has a state, and an Add button. Under The chosen events: a table of addresses 0 Virtual input 1, 1 Live stream accessed and 2 Camera tampering, with what each serves and Up, Down and Remove buttons, and a Save button. Below, the app&#39;s latest log lines." loading="lazy"></figure>
@@ -190,7 +190,7 @@ ind_alarms[1084507]: Camera tampering (channel 1) happened: count 1</code></pre>
 <div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ax_event_key_value_set_add_key_value(set, key, nullptr, &amp;number, AX_VALUE_TYPE_INT, nullptr);
 ...
 ax_event_handler_subscribe(app.events, set, &amp;alarm.subscription, on_event, &amp;app, &amp;error);</code></pre></div>
-<p>A new <code>Events</code> setting ends the old subscriptions first. <code>ax_event_handler_unsubscribe()</code> waits for the main loop, so called on the main loop it blocks the app, for 2 seconds per subscription on our test cameras. <code>unsubscribe()</code> uses <code>ax_event_handler_unsubscribe_and_notify()</code> instead, which returns at once and calls <code>on_unsubscribed()</code> when it&#39;s done. AXIS OS 11.11 doesn&#39;t have that function, so there the old one runs in a short thread of its own. The line <code>#pragma&nbsp;weak</code> lets the app start without the function, and check for it.</p>
+<p>A new <code>Events</code> setting ends the old subscriptions first. <code>ax_event_handler_unsubscribe()</code> waits for the main loop, so called on the main loop it blocks the app, for about 2 seconds per subscription on our camera. <code>unsubscribe()</code> uses <code>ax_event_handler_unsubscribe_and_notify()</code> instead, which returns at once and calls <code>on_unsubscribed()</code> when it&#39;s done. AXIS OS 11.11 doesn&#39;t have that function, so there the old one runs in a short thread of its own. The line <code>#pragma&nbsp;weak</code> lets the app start without the function, and check for it.</p>
 <p>An event from an old subscription can still arrive after the change. So <code>on_event()</code> looks up its alarm by the subscription&#39;s number, and skips an event that has none.</p>
 <h3 id="4-state-and-count"><a class="anchor" href="#4-state-and-count" aria-hidden="true">#</a>4. State and count</h3>
 <p><code>on_event()</code> runs on the main loop for each event that arrives. An event without a state is counted. An event with one is counted when it turns on. Two details make the numbers right:</p>
@@ -229,7 +229,7 @@ ax_event_handler_subscribe(app.events, set, &amp;alarm.subscription, on_event, &
 <details>
 <summary><code>Could not listen on port 1502</code></summary><p>Lesson 1&#39;s app, or something else on the device, already uses the port. Stop it with <code>cam.sh&nbsp;stop&nbsp;ind_modbus</code>, or set <code>Port</code> to another number. The app keeps running and listens on the new port at once.</p>
 </details><details>
-<summary>An event never changes</summary><p>Check the event happens at all: make a rule in the camera&#39;s web page with the same event, and an action you can see, such as sending a notification. If the rule fires and the app doesn&#39;t, check the source: a camera can number its ports from 0, as the test camera does for its digital input. Choose the source from the list, not by hand.</p>
+<summary>An event never changes</summary><p>Check the event happens at all: make a rule in the camera&#39;s web page with the same event, and an action you can see, such as sending a notification. If the rule fires and the app doesn&#39;t, check the source: a device can number its ports from 0. Choose the source from the list, not by hand.</p>
 </details><details>
 <summary><code>Skipping '...': not name|topic|source|state</code></summary><p>The <code>Events</code> setting has an entry with a bad topic or source. Choose the events on the settings page, which writes them correctly, or fix the entry by hand.</p>
 </details><details>

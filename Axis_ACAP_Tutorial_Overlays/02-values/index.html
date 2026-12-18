@@ -163,7 +163,7 @@
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop ov_clock</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=ov_clock&quot;</code></pre></div>
-</div></div><p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
+</div></div><p>If you opened a new terminal, load <code>camera.env</code> first (<code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code>). Then move to this lesson&#39;s folder, and build, install and start the app:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/02-values
 ./build.sh
 cam.sh install build/Overlay_2_Values_1_1_2_aarch64.eap
@@ -178,6 +178,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ov_values</code></pre></div>
 </div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<p>The app logs this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ov_values[3353198]: Settings: Title=&#39;Camera&#39; Position=bottomLeft TextColor=#ffffff BackgroundOpacity=60
 ov_values[3353198]: Values: Temperature 52.0 °C, CPU load 2.04, Memory 84 %, Uptime 4d 07:37
 ov_values[3353198]: Stream 2076 (3840x2160): panel is 921x475</code></pre></div>
@@ -190,11 +191,9 @@ cam.sh set ov_values Title &#39;Test room&#39;</code></pre></div>
   --data-urlencode &#39;root.ov_values.TextColor=#ffcc00&#39; \
   --data-urlencode &#39;root.ov_values.Title=Test room&#39;</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="web-page" hidden><p>Go to <strong>Apps</strong>, open the menu of <strong>Overlay 2 Values</strong> and choose <strong>Settings</strong>. <code>Position</code> is a list, because the manifest says it&#39;s an <code>enum</code>.</p>
-</div></div><div class="callout note"><strong>Note</strong><p>The camera tells the app when a setting changes. Right after the app starts, the first change can take up to a minute to show; after that, changes show within a few seconds.</p>
+</div></div><div class="callout note"><strong>Note</strong><p>The camera tells the app when a setting changes. Right after the app starts, the first change can take up to a minute to show; after that, changes show within a few seconds. If nothing moves, wait a little and look for a new <code>Settings:</code> line in the log. It shows the app has the new values. The camera&#39;s own date and time are in the top-left corner by default, and overlays from different apps stack, so pick a free corner.</p>
 </div>
 <p>The panel moves to the top-right corner, in yellow, as soon as the change arrives.</p>
-<div class="callout note"><strong>Note</strong><p>The camera&#39;s own date and time are in the top-left corner by default. Overlays from different apps stack, so pick a free corner.</p>
-</div>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/blob/main/lessons/02-values/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. The overlay itself is set up exactly as in lesson 1.</p>
 <h3 id="1-a-setting-with-a-fixed-list-of-choices"><a class="anchor" href="#1-a-setting-with-a-fixed-list-of-choices" aria-hidden="true">#</a>1. A setting with a fixed list of choices</h3>
@@ -214,7 +213,7 @@ set_corner(props, moved);                       // a new position and anchor poi
 axo_adjust_overlay(overlay-&gt;id, props, &amp;error); // for each stream&#39;s overlay
 ...
 update_all();                                   // redraw with the new colors</code></pre></div>
-<p><code>axo_adjust_overlay()</code> changes an overlay&#39;s properties without creating it again, and without redrawing it. A blank <code>axo_props</code> object means &quot;change nothing&quot;; the app only sets the position and anchor point. The four corners are a small table in the code:</p>
+<p><code>axo_adjust_overlay()</code> changes an overlay&#39;s properties without creating it again, and without redrawing it. An <code>axo_props</code> object holds overlay properties (position, size, format and so on), as in lesson 1. A blank one means &quot;change nothing&quot;; the app only sets the position and anchor point. The four corners are a small table in the code:</p>
 <table>
 <thead>
 <tr>
@@ -257,7 +256,7 @@ cairo_show_text(cr, app.values[i]);            // value, right-aligned</code></p
 <p><code>cairo_text_extents()</code> measures text before drawing it. <code>x_advance</code> is how far the text reaches, so starting it that far from the right edge lines all the values up on the right.</p>
 <h2 id="the-older-axoverlay-api"><a class="anchor" href="#the-older-axoverlay-api" aria-hidden="true">#</a>The older axoverlay API</h2>
 <p>The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/02-values/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written with the deprecated <strong>axoverlay</strong> API, for comparison with code you may meet elsewhere. Build it with <code>./build.sh</code> in that folder; it builds <code>build/Overlay_2_Values_legacy_1_0_2_aarch64.eap</code>. Install and start it the same way as <a href="../01-clock/#the-older-axoverlay-api">lesson 1&#39;s legacy clock</a>, with <code>ov_values</code> as the app name; lesson 1 also explains the differences.</p>
-<p><strong>On AXIS OS 11, use this version:</strong> AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with <code>undefined symbol: axo_get_aligned_size</code>. The legacy version works there; we tested it on an ARTPEC-8 camera with AXIS OS 11.11.</p>
+<p><strong>On AXIS OS 11, use this version:</strong> AXIS OS 11.11 has an older Axoverlay 2 that lacks functions these lessons use, so the Axoverlay 2 app stops with <code>undefined symbol: axo_get_aligned_size</code>. The legacy version works there.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>A fifth reading.</strong> Add the number of running processes (the fourth field of <code>/proc/loadavg</code>, such as <code>3/180</code>).</li>

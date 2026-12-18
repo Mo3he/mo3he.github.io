@@ -166,7 +166,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -X POST --data &#39;Saved from
 <h3 id="the-page"><a class="anchor" href="#the-page" aria-hidden="true">#</a>The page</h3>
 <p><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/04-web-ui/app/html/index.html" target="_blank" rel="noopener"><code>app/html/index.html</code></a> is plain HTML and JavaScript, with no framework. The important detail is that it uses <strong>relative</strong> URLs:</p>
 <div class="code"><span class="lang">js</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>const response = await fetch(&quot;api/&quot; + path, options);</code></pre></div>
-<p>The page lives at <code>/local/tut_webui/index.html</code>, so <code>api/status</code> resolves to <code>/local/tut_webui/api/status</code>, which the camera forwards to the app. The browser already has the login session, so <code>fetch</code> needs no credentials.</p>
+<p>The page lives at <code>/local/tut_webui/index.html</code>, so <code>api/status</code> resolves to <code>/local/tut_webui/api/status</code>, which the camera forwards to the app. The browser already has the login session, so <code>fetch</code> needs no credentials. <code>fetch</code> returns a promise (a value that arrives later), and <code>await</code> waits for it.</p>
 <h3 id="the-server"><a class="anchor" href="#the-server" aria-hidden="true">#</a>The server</h3>
 <p><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/04-web-ui/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a> uses GLib&#39;s <code>GSocketService</code>, which plugs into the same main loop as the timers and callbacks from lesson 2:</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>GSocketService* service = g_socket_service_new();
@@ -228,7 +228,7 @@ g_socket_service_start(service);</code></pre></div>
 <p><strong>Check its work</strong> before you keep it:</p>
 <ul>
 <li>The page calls <code>api/reset</code>, without a leading slash. Behind the camera&#39;s reverse proxy, <code>/api/reset</code> would go to the camera&#39;s own web server, not to your app.</li>
-<li>Only <code>POST</code> resets the counter. In our test a <code>GET</code> of <code>api/reset</code> answered 404, as it should.</li>
+<li>Only <code>POST</code> resets the counter. A <code>GET</code> of <code>api/reset</code> should answer 404.</li>
 </ul>
 <p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The Reset button does nothing. The browser&#39;s developer tools (F12 -&gt; Network) show this request and answer:

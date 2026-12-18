@@ -117,8 +117,10 @@
   <text class="s api-text" x="610" y="70" text-anchor="middle">2. VAPIX: set the output</text>
 </svg>
 </figure>
-<div class="callout tip"><strong>Tip</strong><p>The camera can do the simple cases without any code: in <strong>System -&gt; Events -&gt; Rules</strong>, a rule with the condition <strong>I/O -&gt; Digital input is active</strong> and the action <strong>Toggle I/O while the rule is active</strong> is the <code>follow</code> mode. An app is worth it when the logic gets more interesting: only at night, only after the door has been open for a minute, only when the camera&#39;s analytics also see a person, or with a count kept between events. That&#39;s what the <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/builder/">solution builder</a> starts from: an input or an analytics result on one side, an output on the other, and your logic in between.</p>
+<div class="callout tip"><strong>Tip</strong><p>The camera can do the simple cases without any code: in <strong>System -&gt; Events -&gt; Rules</strong>, a rule with the condition <strong>I/O -&gt; Digital input is active</strong> and the action <strong>Toggle I/O while the rule is active</strong> is the <code>follow</code> mode.</p>
+<p>An app is worth it when the logic gets more interesting: only at night, only after the door has been open for a minute, only when the camera&#39;s analytics also see a person, or with a count kept between events.</p>
 </div>
+<p>The <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/builder/">solution builder</a> starts from the same shape: an input or an analytics result on one side, an output on the other, and your logic in between.</p>
 <p>The settings:</p>
 <table>
 <thead>
@@ -151,6 +153,7 @@
 </tbody></table>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>Set up the input as in <a href="../01-read-input/">lesson 1</a> and the output as in <a href="../02-drive-output/">lesson 2</a>, and stop lesson 2&#39;s app if it still runs (<code>cam.sh&nbsp;stop&nbsp;io_output</code>): two apps switching the same output fight over it.</p>
+<p>If you opened a new terminal, load <code>camera.env</code> first. Then go to this lesson&#39;s folder, and build, install and start the app:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_IO/lessons/03-input-drives-output
 ./build.sh
 cam.sh install build/IO_3_Input_to_Output_1_0_0_aarch64.eap
@@ -169,24 +172,24 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_link[6140]: Got a VAPIX account from the camera
 io_link[6140]: Settings: InputPort=1 OutputPort=2 Mode=follow PulseMs=1000
 io_link[6140]: Input 1: inactive -&gt; output 2: inactive</code></pre></div>
-<p>Open the door, or press the button: the light goes on, and off again when you let go. (Our P7304 has output 2 wired back to input 1, so we changed the input by switching output 2 from outside the app.)</p>
+<p>Open the door, or press the button: the light goes on, and off again when you let go. (If your output is wired to the input, switch the output by hand.)</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_link[6140]: Input 1: active -&gt; output 2: active
 io_link[6140]: Input 1: inactive -&gt; output 2: inactive</code></pre></div>
-<p>Now try the other modes:</p>
+<p>Now try the other modes. Run one, then the other:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set io_link Mode invert
 cam.sh set io_link Mode pulse</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.io_link.Mode=invert
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.io_link.Mode=pulse</code></pre></div>
-</div></div><p>With <code>invert</code>, the light is on until you press the button. With <code>pulse</code>, each press gives one second of light, however long you hold the button:</p>
+</div></div><p>With <code>invert</code>, the light is on until you press the button. With <code>pulse</code>, each press gives one second of light, however long you hold the button. This log is from <code>pulse</code> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_link[6140]: Settings: InputPort=1 OutputPort=2 Mode=pulse PulseMs=1000
 io_link[6140]: Input 1: inactive
 io_link[6140]: Output 2: inactive
 io_link[6140]: Input 1: active -&gt; output 2: pulse of 1000 ms
 io_link[6140]: Input 1: inactive</code></pre></div>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
-<p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IO/blob/main/lessons/03-input-drives-output/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. Most of it is lessons 1 and 2: the same subscription, the same VAPIX account, <code>port_api()</code>, <code>setPorts</code> and <code>setStateSequence</code>. What&#39;s new is small.</p>
+<p>The app is <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IO/blob/main/lessons/03-input-drives-output/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. It is C. It has four parts. Most of it is lessons 1 and 2: the same subscription, the same VAPIX account, <code>port_api()</code>, <code>setPorts</code> and <code>setStateSequence</code>. What&#39;s new is small.</p>
 <h3 id="1-the-inputs-state-at-the-start"><a class="anchor" href="#1-the-inputs-state-at-the-start" aria-hidden="true">#</a>1. The input&#39;s state at the start</h3>
 <p>The app doesn&#39;t wait for the input to change. One <code>getPorts</code> request, which lesson 2 used for the output, also has the input&#39;s state: active when its <code>state</code> isn&#39;t its <code>normalState</code>.</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>app-&gt;input_state = g_strcmp0(state, normal) != 0;</code></pre></div>
@@ -202,14 +205,18 @@ io_link[6140]: Input 1: inactive</code></pre></div>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>case MODE_FOLLOW:
 case MODE_INVERT: {
     gboolean on = app-&gt;mode == MODE_FOLLOW ? active : !active;</code></pre></div>
-<p><code>follow</code> and <code>invert</code> set the output to a state. <code>pulse</code> only acts on a change <em>to</em> active, and leaves the rest to <code>setStateSequence</code>, so holding the button down gives one pulse, not a long one. At the start, or after a setting change, the app only switches the output off in <code>pulse</code> mode: nothing was activated.</p>
+<p><code>follow</code> and <code>invert</code> set the output to a state. The <code>pulse</code> case looks like this:</p>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>case MODE_PULSE:
+    if (changed &amp;&amp; active) {
+        if (pulse_output(app)) {</code></pre></div>
+<p><code>pulse</code> only acts on a change <em>to</em> active, and leaves the rest to <code>setStateSequence</code>, so holding the button down gives one pulse, not a long one. At the start, or after a setting change, the app only switches the output off in <code>pulse</code> mode: nothing was activated.</p>
 <p>Your own logic goes here: check the time, count, wait, or ask another sensor.</p>
 <h3 id="4-switching-off"><a class="anchor" href="#4-switching-off" aria-hidden="true">#</a>4. Switching off</h3>
 <p>When the app stops, or <code>OutputPort</code> changes, it switches the old output off first. A relay that stays on after its app has gone is a surprise nobody wants.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>Delay.</strong> In <code>follow</code> mode, switch the output off 10 seconds after the input becomes inactive, not at once. A <code>g_timeout_add_seconds()</code> timer, canceled with <code>g_source_remove()</code> if the input becomes active again, does it.</li>
-<li><strong>Debounce.</strong> React only when the input has been steady for 50 ms (lesson 1, <em>If something goes wrong</em>).</li>
+<li><strong>Debounce.</strong> React only when the input has been steady for 50 ms (lesson 1, <em>If something goes wrong</em>). In code: start a 50 ms timer at each change, cancel it if the input changes again, and react only when the timer runs out.</li>
 <li><strong>Toggle.</strong> A new mode, <code>toggle</code>: each press switches the output on or off, like a stairwell light switch.</li>
 <li><strong>Two outputs.</strong> Pulse a second output too, <code>OutputPort2</code>, for a light and a buzzer.</li>
 </ol>
@@ -222,7 +229,7 @@ case MODE_INVERT: {
 <p><strong>Check its work</strong> before you keep it:</p>
 <ul>
 <li><code>toggle</code> acts only when the input <em>becomes</em> active, like <code>pulse</code>, not at the start or when it becomes inactive.</li>
-<li>The new mode is in <code>MODE_NAMES</code> and in the manifest&#39;s <code>enum</code>, with the same name.</li>
+<li>The new mode is in <code>MODE_NAMES</code> and in the manifest&#39;s <code>enum</code>, with the same name. The manifest line looks like <code>enum:follow|Follow, invert|Invert, pulse|Pulse</code>, so the new entry is <code>toggle|Toggle</code>.</li>
 </ul>
 <p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In toggle mode the output switches twice per press. Here is the log:

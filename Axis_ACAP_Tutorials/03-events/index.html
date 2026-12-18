@@ -153,7 +153,7 @@ tut_events[3326053]: Heartbeat 1
 tut_events[3326053]: Heartbeat 2</code></pre></div>
 <p><code>HeartbeatSeconds</code> is 60 by default and can be 0 to 3600. Set it to 0 to turn the heartbeat off. The app logs its settings when it starts and each time one changes, so the first lines repeat: once at startup, then as you set <code>HeartbeatSeconds</code> and <code>Switch</code>. The heartbeats come every few seconds, so if you read the log right after the <code>set</code> commands, wait ten seconds and read it again, or watch it live with <code>cam.sh&nbsp;follow&nbsp;tut_events</code> (the same <code>systemlog.cgi</code> request as above, repeated every 2 seconds). The log only shows that the app <em>sent</em> the events. To see the camera <em>use</em> them, make a rule.</p>
 <h2 id="make-a-rule-show-text-on-the-video-while-the-switch-is-on"><a class="anchor" href="#make-a-rule-show-text-on-the-video-while-the-switch-is-on" aria-hidden="true">#</a>Make a rule: show text on the video while the switch is on</h2>
-<p>The overlay text action fills in a text overlay that contains the <code>#D</code> code. Add one first: go to <strong>Video -&gt; Overlays</strong>, add a <strong>Text</strong> overlay, and type <code>#D</code> in it. (Without it, the rule works but nothing appears on the video.)</p>
+<p>The overlay text action fills in a text overlay that contains the <code>#D</code> code. <code>#D</code> is a placeholder: the action replaces it with the rule&#39;s text. Add one first: go to <strong>Video -&gt; Overlays</strong>, add a <strong>Text</strong> overlay, and type <code>#D</code> in it. (Without it, the rule works but nothing appears on the video.)</p>
 <ol>
 <li>On the camera&#39;s web page, go to <strong>System -&gt; Events</strong> and open the <strong>Rules</strong> tab.</li>
 <li>Click <strong>Add a rule</strong> and name it <code>Tutorial&nbsp;switch</code>.</li>
@@ -187,6 +187,7 @@ ax_event_key_value_set_add_key_value(set, &quot;topic1&quot;, &quot;tnsaxis&quot
 ax_event_key_value_set_add_nice_names(set, &quot;topic1&quot;, &quot;tnsaxis&quot;, APP_NAME, APP_LABEL, NULL);
 ax_event_key_value_set_add_key_value(set, &quot;topic2&quot;, &quot;tnsaxis&quot;, event, AX_VALUE_TYPE_STRING, NULL);
 ax_event_key_value_set_add_nice_names(set, &quot;topic2&quot;, &quot;tnsaxis&quot;, event, label, NULL);</code></pre></div>
+<p><code>topic0</code> is <code>CameraApplicationPlatform</code>, <code>topic1</code> is the app and <code>topic2</code> is the event: the three levels of the path above.</p>
 <h3 id="2-declare-the-event-once-at-startup"><a class="anchor" href="#2-declare-the-event-once-at-startup" aria-hidden="true">#</a>2. Declare the event once, at startup</h3>
 <p>A <strong>declaration</strong> tells the camera &quot;this app can send this event, with these fields&quot;. It&#39;s what makes the event appear in the rule editor, even before the app has sent it.</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>gboolean off            = FALSE;
@@ -194,7 +195,7 @@ AXEventKeyValueSet* set = new_topic(&quot;Switch&quot;, &quot;Switch&quot;);
 ax_event_key_value_set_add_key_value(set, &quot;active&quot;, NULL, &amp;off, AX_VALUE_TYPE_BOOL, NULL);
 ax_event_key_value_set_mark_as_data(set, &quot;active&quot;, NULL, NULL);
 app.switch_id = declare(app.events, set, FALSE);</code></pre></div>
-<p>The last argument of <code>ax_event_handler_declare</code> (inside <code>declare()</code>) says whether the event is <strong>stateless</strong>. <code>FALSE</code> here makes <code>Switch</code> stateful, and its <code>active</code> field becomes the state that rules check. <code>Heartbeat</code> is declared with <code>TRUE</code>.</p>
+<p>The <code>stateless</code> argument of <code>ax_event_handler_declare</code> (inside <code>declare()</code>) says whether the event is <strong>stateless</strong>. <code>FALSE</code> here makes <code>Switch</code> stateful, and its <code>active</code> field becomes the state that rules check. <code>Heartbeat</code> is declared with <code>TRUE</code>.</p>
 <h3 id="3-send-it-whenever-something-happens"><a class="anchor" href="#3-send-it-whenever-something-happens" aria-hidden="true">#</a>3. Send it whenever something happens</h3>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>AXEventKeyValueSet* set = ax_event_key_value_set_new();
 ax_event_key_value_set_add_key_value(set, &quot;active&quot;, NULL, &amp;active, AX_VALUE_TYPE_BOOL, NULL);
@@ -202,7 +203,7 @@ AXEvent* event = ax_event_new2(set, NULL);
 ax_event_handler_send_event(app-&gt;events, app-&gt;switch_id, event, &amp;error);</code></pre></div>
 <p>You send only the data fields; the camera adds the topic from the declaration.</p>
 <div class="callout tip"><strong>Tip</strong><p><strong>Always send a stateful event&#39;s current state at startup.</strong> The camera remembers the last state it saw, and a rule that triggers on &quot;active&quot; won&#39;t know the real state of a freshly started app until you tell it. This app sends <code>Switch</code> two seconds after starting, once the declarations are in place.</p>
-<p><strong>A VMS that subscribes later gets the current state at once</strong> (ONVIF &quot;Initialized&quot;), as long as it subscribes to your app&#39;s topic (<code>tnsaxis:CameraApplicationPlatform/tut_events//.</code>). A subscriber to <em>everything</em> gets the state of at most 50 stateful events, so on a camera with many apps it may not get yours.</p>
+<p><strong>A VMS (video management system) that subscribes later gets the current state at once</strong> (ONVIF, the open standard for network video, calls this &quot;Initialized&quot;), as long as it subscribes to your app&#39;s topic (<code>tnsaxis:CameraApplicationPlatform/tut_events//.</code>). A subscriber to <em>everything</em> gets the state of at most 50 stateful events, so on a camera with many apps it may not get yours.</p>
 </div>
 <h3 id="4-one-event-several-sources"><a class="anchor" href="#4-one-event-several-sources" aria-hidden="true">#</a>4. One event, several sources</h3>
 <p>Some apps watch several things of the same kind: two doors, four zones, eight sensors. Instead of declaring <code>Door1</code> and <code>Door2</code>, declare one <code>Door</code> event with a <strong>source</strong> field that says which door, once for each door. The camera&#39;s own events work this way: <strong>Digital input</strong> is one event, and its port is the source.</p>
@@ -217,7 +218,7 @@ for (gint door = 1; door &lt;= 2; door++) {
     ax_event_key_value_set_mark_as_data(set, &quot;open&quot;, NULL, NULL);
     app.door_id[door - 1] = declare(app.events, set, FALSE);
 }</code></pre></div>
-<p>Each declaration gets its own id, so send each door&#39;s state with its id, and include the source field: <code>door</code> and <code>open</code> in the key-value set. The camera then lists one <strong>Door</strong> event with a <strong>Door</strong> field whose values are <em>Front door</em> and <em>Back door</em>, the same shape as its own <strong>Digital input port</strong> event and its port. We checked the declaration on an AXIS P3288-LV with AXIS OS 13.0.</p>
+<p>Each declaration gets its own id, so send each door&#39;s state with its id, and include the source field: <code>door</code> and <code>open</code> in the key-value set. The camera then lists one <strong>Door</strong> event with a <strong>Door</strong> field whose values are <em>Front door</em> and <em>Back door</em>, the same shape as its own <strong>Digital input port</strong> event and its port.</p>
 <p>Use a source for <em>which one</em>, and a data field for <em>what happened</em>: the door is a source, open or closed is data.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
@@ -270,7 +271,7 @@ for (gint door = 1; door &lt;= 2; door++) {
 <p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>My Heartbeat rule no longer fires after the change. Here is the app&#39;s log:
 &lt;paste the log lines&gt;</code></pre></div>
-<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot&#39;s change was correct, but it also wrote in a comment that Heartbeat can no longer trigger rules, quoting a note in the axevent header that only events with one data field can trigger actions. We tested it on AXIS OS 12.11: a rule with the two-field Heartbeat as its condition still fired on every pulse, and the rule editor let us filter on both fields. Assistants repeat documentation faithfully, even when the device behaves differently, so test claims like this on your camera.</p>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot&#39;s change was correct, but it also wrote in a comment that Heartbeat can no longer trigger rules, quoting a note in the axevent header that only events with one data field can trigger actions. On our camera, a rule with the two-field Heartbeat as its condition still fired on every pulse, and the rule editor let us filter on both fields. Assistants repeat documentation faithfully, even when the device behaves differently, so test claims like this on your camera.</p>
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
