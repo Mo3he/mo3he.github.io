@@ -54,9 +54,10 @@
 <li>Why the event counts ports from 0 when the web page counts from 1</li>
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
-<p>A <strong>digital input</strong> is a pair of pins on the camera that it watches: a door contact or a push button connects them when it is pressed or closed. The circuit is either <strong>open</strong> (not connected) or <strong>closed</strong> (connected).</p>
+<p>A <strong>digital input</strong> is a pair of pins on the Axis device that it watches: a door contact or a push button connects them when it is pressed or closed. The circuit is either <strong>open</strong> (not connected) or <strong>closed</strong> (connected).</p>
 <p>Which of the two means &quot;something happened&quot; depends on what you wire up: a door contact may close when the door opens, or open. So each port has a <strong>normal state</strong>, the circuit state when nothing happens. When the circuit leaves its normal state, the input is <strong>active</strong>. Apps and rules only see active and inactive, so they work the same with either kind of contact.</p>
-<p>The camera already watches its inputs, and sends an event whenever one changes: the <strong>Digital input port</strong> event. In the rule editor it&#39;s the condition <strong>I/O -&gt; Digital input is active</strong>. In Foundations lesson 3 your app <em>sent</em> events; here it <strong>subscribes</strong>, and the camera calls the app whenever the event happens. That&#39;s all there is to reading an input:</p>
+<p>The Axis device already watches its inputs, and sends an event whenever one changes: the <strong>Digital input port</strong> event. In the rule editor it&#39;s the condition <strong>I/O -&gt; Digital input is active</strong>. In Foundations lesson 3 your app <em>sent</em> events; here it <strong>subscribes</strong>, and the camera calls the app whenever the event happens. That&#39;s all there is to reading an input:</p>
+<p>The app has one setting, <code>InputPort</code>, the input to watch, numbered from 1 as on the web page, and logs its state: <code>Input&nbsp;1:&nbsp;active</code> or <code>Input&nbsp;1:&nbsp;inactive</code>.</p>
 <figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="A door contact or button is wired to input port 1. When it changes, the camera's event system sends a Digital input port event to your app, io_input, which has subscribed to it. The app writes the state to the system log, such as Input 1: active, and you read it with cam.sh logs.">
   
   <defs>
@@ -101,16 +102,15 @@
   <text class="s page-text" x="610" y="70" text-anchor="middle">2. the app logs it</text>
 </svg>
 </figure>
-<p>The app has one setting, <code>InputPort</code>, the input to watch, numbered from 1 as on the web page, and logs its state: <code>Input&nbsp;1:&nbsp;active</code> or <code>Input&nbsp;1:&nbsp;inactive</code>.</p>
 <h2 id="set-up-the-input-port"><a class="anchor" href="#set-up-the-input-port" aria-hidden="true">#</a>Set up the input port</h2>
 <p>Before you write any code, check the port in the camera&#39;s web interface. Connect a switch, or a wire you can plug in and out, to the input&#39;s two pins: the camera&#39;s installation guide shows which they are.</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="web-interface" aria-selected="true">Web interface</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="web-interface"><ol>
 <li>Go to <strong>System -&gt; Accessories -&gt; I/O ports</strong>.</li>
-<li>Find the input, such as <strong>Port 1</strong>. On cameras whose ports can be inputs or outputs, set its direction to <strong>Input</strong>.</li>
+<li>Find the input, such as <strong>Port 1</strong>. On Axis devices whose ports can be inputs or outputs, set its direction to <strong>Input</strong>.</li>
 <li>Set <strong>Normal state</strong> to the state your contact is in when nothing happens: <strong>Open circuit</strong> for a button that closes when pressed, <strong>Closed circuit</strong> for a door contact that opens when the door opens.</li>
 <li>Press the button or plug in the wire: the port&#39;s state on the page changes.</li>
 </ol>
-</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><p><strong>VAPIX</strong> is the camera&#39;s HTTP API, and <code>portmanagement.cgi</code> is its input and output port service. Lesson 2 uses it too.</p>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><p><strong>VAPIX</strong> is the Axis device&#39;s HTTP API, and <code>portmanagement.cgi</code> is its input and output port service (<a href="https://developer.axis.com/vapix/network-video/io-port-management/" target="_blank" rel="noopener">I/O port management</a>). Lesson 2 uses it too.</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -H &#39;Content-Type: application/json&#39; \
   &quot;http://$CAM/axis-cgi/io/portmanagement.cgi&quot; \
   -d &#39;{&quot;apiVersion&quot;:&quot;1.0&quot;,&quot;method&quot;:&quot;getPorts&quot;}&#39;</code></pre></div>
@@ -118,7 +118,7 @@
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -H &#39;Content-Type: application/json&#39; \
   &quot;http://$CAM/axis-cgi/io/portmanagement.cgi&quot; \
   -d &#39;{&quot;apiVersion&quot;:&quot;1.0&quot;,&quot;method&quot;:&quot;setPorts&quot;,&quot;params&quot;:{&quot;ports&quot;:[{&quot;port&quot;:&quot;0&quot;,&quot;normalState&quot;:&quot;open&quot;}]}}&#39;</code></pre></div>
-</div></div><div class="callout note"><strong>Note</strong><p>Some Axis devices also have <strong>supervised</strong> inputs. With two resistors at the contact, the camera can tell a cut or a shorted cable from an open or closed contact, so nobody can defeat a door contact by cutting its wire. Those inputs send their own event, <strong>Supervised input port</strong>, with more states. This lesson uses the plain one.</p>
+</div></div><div class="callout note"><strong>Note</strong><p>Some Axis devices also have <strong>supervised</strong> inputs. With two resistors at the contact, the device can tell a cut or a shorted cable from an open or closed contact, so nobody can defeat a door contact by cutting its wire. Those inputs send their own event, <strong>Supervised input port</strong>, with more states. This lesson uses the plain one.</p>
 </div>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>If you opened a new terminal, load <code>camera.env</code> first. If you haven&#39;t cloned the lessons yet, run <code>git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_IO.git</code> in <code>~/acap</code>. Then go to this lesson&#39;s folder, and build, install and start the app. <code>cam.sh</code> is the helper script from the setup lessons; the curl tab does the same without it.</p>
@@ -135,14 +135,14 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=io_input&quot;
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i io_input</code></pre></div>
-</div></div><p>On a 32-bit camera, build with <code>ARCH=armv7hf&nbsp;./build.sh</code> and install the <code>_armv7hf.eap</code> package instead (<code>cam.sh&nbsp;info</code> shows the architecture).</p>
+</div></div><p>On a 32-bit Axis device, build with <code>ARCH=armv7hf&nbsp;./build.sh</code> and install the <code>_armv7hf.eap</code> package instead (<code>cam.sh&nbsp;info</code> shows the architecture).</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>Two seconds after the start, the app logs its setting and the input&#39;s state. On our camera:</p>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_input[3861]: Settings: InputPort=1
-io_input[3861]: Input 1: inactive</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_input[252225]: Settings: InputPort=1
+io_input[252225]: Input 1: inactive</code></pre></div>
 <p>Press the button, or plug in the wire, and read the log again. (If your output is wired to the input, switching the output changes the input.)</p>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_input[3861]: Input 1: active
-io_input[3861]: Input 1: inactive</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_input[252225]: Input 1: active
+io_input[252225]: Input 1: inactive</code></pre></div>
 <p>One line for each change. If your input is on another port, set <code>InputPort</code>:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set io_input InputPort 2</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
@@ -175,7 +175,7 @@ ax_event_handler_subscribe(app-&gt;events, set, &amp;app-&gt;subscription, on_in
 <p>The callback gets the event and takes <code>port</code> and <code>state</code> out of it. If either is missing, it logs a warning. At the end of the callback:</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>    ax_event_free(event);</code></pre></div>
 <p>The event belongs to the callback, so it must free the event with <code>ax_event_free()</code>.</p>
-<p>axevent calls the callback on the app&#39;s main loop, so it may use the app&#39;s data directly.</p>
+<p>axevent calls the callback on the app&#39;s main loop, the <code>GMainLoop</code> that <code>main()</code> creates and runs, which runs the app&#39;s code one piece at a time. So the callback may use the app&#39;s data directly.</p>
 <h3 id="3-count-from-0-or-from-1"><a class="anchor" href="#3-count-from-0-or-from-1" aria-hidden="true">#</a>3. Count from 0 or from 1</h3>
 <p>The event counts ports from 0, the web page from 1. Input 1 sends <code>port</code> 0. The app keeps the setting as people count, and converts in one place:</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>if (port == app-&gt;input - 1) {</code></pre></div>

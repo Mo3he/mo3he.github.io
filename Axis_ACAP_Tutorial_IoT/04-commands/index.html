@@ -193,7 +193,7 @@ camera1/set/alarm OFF
 camera1/alarm OFF</code></pre></div>
 <p>Each command (<code>set/...</code>), except <code>trigger</code>, is followed by the app&#39;s answer on the state topic. The new interval is kept: <code>cam.sh params iot_control</code> shows <code>IntervalSeconds=15</code>, also after a restart.</p>
 <h2 id="make-a-rule-show-the-alarm-on-the-video"><a class="anchor" href="#make-a-rule-show-the-alarm-on-the-video" aria-hidden="true">#</a>Make a rule: show the alarm on the video</h2>
-<p>The overlay text action fills in a text overlay that contains the <code>#D</code> code (<code>#D</code> is the camera&#39;s date code; any text overlay that contains it works). If you didn&#39;t add one in Foundations lesson 3, go to <strong>Video -&gt; Overlays</strong>, add a <strong>Text</strong> overlay, and type <code>#D</code> in it.</p>
+<p>The overlay text action fills in a text overlay that contains the <code>#D</code> code (<code>#D</code> is the modifier for dynamic text: the rule&#39;s action fills it in; see the <a href="https://developer.axis.com/vapix/network-video/overlay-api/" target="_blank" rel="noopener">overlay modifiers</a> in the VAPIX documentation). If you didn&#39;t add one in Foundations lesson 3, go to <strong>Video -&gt; Overlays</strong>, add a <strong>Text</strong> overlay, and type <code>#D</code> in it.</p>
 <ol>
 <li>On the camera&#39;s web page, go to <strong>System -&gt; Events</strong> and open the <strong>Rules</strong> tab.</li>
 <li>Click <strong>Add a rule</strong> and name it <code>Home&nbsp;Assistant&nbsp;alarm</code>.</li>

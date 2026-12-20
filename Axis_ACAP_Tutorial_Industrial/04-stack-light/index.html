@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>A stack light over OPC UA | Industrial</title>
-  <meta name="description" content="Read a machine&#39;s stack light with the camera, which lamp is lit, steady or blinking, and serve it over OPC UA as a standard multi-state value, with a status that says how sure the camera is.">
+  <meta name="description" content="Read a machine&#39;s stack light with the camera, which lamp is lit, steady or blinking, and serve it over OPC UA as a standard multi-state value, with a status that says how sure the app is.">
   <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/04-stack-light/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/04-stack-light/">
   <meta property="og:title" content="A stack light over OPC UA | Industrial">
-  <meta property="og:description" content="Read a machine&#39;s stack light with the camera, which lamp is lit, steady or blinking, and serve it over OPC UA as a standard multi-state value, with a status that says how sure the camera is.">
+  <meta property="og:description" content="Read a machine&#39;s stack light with the camera, which lamp is lit, steady or blinking, and serve it over OPC UA as a standard multi-state value, with a status that says how sure the app is.">
   <meta property="og:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/04-stack-light/images/og-image.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
@@ -36,7 +36,7 @@
   <header class="lesson-hero">
     <div class="kicker"><span class="k">Industrial &middot; Lesson 4</span></div>
     <h1>A stack light over OPC UA</h1>
-    <p>Read a machine&#39;s stack light with the camera, which lamp is lit, steady or blinking, and serve it over OPC UA as a standard multi-state value, with a status that says how sure the camera is.</p>
+    <p>Read a machine&#39;s stack light with the camera, which lamp is lit, steady or blinking, and serve it over OPC UA as a standard multi-state value, with a status that says how sure the app is.</p>
     <div class="facts"><span>&#9201; 1 to 2 hours</span><span>Needs: Lesson 3; the OpenCV track helps</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/tree/main/lessons/04-stack-light" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
@@ -149,7 +149,7 @@
 </svg>
 </figure>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
-<p>Load your camera settings in the terminal, as in the earlier lessons:</p>
+<p>Load <code>camera.env</code> in the terminal, as in the earlier lessons:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code></pre></div>
 <p>The first build takes a few minutes: it builds OpenCV and open62541 before the app. Later builds reuse them. Lesson 3&#39;s app uses the same port, 4840, so stop it first.</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop ind_opcua
@@ -170,17 +170,31 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ind_light</code></pre></div>
 </div></div><h2 id="show-it-the-lamps"><a class="anchor" href="#show-it-the-lamps" aria-hidden="true">#</a>Show it the lamps</h2>
-<p>You need a stack light in the camera&#39;s view. A real one is best. Without one, open the track&#39;s <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_Industrial/panel/">control panel</a> on a phone, a tablet or a second screen, about 1 to 2 m in front of the camera. It shows a machine&#39;s panel with a stack light tower: tap the screen for its controls, and choose the lit lamp, blinking, or <strong>Auto</strong>, which runs a machine by itself. Light the room: in a dark room the screen is the brightest thing the camera sees, its exposure follows the screen, and lit lamps turn white. If your camera can zoom, or has view areas, frame the panel so it fills the picture.</p>
-<p>Open the app&#39;s settings page: in the camera&#39;s web page, go to <strong>Apps</strong>, and click <strong>Open</strong> on <strong>Industrial 4 Stack light</strong>. Or go straight to <code>http://&lt;camera address&gt;/local/ind_light/index.html</code>. Draw a box over each lamp, top first: choose the lamp, then drag over it in the picture. Keep each box inside its lamp. Type the lamps&#39; names, top first, and save. The <code>Camera</code> setting (default 1) is the view the app reads; set it to 2 or more for a view area.</p>
+<p>You need a stack light in the camera&#39;s view. A real one is best. Without one, use the track&#39;s <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_Industrial/panel/">control panel</a>. It shows a machine&#39;s panel with a stack light tower.</p>
+<ol>
+<li>Open the control panel on a phone, a tablet or a second screen, about 1 to 2 m in front of the camera.</li>
+<li>Tap the screen for its controls, and choose the lit lamp, blinking, or <strong>Auto</strong>, which runs a machine by itself.</li>
+<li>Light the room. In a dark room the screen is the brightest thing the camera sees, its exposure follows the screen, and lit lamps turn white.</li>
+<li>If your camera can zoom, or has view areas, frame the panel so it fills the picture.</li>
+</ol>
+<p>Then tell the app where the lamps are:</p>
+<ol>
+<li>Open the app&#39;s settings page: in the camera&#39;s web page, go to <strong>Apps</strong>, and click <strong>Open</strong> on <strong>Industrial 4 Stack light</strong>. Or go straight to <code>http://&lt;camera address&gt;/local/ind_light/index.html</code>.</li>
+<li>Draw a box over each lamp, top first: choose the lamp, then drag over it in the picture. Keep each box inside its lamp.</li>
+<li>Type the lamps&#39; names, top first, and save.</li>
+</ol>
+<p>The <code>Camera</code> setting (default 1) is the view the app reads; set it to 2 or more for a view area.</p>
 <figure><img src="images/page.webp?v=582033c6d8" alt="The settings page: a picture from the camera of the control panel, with a stack light tower, a pressure gauge, pilot lights, buttons and a display showing 1284. A numbered box is drawn over each of the tower&#39;s three lamps; the bottom one, green, is lit. Above the picture, a choice of lamp 1 red, 2 amber, 3 green, or a new lamp." loading="lazy"></figure>
 <p>The names <code>red</code>, <code>amber</code> (or <code>orange</code>), <code>yellow</code>, <code>green</code> and <code>blue</code> are colors the app can check. <code>white</code>, and any other name, such as <code>stop</code>, work too, without the color check.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<p>The app logs this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_light[1279111]: OPC UA server at opc.tcp://&lt;camera&gt;:4840, namespace https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial
 ind_light[1279111]: 3 lamps: red, amber, green; lit means 1.50 times brighter than the others
 ind_light[1279111]: The camera offers 2 sizes in 16:9; the smallest from 640x360 is 1920x1080
 ind_light[1279111]: Camera 1, frames: 1920x1080 NV12
 ind_light[1279111]: Stack light: green, steady (good)</code></pre></div>
-<p>The app asks for the smallest frame size the camera offers from 640x360, as in the OpenCV track: on our camera, that is 1920x1080. Any size is fine: the boxes are in percent of the picture.</p>
+<p>Any size is fine: the boxes are in percent of the picture. The app asks for the smallest frame size the camera offers from 640x360, as in the OpenCV track: on our camera, that is 1920x1080.</p>
+<p>Two words in the log lines come from the app&#39;s request for frames. <code>16:9</code> is the shape of the picture, its width to its height; the app lists only sizes of that shape. <code>NV12</code> is the format of the frames: the app asks for them with <code>VDO_FORMAT_YUV</code> and the subformat <code>NV12</code>, and converts them to color with OpenCV&#39;s <code>cv::COLOR_YUV2BGR_NV12</code>, as <code>measure()</code> does.</p>
 <p>Browse it, as in lesson 3:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Industrial
 tools/plant.sh opcua browse</code></pre></div>
@@ -190,8 +204,9 @@ StackLight/StateName          String             green  ns=2;s=StateName
 StackLight/Blinking           Boolean            False  ns=2;s=Blinking
 StackLight/ColorMatches       Boolean             True  ns=2;s=ColorMatches
 StackLight/Contrast           Double              2.10  ns=2;s=Contrast</code></pre></div>
-<p><code>State</code> is 3, and its <code>EnumStrings</code> say what 3 means. Now watch it while the light changes: here from green to amber, then red blinking, then off.</p>
+<p><code>State</code> is 3, and its <code>EnumStrings</code> say what 3 means. Now watch it while the light changes, here from green to amber, then red blinking, then off.</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tools/plant.sh opcua watch</code></pre></div>
+<p>The watch prints this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Watching 6 variables; Ctrl+C stops.
 11:44:48 UTC  StackLight/State = 3
 11:44:48 UTC  StackLight/State/EnumStrings = [off, red, amber, green]
@@ -226,9 +241,10 @@ StackLight/Contrast           Double              2.10  ns=2;s=Contrast</code></
 11:45:13 UTC  StackLight/State = 0</code></pre></div>
 <p>Each change starts with a moment of <code>UncertainLastUsableValue</code>: the light is changing, so the app keeps the last value and says so. Red blinking takes about 4 seconds, the time the app needs to see it go on and off and on. <code>plant.sh</code> prints the status only when it isn&#39;t <code>Good</code>.</p>
 <p>Some clients, such as Python&#39;s asyncua, treat any status but <code>Good</code> as an error when they read, unless you ask them not to. That&#39;s a choice of the client: the value is there, with its status.</p>
-<p>Now name the lamps in the wrong order on the settings page, <code>green,&nbsp;amber,&nbsp;red</code>, with green lit:</p>
+<p>Now name the lamps in the wrong order on the settings page, <code>green,&nbsp;amber,&nbsp;red</code>, with green lit. The app logs this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_light[1029767]: The red lamp looks the wrong color (hue 119 degrees): check the lamp boxes
 ind_light[1029767]: Stack light: red, steady (uncertain)</code></pre></div>
+<p><code>plant.sh&nbsp;opcua&nbsp;browse</code> shows the status after the value:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>StackLight/StateName          String               red  ns=2;s=StateName  (Uncertain)
 StackLight/ColorMatches       Boolean            False  ns=2;s=ColorMatches  (Uncertain)</code></pre></div>
 <p>The app still says what it sees, the bottom lamp, but marks it <code>Uncertain</code>, so nobody acts on a red light that is really green.</p>
@@ -317,7 +333,7 @@ UA_Server_writeDataValue(app.server, node(app, name), dv);</code></pre></div>
 <li><a href="https://github.com/AxisCommunications/opc-ua-colorchecker-acap" target="_blank" rel="noopener"><code>opc-ua-colorchecker-acap</code></a>: checks whether an area of the view has a color, and serves the answer over OPC UA, as a Boolean.</li>
 </ul>
 <h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
-<p>The camera reads a light, a state. In <a href="../05-gauge/">lesson 5</a> it reads a number: a gauge&#39;s needle, served as a standard OPC UA analog value, with its range and unit.</p>
+<p>Your camera reads a light, a state. In <a href="../05-gauge/">lesson 5</a> it reads a number: a gauge&#39;s needle, served as a standard OPC UA analog value, with its range and unit.</p>
 
       <nav class="pager" aria-label="Lesson navigation">
         <a class="prev" href="../03-opcua-server/"><small>Previous</small>An OPC UA server</a>

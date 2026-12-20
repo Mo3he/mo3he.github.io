@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Camera alarms over OPC UA | Industrial</title>
-  <meta name="description" content="Serve the camera&#39;s events as real OPC UA alarms, with a time, a severity and a message, that stay on a SCADA system&#39;s alarm list until an operator acknowledges them.">
+  <meta name="description" content="Serve an Axis device&#39;s events as real OPC UA alarms, with a time, a severity and a message, that stay on a SCADA system&#39;s alarm list until an operator acknowledges them.">
   <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/07-opcua-alarms/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/07-opcua-alarms/">
   <meta property="og:title" content="Camera alarms over OPC UA | Industrial">
-  <meta property="og:description" content="Serve the camera&#39;s events as real OPC UA alarms, with a time, a severity and a message, that stay on a SCADA system&#39;s alarm list until an operator acknowledges them.">
+  <meta property="og:description" content="Serve an Axis device&#39;s events as real OPC UA alarms, with a time, a severity and a message, that stay on a SCADA system&#39;s alarm list until an operator acknowledges them.">
   <meta property="og:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/07-opcua-alarms/images/og-image.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
@@ -36,7 +36,7 @@
   <header class="lesson-hero">
     <div class="kicker"><span class="k">Industrial &middot; Lesson 7</span></div>
     <h1>Camera alarms over OPC UA</h1>
-    <p>Serve the camera&#39;s events as real OPC UA alarms, with a time, a severity and a message, that stay on a SCADA system&#39;s alarm list until an operator acknowledges them.</p>
+    <p>Serve an Axis device&#39;s events as real OPC UA alarms, with a time, a severity and a message, that stay on a SCADA system&#39;s alarm list until an operator acknowledges them.</p>
     <div class="facts"><span>&#9201; 1 to 2 hours</span><span>Needs: Lessons 3 and 6</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/tree/main/lessons/07-opcua-alarms" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
@@ -50,12 +50,12 @@
 <ul>
 <li>What OPC UA <strong>Alarms and Conditions</strong> are, and how they differ from a value or a plain event</li>
 <li>How an alarm lives: <strong>active</strong> while its cause is on, <strong>acknowledged</strong> by an operator, and <strong>retained</strong> on the alarm list until both are done</li>
-<li>How to make each camera event an <strong>OffNormalAlarm</strong> with open62541, with its own <strong>severity</strong></li>
+<li>How to make each event of the device an <strong>OffNormalAlarm</strong> with open62541, with its own <strong>severity</strong></li>
 <li>How a client finds the alarms that are already on the list: <strong>ConditionRefresh</strong></li>
 <li>Why open62541 needs its <strong>full address space</strong> for alarms, and what that costs</li>
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
-<p>Lesson 6 gave a PLC the camera&#39;s events as bits and counts. That is what a PLC wants. An operator at a SCADA system wants something else: an <strong>alarm list</strong>. Each line is an alarm with a time, a severity and a message. It stays on the list until someone has seen it and acknowledged it, even if its cause has gone away, so nothing that happened at night is lost by the morning.</p>
+<p>Lesson 6 gave a PLC the device&#39;s events as bits and counts. That is what a PLC wants. An operator at a SCADA system wants something else: an <strong>alarm list</strong>. Each line is an alarm with a time, a severity and a message. It stays on the list until someone has seen it and acknowledged it, even if its cause has gone away, so nothing that happened at night is lost by the morning.</p>
 <p>OPC UA has this built in, as <strong>Alarms and Conditions</strong> (A&amp;C). Lesson 3&#39;s variables were values a client reads or watches. An alarm is a node too, but it also sends an <strong>event</strong> each time it changes, with all its fields: its name, time, severity, message, and its states. A SCADA system subscribes to these events and builds its list from them.</p>
 <p>This app takes the events you choose, as lesson 6 did, and makes each one an alarm of the <strong>Camera</strong> object:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Objects
@@ -75,7 +75,7 @@
 <tbody><tr>
 <td><strong>Active</strong></td>
 <td>its event is on now</td>
-<td>the camera&#39;s event</td>
+<td>the device&#39;s event</td>
 </tr>
 <tr>
 <td><strong>Acked</strong></td>
@@ -131,7 +131,7 @@
 </svg>
 </figure>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
-<p>Load your camera settings in the terminal, as in the earlier lessons:</p>
+<p>Load <code>camera.env</code> in the terminal, as in the earlier lessons:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code></pre></div>
 <p>Lessons 3, 4 and 5 use the same port, 4840, so stop them first. The first build takes about two minutes longer than lesson 3&#39;s: it builds open62541 with alarms (see <a href="#why-the-build-is-bigger">Why the build is bigger</a>).</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop ind_opcua
@@ -164,7 +164,7 @@ ind_uaalarms[1263348]: Alarm: Virtual input 1 (severity 500, on and off)
 ind_uaalarms[1263348]: Alarm: Live stream accessed (severity 200, on and off)
 ind_uaalarms[1263348]: Alarm: Camera tampering (severity 800, happens)</code></pre></div>
 <p>The two warnings are lesson 3&#39;s: anyone who can reach the port may read, write and acknowledge, and nothing is encrypted. See lesson 3&#39;s <a href="../03-opcua-server/#7-security"><em>Security</em></a>.</p>
-<p>A <strong>virtual input</strong> is an input with no wire: you switch it over the camera&#39;s API. <strong>Live stream accessed</strong> is on while something watches the camera&#39;s video: if something does, its alarm is raised at once. <strong>Camera tampering</strong> happens when the view is blocked, covered or turned.</p>
+<p>A <strong>virtual input</strong> is an input with no wire: you switch it over the device&#39;s API. <strong>Live stream accessed</strong> is on while something watches the camera&#39;s video: if something does, its alarm is raised at once. <strong>Camera tampering</strong> happens when the view is blocked, covered or turned.</p>
 <h2 id="watch-it-like-a-scada-system"><a class="anchor" href="#watch-it-like-a-scada-system" aria-hidden="true">#</a>Watch it like a SCADA system</h2>
 <p><code>tools/plant.sh opcua alarms</code> is the alarm list of a SCADA system, in a terminal. It shows the alarms on the list when it starts, then each alarm event as it arrives:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Industrial
@@ -186,18 +186,18 @@ Watching for alarm events; Ctrl+C stops.
 13:57:46 UTC  Camera tampering  severity 800  ACTIVE, not acknowledged  &#39;Camera tampering happened&#39;
 13:57:46 UTC  Camera tampering  severity 800  inactive, not acknowledged  &#39;Camera tampering happened&#39;
 13:58:01 UTC  Camera tampering  severity 800  inactive, acknowledged  &#39;The alarm was acknowledged&#39;  (off the list)</code></pre></div>
-<p>Each line is one event of an alarm. The virtual input&#39;s alarm went active, then inactive, and stayed on the list, not acknowledged, until <code>plant.sh&nbsp;opcua&nbsp;ack</code>. Tampering has no state, so its alarm was raised and ended in the same second, and waited on the list. The times are UTC, from the camera&#39;s clock. The app logs the same:</p>
+<p>Each line is one event of an alarm. The virtual input&#39;s alarm went active, then inactive, and stayed on the list, not acknowledged, until <code>plant.sh&nbsp;opcua&nbsp;ack</code>. Tampering has no state, so its alarm was raised and ended in the same second, and waited on the list. The times are UTC, from the device&#39;s clock. The app logs the same:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_uaalarms[1263348]: Virtual input 1 (port 1) is on
 ind_uaalarms[1263348]: Virtual input 1 (port 1) is off
 ind_uaalarms[1263348]: Virtual input 1: acknowledged
 ind_uaalarms[1263348]: Camera tampering (channel 1) happened: alarm
 ind_uaalarms[1263348]: Camera tampering: acknowledged</code></pre></div>
-<p><code>plant.sh&nbsp;opcua&nbsp;ack</code> acknowledges an alarm&#39;s latest event, with the comment &quot;Acknowledged from plant.sh&quot;. A second <code>ack</code> of the same alarm is refused: it&#39;s off the list. Tampering needs the camera&#39;s tampering detection, as in lesson 6.</p>
+<p><code>plant.sh&nbsp;opcua&nbsp;ack</code> acknowledges an alarm&#39;s latest event, with the comment &quot;Acknowledged from plant.sh&quot;. A second <code>ack</code> of the same alarm is refused: it&#39;s off the list. Tampering needs the device&#39;s tampering detection, as in lesson 6.</p>
 <p>A real SCADA system does the same: it subscribes to the server&#39;s events, asks for the list with ConditionRefresh (a call that sends the current alarms again) when it connects, and calls Acknowledge when the operator clicks.</p>
 <h2 id="choose-your-own-events"><a class="anchor" href="#choose-your-own-events" aria-hidden="true">#</a>Choose your own events</h2>
 <p>Open the app&#39;s settings page: in the camera&#39;s web page, go to <strong>Apps</strong>, and click <strong>Open</strong> on <strong>Industrial 7 OPC UA alarms</strong>. Or go straight to <code>http://&lt;camera address&gt;/local/ind_uaalarms/index.html</code>.</p>
 <figure><img src="images/page.webp?v=72af82640c" alt="The settings page. Under Choose an event: the event Device / Input ports / Virtual input, its port number 2, the name Virtual input 2, the severity High (800), a note that the event has a state, and an Add button. Under The chosen events: a table of Virtual input 1, Medium (500), Live stream accessed, Low (200), and Camera tampering, High (800), with what kind each is and Up, Down and Remove buttons, and a Save button. Below, the app&#39;s latest log lines." loading="lazy"></figure>
-<p>It is lesson 6&#39;s page, with a severity for each event. The list is the camera&#39;s own events. Saving restarts the OPC UA server with the new alarms, so clients reconnect, as a SCADA system does by itself.</p>
+<p>It is lesson 6&#39;s page, with a severity for each event. The list is the device&#39;s own events. Saving restarts the OPC UA server with the new alarms, so clients reconnect, as a SCADA system does by itself.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>The app is <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/07-opcua-alarms/app/main.cpp" target="_blank" rel="noopener"><code>app/main.cpp</code></a>, in C++17, with <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/07-opcua-alarms/app/html/index.html" target="_blank" rel="noopener"><code>app/html/index.html</code></a> as its settings page. The events part is lesson 6&#39;s: the same setting, with a fifth field, the severity, and the same subscriptions. The server is lesson 3&#39;s. What&#39;s new is the alarms.</p>
 <h3 id="1-the-source-of-the-alarms"><a class="anchor" href="#1-the-source-of-the-alarms" aria-hidden="true">#</a>1. The source of the alarms</h3>
@@ -233,15 +233,15 @@ if (!alarm.active) {
 }</code></pre></div>
 <p>Every event of an alarm has a new EventId. An Acknowledge with an old one fails with <code>BadEventIdUnknown</code>: the operator acknowledges what they saw last, not something that has changed since.</p>
 <h3 id="5-one-thread"><a class="anchor" href="#5-one-thread" aria-hidden="true">#</a>5. One thread</h3>
-<p>As in lesson 3, the server runs on the main loop, <code>UA_Server_run_iterate()</code> every 50 ms, and the camera&#39;s events arrive on the same loop. So <code>on_event()</code> changes the alarms directly, with no locks. The one exception is lesson 6&#39;s <code>unsubscribe()</code>: on some AXIS OS versions it ends an old subscription in a short thread (see lesson 6), which doesn&#39;t touch the alarms.</p>
+<p>As in lesson 3, the server runs on the main loop, <code>UA_Server_run_iterate()</code> every 50 ms, and the device&#39;s events arrive on the same loop. So <code>on_event()</code> changes the alarms directly, with no locks. The one exception is lesson 6&#39;s <code>unsubscribe()</code>: on some AXIS OS versions it ends an old subscription in a short thread (see lesson 6), which doesn&#39;t touch the alarms.</p>
 <h3 id="why-the-build-is-bigger"><a class="anchor" href="#why-the-build-is-bigger" aria-hidden="true">#</a>Why the build is bigger</h3>
 <p>The alarm types, such as OffNormalAlarmType, are part of OPC UA&#39;s standard address space. open62541 builds a small part of it by default, enough for lesson 3. Alarms need all of it (<code>UA_NAMESPACE_ZERO=FULL</code>), built from the OPC Foundation&#39;s node set, which the <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/07-opcua-alarms/Dockerfile" target="_blank" rel="noopener">Dockerfile</a> downloads and checks. That makes the first build about two minutes longer, and the package about three times larger than lesson 3&#39;s. The app&#39;s start-up is no slower.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>Confirm.</strong> Some plants want a second step after Acknowledge: <strong>Confirm</strong>, when the cause has been fixed. Look up <code>ConfirmedState</code> in open62541&#39;s <code>UA_ENABLE_SUBSCRIPTIONS_ALARMS_CONDITIONS</code> examples, and keep the alarm on the list until it is confirmed.</li>
-<li><strong>Severity from the camera.</strong> Make tampering at night more serious than in the day: raise its severity to 900 while the camera is in night mode (the event <strong>Day night vision</strong>).</li>
+<li><strong>Severity from the device.</strong> Make tampering at night more serious than in the day: raise its severity to 900 while the camera is in night mode (the event <strong>Day night vision</strong>).</li>
 <li><strong>A comment.</strong> <code>plant.sh&nbsp;opcua&nbsp;ack</code> sends the comment &quot;Acknowledged from plant.sh&quot;. Log the comment the operator wrote: it&#39;s the alarm&#39;s <code>Comment</code> field after the acknowledgement.</li>
-<li><strong>Shelving.</strong> Look up <code>ShelvedStateMachine</code> in the OPC UA specification: how an operator silences an alarm for an hour while someone works on the camera. Which parts would the app need?</li>
+<li><strong>Shelving.</strong> Look up <code>ShelvedStateMachine</code> in the OPC UA specification: how an operator silences an alarm for an hour while someone works on the device. Which parts would the app need?</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> shows how. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
@@ -274,10 +274,10 @@ if (!alarm.active) {
 <ul>
 <li><a href="https://github.com/AxisCommunications/opc-ua-vmd-events-acap" target="_blank" rel="noopener"><code>opc-ua-vmd-events-acap</code></a>: the alarm states of Axis&#39;s analytics apps as OPC UA values, which a client reads or watches.</li>
 <li><a href="https://github.com/AxisCommunications/opc-ua-plugin-server" target="_blank" rel="noopener"><code>opc-ua-plugin-server</code></a>: an OPC UA server with plugins; its <code>ioports</code> plugin sends a plain OPC UA event for each change of an I/O port, with a time, severity and message. This lesson goes one step further: alarms that stay on a list until acknowledged.</li>
-<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axevent" target="_blank" rel="noopener"><code>axevent</code></a>: subscribing to the camera&#39;s events.</li>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axevent" target="_blank" rel="noopener"><code>axevent</code></a>: subscribing to the device&#39;s events.</li>
 </ul>
 <h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
-<p>This is the last lesson of the track so far. The camera now speaks both of a plant&#39;s languages: Modbus to a PLC, and OPC UA to a SCADA system, with values, readings from its picture, and alarms.</p>
+<p>This is the last lesson of the track so far. Your Axis device now speaks both of a plant&#39;s languages: Modbus to a PLC, and OPC UA to a SCADA system, with values, readings from its picture, and alarms.</p>
 
       <nav class="pager" aria-label="Lesson navigation">
         <a class="prev" href="../06-alarms/"><small>Previous</small>Camera alarms over Modbus</a>

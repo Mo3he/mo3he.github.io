@@ -50,7 +50,7 @@
 <ul>
 <li>How to put lessons 1 and 2 together: an event in, a VAPIX request out</li>
 <li>How to know the input&#39;s state at the start with <code>getPorts</code>, and keep the output in step with it</li>
-<li>When to use the camera&#39;s own rules, and when an app is worth it</li>
+<li>When to use the Axis device&#39;s own rules, and when an app is worth it</li>
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p>A door contact on the input, a light on the output: when the door opens, the light goes on. This app does exactly that, with a choice of how, the <code>Mode</code> setting:</p>
@@ -72,6 +72,40 @@
 <tr>
 <td><code>pulse</code></td>
 <td>Is active for <code>PulseMs</code> each time the input becomes active: a buzzer that beeps once per visitor</td>
+</tr>
+</tbody></table>
+<div class="callout tip"><strong>Tip</strong><p>The Axis device can do the simple cases without any code: in <strong>System -&gt; Events -&gt; Rules</strong>, a rule with the condition <strong>I/O -&gt; Digital input is active</strong> and the action <strong>Toggle I/O while the rule is active</strong> is the <code>follow</code> mode.</p>
+<p>An app is worth it when the logic gets more interesting: only at night, only after the door has been open for a minute, only when the camera&#39;s analytics also see a person, or with a count kept between events.</p>
+</div>
+<p>The <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/builder/">solution builder</a> starts from the same shape: an input or an analytics result on one side, an output on the other, and your logic in between.</p>
+<p>The settings:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>InputPort</code></td>
+<td><code>1</code></td>
+<td>The input to watch, numbered from 1 as on the web page</td>
+</tr>
+<tr>
+<td><code>OutputPort</code></td>
+<td><code>2</code></td>
+<td>The output to switch</td>
+</tr>
+<tr>
+<td><code>Mode</code></td>
+<td><code>follow</code></td>
+<td><code>follow</code>, <code>invert</code> or <code>pulse</code></td>
+</tr>
+<tr>
+<td><code>PulseMs</code></td>
+<td><code>1000</code></td>
+<td>How long a pulse lasts in <code>pulse</code> mode, in milliseconds</td>
 </tr>
 </tbody></table>
 <figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="A door contact is wired to input port 1. When it changes, the camera's event system sends a Digital input port event to your app, io_link, which decides with follow, invert or pulse, and sets output port 2 with a VAPIX request. The output is wired to a light, relay or buzzer.">
@@ -117,40 +151,6 @@
   <text class="s api-text" x="610" y="70" text-anchor="middle">2. VAPIX: set the output</text>
 </svg>
 </figure>
-<div class="callout tip"><strong>Tip</strong><p>The camera can do the simple cases without any code: in <strong>System -&gt; Events -&gt; Rules</strong>, a rule with the condition <strong>I/O -&gt; Digital input is active</strong> and the action <strong>Toggle I/O while the rule is active</strong> is the <code>follow</code> mode.</p>
-<p>An app is worth it when the logic gets more interesting: only at night, only after the door has been open for a minute, only when the camera&#39;s analytics also see a person, or with a count kept between events.</p>
-</div>
-<p>The <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/builder/">solution builder</a> starts from the same shape: an input or an analytics result on one side, an output on the other, and your logic in between.</p>
-<p>The settings:</p>
-<table>
-<thead>
-<tr>
-<th>Setting</th>
-<th>Default</th>
-<th>Means</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>InputPort</code></td>
-<td><code>1</code></td>
-<td>The input to watch, numbered from 1 as on the web page</td>
-</tr>
-<tr>
-<td><code>OutputPort</code></td>
-<td><code>2</code></td>
-<td>The output to switch</td>
-</tr>
-<tr>
-<td><code>Mode</code></td>
-<td><code>follow</code></td>
-<td><code>follow</code>, <code>invert</code> or <code>pulse</code></td>
-</tr>
-<tr>
-<td><code>PulseMs</code></td>
-<td><code>1000</code></td>
-<td>How long a pulse lasts in <code>pulse</code> mode, in milliseconds</td>
-</tr>
-</tbody></table>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>Set up the input as in <a href="../01-read-input/">lesson 1</a> and the output as in <a href="../02-drive-output/">lesson 2</a>, and stop lesson 2&#39;s app if it still runs (<code>cam.sh&nbsp;stop&nbsp;io_output</code>): two apps switching the same output fight over it.</p>
 <p>If you opened a new terminal, load <code>camera.env</code> first. Then go to this lesson&#39;s folder, and build, install and start the app:</p>
@@ -169,12 +169,12 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i io_link</code></pre></div>
 </div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>At the start, the app puts the output in step with the input. On our camera:</p>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_link[6140]: Got a VAPIX account from the camera
-io_link[6140]: Settings: InputPort=1 OutputPort=2 Mode=follow PulseMs=1000
-io_link[6140]: Input 1: inactive -&gt; output 2: inactive</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_link[257686]: Got a VAPIX account from the camera
+io_link[257686]: Settings: InputPort=1 OutputPort=2 Mode=follow PulseMs=1000
+io_link[257686]: Input 1: inactive -&gt; output 2: inactive</code></pre></div>
 <p>Open the door, or press the button: the light goes on, and off again when you let go. (If your output is wired to the input, switch the output by hand.)</p>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_link[6140]: Input 1: active -&gt; output 2: active
-io_link[6140]: Input 1: inactive -&gt; output 2: inactive</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_link[257686]: Input 1: active -&gt; output 2: active
+io_link[257686]: Input 1: inactive -&gt; output 2: inactive</code></pre></div>
 <p>Now try the other modes. Run one, then the other:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set io_link Mode invert
 cam.sh set io_link Mode pulse</code></pre></div>
@@ -182,12 +182,17 @@ cam.sh set io_link Mode pulse</code></pre></div>
   --data-urlencode root.io_link.Mode=invert
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.io_link.Mode=pulse</code></pre></div>
-</div></div><p>With <code>invert</code>, the light is on until you press the button. With <code>pulse</code>, each press gives one second of light, however long you hold the button. This log is from <code>pulse</code> mode:</p>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_link[6140]: Settings: InputPort=1 OutputPort=2 Mode=pulse PulseMs=1000
-io_link[6140]: Input 1: inactive
-io_link[6140]: Output 2: inactive
-io_link[6140]: Input 1: active -&gt; output 2: pulse of 1000 ms
-io_link[6140]: Input 1: inactive</code></pre></div>
+</div></div><p>With <code>invert</code>, the light is on until you press the button. This log is from <code>invert</code> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_link[257686]: Settings: InputPort=1 OutputPort=2 Mode=invert PulseMs=1000
+io_link[257686]: Input 1: inactive -&gt; output 2: active
+io_link[257686]: Input 1: active -&gt; output 2: inactive
+io_link[257686]: Input 1: inactive -&gt; output 2: active</code></pre></div>
+<p>With <code>pulse</code>, each press gives one second of light, however long you hold the button. This log is from <code>pulse</code> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_link[257686]: Settings: InputPort=1 OutputPort=2 Mode=pulse PulseMs=1000
+io_link[257686]: Input 1: inactive
+io_link[257686]: Output 2: inactive
+io_link[257686]: Input 1: active -&gt; output 2: pulse of 1000 ms
+io_link[257686]: Input 1: inactive</code></pre></div>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>The app is <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IO/blob/main/lessons/03-input-drives-output/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. It is C. It has four parts. Most of it is lessons 1 and 2: the same subscription, the same VAPIX account, <code>port_api()</code>, <code>setPorts</code> and <code>setStateSequence</code>. What&#39;s new is small.</p>
 <h3 id="1-the-inputs-state-at-the-start"><a class="anchor" href="#1-the-inputs-state-at-the-start" aria-hidden="true">#</a>1. The input&#39;s state at the start</h3>

@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>A gauge over OPC UA | Industrial</title>
-  <meta name="description" content="Read a dial gauge with the camera and serve the reading as a standard OPC UA analog value, with its range, its unit and a status that says how sure the camera is.">
+  <meta name="description" content="Read a dial gauge with the camera and serve the reading as a standard OPC UA analog value, with its range, its unit and a status that says how sure the app is.">
   <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/05-gauge/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/05-gauge/">
   <meta property="og:title" content="A gauge over OPC UA | Industrial">
-  <meta property="og:description" content="Read a dial gauge with the camera and serve the reading as a standard OPC UA analog value, with its range, its unit and a status that says how sure the camera is.">
+  <meta property="og:description" content="Read a dial gauge with the camera and serve the reading as a standard OPC UA analog value, with its range, its unit and a status that says how sure the app is.">
   <meta property="og:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/05-gauge/images/og-image.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
@@ -36,7 +36,7 @@
   <header class="lesson-hero">
     <div class="kicker"><span class="k">Industrial &middot; Lesson 5</span></div>
     <h1>A gauge over OPC UA</h1>
-    <p>Read a dial gauge with the camera and serve the reading as a standard OPC UA analog value, with its range, its unit and a status that says how sure the camera is.</p>
+    <p>Read a dial gauge with the camera and serve the reading as a standard OPC UA analog value, with its range, its unit and a status that says how sure the app is.</p>
     <div class="facts"><span>&#9201; 1 to 2 hours</span><span>Needs: Lesson 4; the OpenCV track helps</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/tree/main/lessons/05-gauge" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
@@ -153,7 +153,7 @@
 </svg>
 </figure>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
-<p>Load your camera settings in the terminal, as in the earlier lessons:</p>
+<p>Load <code>camera.env</code> in the terminal, as in the earlier lessons:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code></pre></div>
 <p>The first build takes a few minutes, as in lesson 4. Lessons 3 and 4 use the same port, 4840, so stop them first.</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop ind_opcua
@@ -176,13 +176,26 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ind_gauge</code></pre></div>
-</div></div><p>At first the app looks for a needle in the middle of the picture, where there may be none. At first the app logs <code>No needle found (best ray 0% dark): check the three points</code>, and serves <code>BadNoData</code>. Something dark in the middle of the picture could even pass for a needle, and give a reading of nothing, so show it the gauge first.</p>
+</div></div><p>At first the app looks for a needle in the middle of the picture, where there may be none, so it logs <code>No needle found (best ray 0% dark): check the three points</code> and serves <code>BadNoData</code>. Something dark in the middle of the picture could even pass for a needle, and give a reading of nothing, so show it the gauge first.</p>
 <h2 id="show-it-the-gauge"><a class="anchor" href="#show-it-the-gauge" aria-hidden="true">#</a>Show it the gauge</h2>
-<p>You need a dial gauge in the camera&#39;s view, with a dark needle on a light face. A real one is best. Without one, open the track&#39;s <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_Industrial/panel/">control panel</a> on a phone, a tablet or a second screen, about 1 to 2 m in front of the camera. It has a pressure gauge of 0 to 10 bar: tap the screen for its controls and move the needle with the slider, or choose <strong>Auto</strong>, and the pressure drifts by itself, now and then into the red zone. Light the room, as in lesson 4. If your camera can zoom, or has view areas, frame the panel so the gauge is big in the picture: the more pixels the needle has, the closer the reading.</p>
-<p>Open the app&#39;s settings page: in the camera&#39;s web page, go to <strong>Apps</strong>, and click <strong>Open</strong> on <strong>Industrial 5 Gauge</strong>. Or go straight to <code>http://&lt;camera address&gt;/local/ind_gauge/index.html</code>. Click three points on the gauge, as in OpenCV lesson 3: its center, the lowest mark, the highest mark. Then type the values at the lowest and highest marks, the unit, and the alarm limit, and save. The <code>Camera</code> setting (default 1) is the view the app reads; set it to 2 or more for a view area.</p>
+<p>You need a dial gauge in the camera&#39;s view, with a dark needle on a light face. A real one is best. Without one, use the track&#39;s <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_Industrial/panel/">control panel</a>. It has a pressure gauge of 0 to 10 bar.</p>
+<ol>
+<li>Open the control panel on a phone, a tablet or a second screen, about 1 to 2 m in front of the camera.</li>
+<li>Tap the screen for its controls. Move the needle with the slider, or choose <strong>Auto</strong>, and the pressure drifts by itself, now and then into the red zone.</li>
+<li>Light the room, as in lesson 4.</li>
+<li>If your camera can zoom, or has view areas, frame the panel so the gauge is big in the picture: the more pixels the needle has, the closer the reading.</li>
+</ol>
+<p>Then show the app the gauge:</p>
+<ol>
+<li>Open the app&#39;s settings page: in the camera&#39;s web page, go to <strong>Apps</strong>, and click <strong>Open</strong> on <strong>Industrial 5 Gauge</strong>. Or go straight to <code>http://&lt;camera address&gt;/local/ind_gauge/index.html</code>.</li>
+<li>Click three points on the gauge, as in OpenCV lesson 3: its center, the lowest mark, the highest mark.</li>
+<li>Type the values at the lowest and highest marks, the unit, and the alarm limit, and save.</li>
+</ol>
+<p>The <code>Camera</code> setting (default 1) is the view the app reads; set it to 2 or more for a view area.</p>
 <figure><img src="images/page.webp?v=949e7ff368" alt="The settings page: a picture from the camera of the control panel, with a stack light tower, a pressure gauge of 0 to 10 bar and a display showing 1284. Three points are clicked on the gauge: Center on its middle, Min on the 0 mark and Max on the 10 mark. Below: lowest value 0, highest 10, unit BAR, AboveAlarm when above 8, and the app&#39;s latest log lines." loading="lazy"></figure>
 <p>The unit is a <strong>UNECE code</strong>, the United Nations&#39; list of unit codes that OPC UA uses: <code>BAR</code> bar, <code>KPA</code> kilopascal, <code>PS</code> psi, <code>CEL</code> degree Celsius, <code>P1</code> percent, and many more. The page suggests the common ones. The panel&#39;s gauge says bar on its face, so the unit is <code>BAR</code>, and the red zone starts at 8, so the alarm limit is 8.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<p>The app logs this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_gauge[1048605]: Scale 0 to 10 bar, clockwise; alarm above 8
 ind_gauge[1048605]: Gauge: 4.18 bar (good)</code></pre></div>
 <p>The app logs a reading when it moves by 2% of the scale, or when its status changes. Browse it, as in lessons 3 and 4:</p>
@@ -195,6 +208,7 @@ Gauge/AboveAlarm              Boolean            False  ns=2;s=AboveAlarm
 Gauge/AlarmAbove              Double              8.00  writable ns=2;s=AlarmAbove</code></pre></div>
 <p><code>Value</code> is just a number; its two properties say what it means. Now watch it while the needle moves: to 5.5 bar, into the red zone at 8.5, back to 6, past the end of the scale, to 5, then the gauge hidden, and back.</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tools/plant.sh opcua watch</code></pre></div>
+<p>The watch prints this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Watching 5 variables; Ctrl+C stops.
 11:52:08 UTC  Gauge/Value = 4.18
 11:52:08 UTC  Gauge/Value/EURange = 0.00 to 10.00
@@ -226,6 +240,7 @@ ind_gauge[1048605]: Gauge: 5.12 bar (uncertain)</code></pre></div>
 <p>The plant can set the alarm limit, as lesson 3&#39;s <code>TooHotAbove</code>. It must be on the gauge&#39;s scale:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tools/plant.sh opcua write AlarmAbove 7.5
 tools/plant.sh opcua write AlarmAbove 12</code></pre></div>
+<p>The client prints:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>AlarmAbove is now 7.50
 The camera said no: BadOutOfRange, The value was out of range.(BadOutOfRange)</code></pre></div>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
@@ -234,7 +249,7 @@ The camera said no: BadOutOfRange, The value was out of range.(BadOutOfRange)</c
 <p><code>read_gauge()</code> is OpenCV lesson 3&#39;s: it marks the dark parts of the gauge, then walks from the lowest mark to the highest, half a degree at a time, and finds the ray from the center that is dark nearly all the way. The needle&#39;s angle becomes a <strong>fraction</strong> of the scale: 0 at the lowest mark, 1 at the highest.</p>
 <p>One change: it also looks 15 degrees past both ends, and says what it finds there, so a fraction can be a little below 0 or above 1. OpenCV lesson 3 stopped at the ends. For a plant, a needle past the end is worth knowing about.</p>
 <h3 id="2-the-middle-reading"><a class="anchor" href="#2-the-middle-reading" aria-hidden="true">#</a>2. The middle reading</h3>
-<p>The video thread reads 5 frames a second and hands each reading to the main loop, as in lesson 4. <code>decide()</code> keeps the last second, 5 readings, and takes the <strong>middle</strong> one, the median:</p>
+<p>The video thread reads 5 frames a second and hands each reading to the main loop, as in lesson 4. <code>decide()</code> keeps the last second, 5 readings, and takes the <strong>middle</strong> one, the median. <code>std::nth_element()</code> puts the element that would be in the middle of a sorted list at that place, without sorting the rest:</p>
 <div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>std::nth_element(found.begin(), found.begin() + found.size() / 2, found.end());
 double fraction = found[found.size() / 2];</code></pre></div>
 <p>One bad frame, with a shadow or a hand in it, would pull an average off; it doesn&#39;t move the middle. If most of the 5 frames found no needle, the app keeps its last value and marks it <code>UncertainLastUsableValue</code>.</p>
@@ -255,7 +270,7 @@ write_property(app, &quot;Value&quot;, &quot;EURange&quot;, &amp;range, &amp;UA_
 app.status = side ? UA_STATUSCODE_UNCERTAINENGINEERINGUNITSEXCEEDED : UA_STATUSCODE_GOOD;</code></pre></div>
 <p>Within 3% of the ends, the needle is on the scale, and the value is clamped to it: a needle resting on its stop at 0 reads 0, not -0.2. The 3% is a little more than the reading&#39;s own error, so a needle resting on its stop doesn&#39;t read as off the scale. Further out, the value is still the app&#39;s best guess, and the status says so.</p>
 <h3 id="6-rounding"><a class="anchor" href="#6-rounding" aria-hidden="true">#</a>6. Rounding</h3>
-<p>A camera reads a gauge to about a thousandth of its scale, so the app rounds to that, in decimal steps: 0.1 on a scale of 100. A value that doesn&#39;t change isn&#39;t sent to subscribers again, so a still needle doesn&#39;t flood the plant with new values.</p>
+<p>The app reads a gauge to about a thousandth of its scale, so the app rounds to that, in decimal steps: 0.1 on a scale of 100. A value that doesn&#39;t change isn&#39;t sent to subscribers again, so a still needle doesn&#39;t flood the plant with new values.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>A counterclockwise gauge.</strong> Some gauges go from right to left. Uncheck <em>The needle goes clockwise</em> and click the lowest mark on the right. Does the value still go up when the needle moves toward the highest mark?</li>
@@ -300,7 +315,7 @@ app.status = side ? UA_STATUSCODE_UNCERTAINENGINEERINGUNITSEXCEEDED : UA_STATUSC
 <li><a href="https://github.com/AxisCommunications/opc-ua-gaugereader-acap" target="_blank" rel="noopener"><code>opc-ua-gaugereader-acap</code></a>: reads an analog gauge with video analytics, and serves the value over OPC UA.</li>
 </ul>
 <h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
-<p>The camera reads a light and a gauge. In <a href="../06-alarms/">lesson 6</a> it raises alarms: any of the camera&#39;s own events, such as an input or a tampered view, as Modbus inputs a PLC can act on.</p>
+<p>Your camera reads a light and a gauge. In <a href="../06-alarms/">lesson 6</a> it raises alarms: any of the device&#39;s own events, such as an input or a tampered view, as Modbus inputs a PLC can act on.</p>
 
       <nav class="pager" aria-label="Lesson navigation">
         <a class="prev" href="../04-stack-light/"><small>Previous</small>A stack light over OPC UA</a>

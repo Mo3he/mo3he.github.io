@@ -43,16 +43,16 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">ACAP Foundations</a>
-      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li class="current"><a href="../05-debugging/" aria-current="page"><span class="num">5</span>Debugging</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#log-levels-and-a-verbose-mode">Log levels and a verbose mode</a></li><li><a href="#bug-1-the-crash">Bug 1: the crash</a></li><li><a href="#bug-2-the-error-exit">Bug 2: the error exit</a></li><li><a href="#bug-3-the-hang">Bug 3: the hang</a></li><li><a href="#going-further-gdb">Going further: gdb</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../06-ai/"><span class="num">6</span>Code with an AI assistant</a></li></ol>
+      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li><a href="../01-hello/"><span class="num">1</span>Your first app</a></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li class="current"><a href="../05-debugging/" aria-current="page"><span class="num">5</span>Debugging</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#log-levels-and-a-verbose-mode">Log levels and a verbose mode</a></li><li><a href="#bug-1-the-crash">Bug 1: the crash</a></li><li><a href="#bug-2-the-error-exit">Bug 2: the error exit</a></li><li><a href="#bug-3-the-hang">Bug 3: the hang</a></li><li><a href="#going-further-gdb">Going further: gdb</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../06-ai/"><span class="num">6</span>Code with an AI assistant</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
 <ul>
 <li>How to read the app log, including what the <strong>system</strong> says about your app</li>
-<li>Log levels, and how to add a &quot;verbose&quot; mode that shows extra detail on demand</li>
-<li>The three ways an app fails (crash, error exit and hang), and the <strong>signature</strong> each leaves in the log</li>
+<li>What the <strong>log levels</strong> are, and how to add a &quot;verbose&quot; mode that shows extra detail on demand</li>
+<li>What the three ways an app fails (crash, error exit and hang) look like, and the <strong>signature</strong> each leaves in the log</li>
 <li>How <code>runMode:&nbsp;respawn</code> affects a crashing app, and why a crash loop is easy to miss</li>
-<li>Where to go next for step-by-step debugging with gdb</li>
+<li>Where to go for step-by-step debugging with gdb</li>
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p>Your app runs on a device with no screen and no debugger attached. Most of the time, <strong>the log is all you have</strong>. The good news: when you know what to look for, the log tells you a lot more than your own <code>syslog</code> lines. The kernel and <strong>systemd</strong>, the service manager that starts and stops apps, report every crash and restart.</p>
@@ -95,7 +95,8 @@
 </svg>
 </figure>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
-<p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
+<p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app.</p>
+<p>The last command, <code>cam.sh&nbsp;follow</code>, keeps running and prints new log lines, so it holds the terminal. Keep it running, and change settings from a second terminal. Run <code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code> there too.</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/05-debugging
 ./build.sh
 cam.sh install build/Tutorial_Debugging_1_0_1_aarch64.eap
@@ -110,10 +111,11 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i -E &#39;tut_debug|Core dump ID&#39;</code></pre></div>
-</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3096357]: Started (pid 3096357)
+</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<p>The app logs this:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3096357]: Started (pid 3096357)
 tut_debug[3096357]: Heartbeat 1: inside is 21 C
 tut_debug[3096357]: Heartbeat 2: outside is 4 C</code></pre></div>
-<p>Keep <code>follow</code> running in one terminal, and change settings from a second one. (Run <code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code> there too.)</p>
 <div class="callout tip"><strong>Tip</strong><p><code>cam.sh&nbsp;logs</code> shows <strong>every</strong> log line that mentions your app, not just the ones it wrote itself. That&#39;s on purpose: the most useful lines in this lesson come from the kernel and systemd.</p>
 </div>
 <h2 id="log-levels-and-a-verbose-mode"><a class="anchor" href="#log-levels-and-a-verbose-mode" aria-hidden="true">#</a>Log levels and a verbose mode</h2>
@@ -121,10 +123,10 @@ tut_debug[3096357]: Heartbeat 2: outside is 4 C</code></pre></div>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_debug Verbose yes</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.tut_debug.Verbose=yes</code></pre></div>
-</div></div><p>The app now sends the tick lines, but the camera&#39;s system log still doesn&#39;t show them: AXIS OS keeps debug-level messages out of the system log, whatever the app sends. You only see the heartbeats:</p>
+</div></div><p>The app now sends the tick lines, but the system log of the Axis device still doesn&#39;t show them: AXIS OS keeps debug-level messages out of the system log, whatever the app sends. You only see the heartbeats:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3096357]: root.Tut_debug.Verbose changed to &#39;yes&#39;
 tut_debug[3096357]: Heartbeat 7: inside is 21 C</code></pre></div>
-<p>That is how log levels work in practice: the app decides what it sends, and the system decides what it keeps. Keep the detail you want to see on a camera at <code>LOG_INFO</code> or above, and use <code>LOG_DEBUG</code> for detail you only need while developing.</p>
+<p>That is how log levels work in practice: the app decides what it sends, and the system decides what it keeps. Keep the detail you want to see on an Axis device at <code>LOG_INFO</code> or above, and use <code>LOG_DEBUG</code> for detail you only need while developing.</p>
 <p>The code uses <code>setlogmask</code> to drop messages below a chosen level before they&#39;re sent:</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>setlogmask(g_strcmp0(verbose, &quot;yes&quot;) == 0 ? LOG_UPTO(LOG_DEBUG) : LOG_UPTO(LOG_INFO));</code></pre></div>
 <p>Use the levels consistently and the log stays readable:</p>
@@ -149,7 +151,7 @@ tut_debug[3096357]: Heartbeat 7: inside is 21 C</code></pre></div>
 </tr>
 <tr>
 <td><code>LOG_DEBUG</code></td>
-<td>Detail you only want while developing (the camera&#39;s system log leaves it out)</td>
+<td>Detail you only want while developing (the system log of the device leaves it out)</td>
 </tr>
 </tbody></table>
 <p>Switch Verbose off again before you continue:</p>
@@ -160,7 +162,8 @@ tut_debug[3096357]: Heartbeat 7: inside is 21 C</code></pre></div>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_debug Bug crash</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.tut_debug.Bug=crash</code></pre></div>
-</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3090731]: root.Tut_debug.Bug changed to &#39;crash&#39;
+</div></div><p>The log shows this:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3090731]: root.Tut_debug.Bug changed to &#39;crash&#39;
 tut_debug[3090731]: Looking up the &#39;garage&#39; sensor...
 kernel: tut_debug: tut_debug: potentially unexpected fatal signal 11.
 dbg-cgi[1560]: Core dump ID: Axis-P3288_1796196897_3090731.core
@@ -173,7 +176,7 @@ kernel: tut_debug: tut_debug: potentially unexpected fatal signal 11.</code></pr
 <p>How to read it:</p>
 <ul>
 <li><strong><code>fatal&nbsp;signal&nbsp;11</code></strong> and <strong><code>status=11/SEGV</code></strong>: a <em>segmentation fault</em>. The program touched memory it doesn&#39;t own, almost always a <code>NULL</code> pointer or a pointer to freed memory.</li>
-<li><strong><code>Core&nbsp;dump&nbsp;ID</code></strong>: the camera saved a snapshot of the crashed program (a <em>core dump</em>). Axis support can use it, and you can open it with gdb (see the end of this lesson).</li>
+<li><strong><code>Core&nbsp;dump&nbsp;ID</code></strong>: the Axis device saved a snapshot of the crashed program (a <em>core dump</em>). Axis support can use it, and you can open it with gdb (see the end of this lesson).</li>
 <li><strong><code>Scheduled restart job, restart counter is at 6</code></strong>: because the app uses <code>runMode:&nbsp;respawn</code>, systemd restarts it. It crashes again, and again. This is a <strong>crash loop</strong>. The counter goes up by one with every crash, so yours shows however many crashes it has seen so far.</li>
 <li><strong>The process ID changes</strong> every time (<code>3090731</code>, <code>3090758</code>, ...). In a healthy app it stays the same.</li>
 </ul>
@@ -196,7 +199,8 @@ if (!sensor) {
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set tut_debug Bug exit</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.tut_debug.Bug=exit</code></pre></div>
-</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3092917]: Could not open /does/not/exist.conf, giving up
+</div></div><p>The log shows this (these lines are from a different run than the crash above, so the restart counter differs):</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_debug[3092917]: Could not open /does/not/exist.conf, giving up
 systemd[1]: sdktut_debug.service: Main process exited, code=exited, status=1/FAILURE
 systemd[1]: sdktut_debug.service: Failed with result &#39;exit-code&#39;.
 systemd[1]: sdktut_debug.service: Scheduled restart job, restart counter is at 14.</code></pre></div>
@@ -212,7 +216,7 @@ systemd[1]: sdktut_debug.service: Scheduled restart job, restart counter is at 1
   --data-urlencode root.tut_debug.Bug=none</code></pre></div>
 </div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>parhand[644]: Could not send dbus message: ... com.axis.Param.ChangeNotification
   string:&#39;root.Tut_debug.Bug&#39; string:&#39;none&#39; : Did not receive a reply.</code></pre></div>
-<p>That&#39;s the clue. The camera&#39;s parameter service tried to tell the app about the change and got no answer, because the app&#39;s <strong>main loop is stuck</strong> and can&#39;t process anything: not timers, not settings, not web requests, not even the request to stop.</p>
+<p>That&#39;s the clue. The device&#39;s parameter service tried to tell the app about the change and got no answer, because the app&#39;s <strong>main loop is stuck</strong> and can&#39;t process anything: not timers, not settings, not web requests, not even the request to stop.</p>
 <p>Restart it:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh restart tut_debug</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \

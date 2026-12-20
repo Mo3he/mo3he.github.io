@@ -191,7 +191,7 @@ bbox_commit(boxes, 0);
 bbox_destroy(boxes);</code></pre></div>
 <p>When the app stops, it removes its boxes, so none are left frozen on the video.</p>
 <h2 id="a-legacy-version-for-axis-os-11"><a class="anchor" href="#a-legacy-version-for-axis-os-11" aria-hidden="true">#</a>A legacy version, for AXIS OS 11</h2>
-<p>On AXIS OS 11.11 the camera has bbox, but apps can&#39;t use it: the app stops with <code>Could not start the Bounding Box API: Resource temporarily unavailable</code>. The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/04-boxes/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written for those cameras. It runs the same detector and draws the same boxes, with the older <strong>axoverlay</strong> API and Cairo, like the legacy versions of lessons 1 to 3. It needs an ARTPEC-7, -8 or -9 chip.</p>
+<p>On AXIS OS 11.11 the Axis device has bbox, but apps can&#39;t use it: the app stops with <code>Could not start the Bounding Box API: Resource temporarily unavailable</code>. The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/04-boxes/legacy/" target="_blank" rel="noopener"><code>legacy/</code></a> folder has this lesson&#39;s app written for those devices. It runs the same detector and draws the same boxes, with the older <strong>axoverlay</strong> API and Cairo, like the legacy versions of lessons 1 to 3. It needs an ARTPEC-7, -8 or -9 chip.</p>
 <p>Build it in the <code>legacy</code> folder, then install and start it:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Overlays/lessons/04-boxes/legacy
 ./build.sh
@@ -234,7 +234,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>Could not start the Bounding Box API</code></summary><p>Check that the manifest puts the app in the <code>video</code> group. If the message ends with <code>Resource temporarily unavailable</code> and the camera has AXIS OS 11, use the <a href="#a-legacy-version-for-axis-os-11">legacy version</a>.</p>
+<summary><code>Could not start the Bounding Box API</code></summary><p>Check that the manifest puts the app in the <code>video</code> group. If the message ends with <code>Resource temporarily unavailable</code> and the Axis device has AXIS OS 11, use the <a href="#a-legacy-version-for-axis-os-11">legacy version</a>.</p>
 </details><details>
 <summary>The boxes are shifted or too narrow</summary><p>The frames and the video have different shapes. If your camera&#39;s video is 4:3, ask VDO for 4:3 frames, such as 512x384, so the model sees the same picture as the video.</p>
 </details><details>

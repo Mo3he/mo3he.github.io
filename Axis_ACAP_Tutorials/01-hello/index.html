@@ -43,18 +43,18 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">ACAP Foundations</a>
-      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li class="current"><a href="../01-hello/" aria-current="page"><span class="num">1</span>Your first app</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-big-picture">The big picture</a></li><li><a href="#the-files">The files</a></li><li><a href="#build-it">Build it</a></li><li><a href="#install-and-run-it">Install and run it</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#how-the-build-works">How the build works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li><li><a href="../06-ai/"><span class="num">6</span>Code with an AI assistant</a></li></ol>
+      <ol><li><a href="../00-setup/"><span class="num">0</span>Set up your computer and camera</a></li><li class="current"><a href="../01-hello/" aria-current="page"><span class="num">1</span>Your first app</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-build-works">How the build works</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-parameters/"><span class="num">2</span>Settings with parameters</a></li><li><a href="../03-events/"><span class="num">3</span>Events the camera can act on</a></li><li><a href="../04-web-ui/"><span class="num">4</span>A web page for your app</a></li><li><a href="../05-debugging/"><span class="num">5</span>Debugging</a></li><li><a href="../06-ai/"><span class="num">6</span>Code with an AI assistant</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
 <ul>
-<li>The four files every ACAP is made of, plus the two that build it, and what each one does</li>
+<li>What the four files every ACAP is made of, plus the two that build it, do</li>
 <li>How to build an app into an installable package (an <code>.eap</code> file)</li>
 <li>How to install, start and stop it, from the web page and from the command line</li>
 <li>How to read your app&#39;s log, the most important debugging tool you have</li>
 </ul>
-<h2 id="the-big-picture"><a class="anchor" href="#the-big-picture" aria-hidden="true">#</a>The big picture</h2>
-<p>An ACAP app is a program that runs inside the camera, next to the camera&#39;s own software. It uses the camera&#39;s services: the video, the AI accelerator, settings, events, the web server, the log. Each lesson and track teaches one or more of them. This lesson is the bottom of the picture: building on your computer and installing.</p>
+<h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
+<p>An ACAP app is a program that runs inside an Axis device, next to the device&#39;s own software. It uses the device&#39;s services: the video, the AI accelerator, settings, events, the web server, the log. Each lesson and track teaches one or more of them. This lesson is the bottom of the picture: building on your computer and installing.</p>
 <figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 670" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Inside the camera, your app uses the camera's services: video frames, the AI accelerator, overlays, parameters, the web server, the event system, the system log and the I/O ports. A browser shows your app's page through the web server, your app sends data to an MQTT broker for Home Assistant, sensors and lights are wired to the I/O ports, and your computer builds the app and installs it. Each part names the track or lesson that teaches it.">
   
   <defs>
@@ -132,10 +132,68 @@
   <text class="s api-text" x="315" y="556" text-anchor="start">installs the app</text>
 </svg>
 </figure>
-<h2 id="the-files"><a class="anchor" href="#the-files" aria-hidden="true">#</a>The files</h2>
+<h3 id="the-files"><a class="anchor" href="#the-files" aria-hidden="true">#</a>The files</h3>
 <p>Every lesson is one folder with one complete app in it. This is lesson 1:</p>
 <ul class="tree" aria-label="Folder structure"><li class="folder" style="--d:0"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>lessons/01-hello/</code></span><span class="tree-desc"></span></li><li class="file" style="--d:1"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>README.md</code></span><span class="tree-desc">this page</span></li><li class="file" style="--d:1"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>build.sh</code></span><span class="tree-desc">builds the app (the same script in every lesson)</span></li><li class="file" style="--d:1"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>Dockerfile</code></span><span class="tree-desc">the build recipe build.sh uses</span></li><li class="folder" style="--d:1"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>app/</code></span><span class="tree-desc">the app: everything that ends up on the camera</span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>manifest.json</code></span><span class="tree-desc">name, version and settings of the app</span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>LICENSE</code></span><span class="tree-desc">the license the app is shipped under</span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>Makefile</code></span><span class="tree-desc">how to compile main.c</span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>main.c</code></span><span class="tree-desc">the program</span></li><li class="folder built" style="--d:1"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>build/</code></span><span class="tree-desc">output folder <em>created by the build</em></span></li><li class="package built" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6.5v11L12 22l9-4.5v-11zm0 2.2 6.6 3.3L12 10.8 5.4 7.5zM5 9.2l6 3v7.4l-6-3zm8 10.4v-7.4l6-3v7.4z"/></svg><code>Tutorial_Hello_1_0_1_aarch64.eap</code></span><span class="tree-desc">the app package <em>created by the build</em></span></li></ul>
 <p>You only edit what&#39;s in <code>app/</code>. Building hands that folder to the ACAP SDK, which compiles <code>main.c</code> and packs the program, the manifest and the license into one <code>.eap</code> package. <code>acap-build</code> refuses to build an app without a <code>LICENSE</code> file, so every app has one.</p>
+<p>Because the folder is complete, it&#39;s also a template: to start your own app later, copy a lesson folder and change it.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/01-hello/app/manifest.json" target="_blank" rel="noopener"><code>app/manifest.json</code></a></td>
+<td>Describes the app to the camera: its name, version, who made it, how to run it, and which AXIS OS versions it supports.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/01-hello/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a></td>
+<td>The program itself, in C.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/01-hello/app/Makefile" target="_blank" rel="noopener"><code>app/Makefile</code></a></td>
+<td>Tells the compiler how to turn <code>main.c</code> into a program, and which libraries to use.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/01-hello/app/LICENSE" target="_blank" rel="noopener"><code>app/LICENSE</code></a></td>
+<td>The license the app is shipped under. It&#39;s packed into the <code>.eap</code>, and the camera shows it under the app&#39;s <strong>Open-source license</strong> menu.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/01-hello/Dockerfile" target="_blank" rel="noopener"><code>Dockerfile</code></a></td>
+<td>The build recipe: start from the Axis SDK image, copy <code>app/</code> in, run <code>acap-build</code>.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/01-hello/build.sh" target="_blank" rel="noopener"><code>build.sh</code></a></td>
+<td>Runs the build with Docker or Podman and copies the result into <code>build/</code>.</td>
+</tr>
+</tbody></table>
+<h3 id="the-manifest"><a class="anchor" href="#the-manifest" aria-hidden="true">#</a>The manifest</h3>
+<p>This is the app&#39;s <code>manifest.json</code>:</p>
+<div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>{
+  &quot;schemaVersion&quot;: &quot;2.0.0&quot;,
+  &quot;acapPackageConf&quot;: {
+    &quot;setup&quot;: {
+      &quot;appName&quot;: &quot;tut_hello&quot;,
+      &quot;friendlyName&quot;: &quot;Tutorial Hello&quot;,
+      &quot;vendor&quot;: &quot;Your name&quot;,
+      &quot;vendorId&quot;: &quot;0000000000&quot;,
+      &quot;vendorUrl&quot;: &quot;https://example.com&quot;,
+      &quot;version&quot;: &quot;1.0.1&quot;,
+      &quot;runMode&quot;: &quot;never&quot;,
+      &quot;compatibleOsVersions&quot;: [{ &quot;min&quot;: &quot;11.11&quot;, &quot;max&quot;: &quot;13&quot; }]
+    }
+  }
+}</code></pre></div>
+<ul>
+<li><strong><code>appName</code></strong> is the app&#39;s ID on the camera: no spaces, and it must match the program file the <code>Makefile</code> builds. You use it in commands, such as <code>cam.sh&nbsp;start&nbsp;tut_hello</code>, which sends <code>control.cgi?action=start&amp;package=tut_hello</code>.</li>
+<li><strong><code>friendlyName</code></strong> is what people see in the web interface.</li>
+<li><strong><code>runMode</code></strong> decides what happens when the program ends. <code>never</code> means the camera never starts it by itself, not even after a reboot: it runs only when you start it, and isn&#39;t restarted when it ends. That suits this app: it prints a few lines and exits. Apps that should keep running use <code>respawn</code>, and the camera restarts them if they stop. You&#39;ll see that in lesson 2.</li>
+<li><strong><code>compatibleOsVersions</code></strong> lists the AXIS OS versions the app may be installed on.</li>
+<li><strong><code>vendor</code></strong>, <strong><code>vendorId</code></strong> and <strong><code>vendorUrl</code></strong> say who made the app. The lessons ship with placeholders, because the right values are yours, not the tutorial&#39;s. <code>build.sh</code> fills in <code>VENDOR</code> and <code>VENDOR_ID</code> from your <code>camera.env</code>. On AXIS OS 13 the <code>vendorId</code> must match your Developer Mode app (see <a href="../00-setup/#axis-os-13-and-newer-turn-on-developer-mode">lesson 0</a>). When you later have an app signed by Axis, the signing service checks that both <code>vendor</code> and <code>vendorId</code> match your Axis vendor account, so use the exact values from your account for both.</li>
+</ul>
+<p>The whole path, from your folder to a line in the log:</p>
 <figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="1. build.sh hands the app folder, with manifest.json, main.c, Makefile and LICENSE, to the ACAP SDK container in Docker or Podman, where acap-build compiles and packs it. 2. The result is build/Tutorial_Hello_1_0_1_aarch64.eap. 3. cam.sh install, curl or the Apps page uploads it to the camera. 4. Start the app tut_hello. 5. It writes lines with syslog to the camera's log, which cam.sh logs reads back.">
   
   <defs>
@@ -183,63 +241,9 @@
   <text class="s" x="290" y="262" text-anchor="middle">3 to 5: with cam.sh, curl or the web page</text>
 </svg>
 </figure>
-<p>Because the folder is complete, it&#39;s also a template: to start your own app later, copy a lesson folder and change it.</p>
-<table>
-<thead>
-<tr>
-<th>File</th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/01-hello/app/manifest.json" target="_blank" rel="noopener"><code>app/manifest.json</code></a></td>
-<td>Describes the app to the camera: its name, version, who made it, how to run it, and which AXIS OS versions it supports.</td>
-</tr>
-<tr>
-<td><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/01-hello/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a></td>
-<td>The program itself, in C.</td>
-</tr>
-<tr>
-<td><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/01-hello/app/Makefile" target="_blank" rel="noopener"><code>app/Makefile</code></a></td>
-<td>Tells the compiler how to turn <code>main.c</code> into a program, and which libraries to use.</td>
-</tr>
-<tr>
-<td><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/01-hello/app/LICENSE" target="_blank" rel="noopener"><code>app/LICENSE</code></a></td>
-<td>The license the app is shipped under. It&#39;s packed into the <code>.eap</code>, and the camera shows it under the app&#39;s <strong>Open-source license</strong> menu.</td>
-</tr>
-<tr>
-<td><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/01-hello/Dockerfile" target="_blank" rel="noopener"><code>Dockerfile</code></a></td>
-<td>The build recipe: start from the Axis SDK image, copy <code>app/</code> in, run <code>acap-build</code>.</td>
-</tr>
-<tr>
-<td><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/01-hello/build.sh" target="_blank" rel="noopener"><code>build.sh</code></a></td>
-<td>Runs the build with Docker or Podman and copies the result into <code>build/</code>.</td>
-</tr>
-</tbody></table>
-<p>Here is the manifest:</p>
-<div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>{
-  &quot;schemaVersion&quot;: &quot;2.0.0&quot;,
-  &quot;acapPackageConf&quot;: {
-    &quot;setup&quot;: {
-      &quot;appName&quot;: &quot;tut_hello&quot;,
-      &quot;friendlyName&quot;: &quot;Tutorial Hello&quot;,
-      &quot;vendor&quot;: &quot;Your name&quot;,
-      &quot;vendorId&quot;: &quot;0000000000&quot;,
-      &quot;vendorUrl&quot;: &quot;https://example.com&quot;,
-      &quot;version&quot;: &quot;1.0.1&quot;,
-      &quot;runMode&quot;: &quot;never&quot;,
-      &quot;compatibleOsVersions&quot;: [{ &quot;min&quot;: &quot;11.11&quot;, &quot;max&quot;: &quot;13&quot; }]
-    }
-  }
-}</code></pre></div>
-<ul>
-<li><strong><code>appName</code></strong> is the app&#39;s ID on the camera: no spaces, and it must match the program file the <code>Makefile</code> builds. You use it in commands, such as <code>cam.sh&nbsp;start&nbsp;tut_hello</code>, which sends <code>control.cgi?action=start&amp;package=tut_hello</code>.</li>
-<li><strong><code>friendlyName</code></strong> is what people see in the web interface.</li>
-<li><strong><code>runMode</code></strong> decides what happens when the program ends. <code>never</code> means the camera never starts it by itself, not even after a reboot: it runs only when you start it, and isn&#39;t restarted when it ends. That suits this app: it prints a few lines and exits. Apps that should keep running use <code>respawn</code>, and the camera restarts them if they stop. You&#39;ll see that in lesson 2.</li>
-<li><strong><code>compatibleOsVersions</code></strong> lists the AXIS OS versions the app may be installed on.</li>
-<li><strong><code>vendor</code></strong>, <strong><code>vendorId</code></strong> and <strong><code>vendorUrl</code></strong> say who made the app. The lessons ship with placeholders, because the right values are yours, not the tutorial&#39;s. <code>build.sh</code> fills in <code>VENDOR</code> and <code>VENDOR_ID</code> from your <code>camera.env</code>. On AXIS OS 13 the <code>vendorId</code> must match your Developer Mode app (see <a href="../00-setup/#axis-os-13-and-newer-turn-on-developer-mode">lesson 0</a>). When you later have an app signed by Axis, the signing service checks that both <code>vendor</code> and <code>vendorId</code> match your Axis vendor account, so use the exact values from your account for both.</li>
-</ul>
-<h2 id="build-it"><a class="anchor" href="#build-it" aria-hidden="true">#</a>Build it</h2>
+<h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<p>You build the app, then install and start it on your device. The steps below show each part, with the commands that <code>build.sh</code> and <code>cam.sh</code> run for you.</p>
+<h3 id="build-it"><a class="anchor" href="#build-it" aria-hidden="true">#</a>Build it</h3>
 <p>If you opened a new terminal, load <code>camera.env</code> first. Then go into the lesson folder and run its build script:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/01-hello
 ./build.sh</code></pre></div>
@@ -261,8 +265,10 @@ podman cp &quot;$(podman create --platform linux/amd64 tut-hello)&quot;:/opt/app
 <li><strong><code>build</code></strong> follows the <code>Dockerfile</code>: it starts the Axis SDK, copies <code>app/</code> in and runs <code>acap-build</code>. The result is a container <em>image</em> called <code>tut-hello</code>, with the finished app in its <code>/opt/app</code> folder.</li>
 <li><strong><code>rm</code>, <code>create</code> and <code>cp</code></strong> remove the old <code>build</code> folder (otherwise <code>cp</code> would put the new one <em>inside</em> it), make a container from the image, and copy <code>/opt/app</code> out to <code>./build</code> on your computer. The <code>.eap</code> is in there, next to the compiled program and some build files.</li>
 </ol>
-<p><code>--platform&nbsp;linux/amd64</code> is there because the SDK image only exists for Intel and AMD processors; on Apple silicon or other ARM computers, Docker and Podman run it through emulation. The <code>--build-arg</code> options pass your vendor details from <code>camera.env</code> into the build; without them the app keeps the placeholders, and AXIS OS 13 refuses to install it (<code>Error:&nbsp;53</code>). <code>build.sh</code> also passes the architecture (<code>--build-arg&nbsp;ARCH=armv7hf</code> for 32-bit cameras), names the image after the lesson folder, and removes the temporary container afterwards. Run by hand, the container stays: <code>docker&nbsp;ps&nbsp;-a</code> (or <code>podman&nbsp;ps&nbsp;-a</code>) lists it, and <code>docker&nbsp;container&nbsp;prune</code> (or <code>podman&nbsp;container&nbsp;prune</code>) removes stopped ones.</p>
-<h2 id="install-and-run-it"><a class="anchor" href="#install-and-run-it" aria-hidden="true">#</a>Install and run it</h2>
+<p><code>--platform&nbsp;linux/amd64</code> is there because the SDK image only exists for Intel and AMD processors. On Apple silicon or other ARM computers, Docker and Podman run it through emulation.</p>
+<p>The <code>--build-arg</code> options pass your vendor details from <code>camera.env</code> into the build. Without them the app keeps the placeholders, and AXIS OS 13 refuses to install it (<code>Error:&nbsp;53</code>).</p>
+<p><code>build.sh</code> also passes the architecture (<code>--build-arg&nbsp;ARCH=armv7hf</code> for 32-bit devices), names the image after the lesson folder, and removes the temporary container afterwards. Run by hand, the container stays: <code>docker&nbsp;ps&nbsp;-a</code> (or <code>podman&nbsp;ps&nbsp;-a</code>) lists it, and <code>docker&nbsp;container&nbsp;prune</code> (or <code>podman&nbsp;container&nbsp;prune</code>) removes stopped ones.</p>
+<h3 id="install-and-run-it"><a class="anchor" href="#install-and-run-it" aria-hidden="true">#</a>Install and run it</h3>
 <p>You can do this with <code>cam.sh</code>, with plain <code>curl</code>, or with the camera&#39;s web page. Try each once; after that, use whichever you like.</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button><button type="button" role="tab" data-tab="web-page" aria-selected="false">Web page</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh install build/Tutorial_Hello_1_0_1_aarch64.eap
 cam.sh start tut_hello
@@ -343,17 +349,35 @@ start tut_hello: OK</code></pre></div>
 </tbody></table>
 <p>The <a href="https://developer.axis.com/vapix/" target="_blank" rel="noopener">VAPIX documentation</a> describes these and many more. Set <code>CAM_QUIET=1</code> to hide the requests.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_hello[3043681]: Hello from your first ACAP!
-tut_hello[3043681]: This camera has 6 larod devices:
-tut_hello[3043681]:   cpu-tflite
-tut_hello[3043681]:   a9-dlpu-native
-tut_hello[3043681]:   armnn-cpu-tflite
-tut_hello[3043681]:   cpu-proc
-tut_hello[3043681]:   a9-dlpu-tflite
-tut_hello[3043681]:   a9-gpu-proc
-tut_hello[3043681]: Done. Next: foundations 2 adds settings.</code></pre></div>
-<p>The number in brackets is the process ID; yours will differ. In the real log, each line also starts with the date, time, the camera&#39;s name and the log level; these pages leave them out to keep the lines short. <code>cam.sh&nbsp;logs</code> also shows what the system says about your app, such as <code>acapctl</code> installing and starting it, and <code>systemd</code> noting that it finished. You can ignore those lines for now; <a href="../05-debugging/">lesson 5</a> shows how useful they are. The device list depends on your camera. This one is an ARTPEC-9 camera: <code>a9-dlpu-tflite</code> is its AI accelerator (DLPU, deep learning processing unit). An ARTPEC-8 camera lists <code>axis-a8-dlpu-tflite</code>, and every camera has <code>cpu-tflite</code>, which runs models on the main processor.</p>
+<p>The app logs this:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_hello[260959]: Hello from your first ACAP!
+tut_hello[260959]: This camera has 7 larod devices:
+tut_hello[260959]:   cpu-tflite
+tut_hello[260959]:   axis-ace-proc
+tut_hello[260959]:   cpu-proc
+tut_hello[260959]:   axis-a8-dlpu-tflite
+tut_hello[260959]:   axis-a8-dlpu-native
+tut_hello[260959]:   axis-a8-dlpu-proc
+tut_hello[260959]:   axis-a8-gpu-proc
+tut_hello[260959]: Done. Next: lesson 2 adds settings.</code></pre></div>
+<p>The number in brackets is the process ID; yours will differ.</p>
+<p>In the real log, each line also starts with the date, time, the device&#39;s name and the log level; these pages leave them out to keep the lines short.</p>
+<p><code>cam.sh&nbsp;logs</code> also shows what the system says about your app, such as <code>acapctl</code> installing and starting it, and <code>systemd</code> noting that it finished. You can ignore those lines for now; <a href="../05-debugging/">lesson 5</a> shows how useful they are.</p>
+<p>The device list depends on your camera. On our camera, <code>axis-a8-dlpu-tflite</code> is the AI accelerator (DLPU, deep learning processing unit). On a camera with an ARTPEC-9 chip, the list has <code>a9-dlpu-tflite</code> instead, and every camera has <code>cpu-tflite</code>, which runs models on the main processor.</p>
 <p>Because <code>runMode</code> is <code>never</code>, the app stops by itself after printing. That&#39;s expected.</p>
+<h2 id="how-the-build-works"><a class="anchor" href="#how-the-build-works" aria-hidden="true">#</a>How the build works</h2>
+<p>The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/01-hello/Dockerfile" target="_blank" rel="noopener"><code>Dockerfile</code></a> is short. Leaving out the vendor details, it does three things:</p>
+<div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>FROM docker.io/axisecp/acap-native-sdk:$SDK_VERSION-$ARCH-ubuntu$UBUNTU_VERSION
+WORKDIR /opt/app
+COPY app/ ./
+RUN . /opt/axis/acapsdk/environment-setup* &amp;&amp; acap-build .</code></pre></div>
+<ol>
+<li>Start from the official SDK image for the target architecture (<code>aarch64</code> or <code>armv7hf</code>).</li>
+<li>Copy the <code>app/</code> folder into <code>/opt/app</code>.</li>
+<li>Load the cross-compiling environment and run <code>acap-build</code>. It checks the manifest, runs <code>make</code>, and packs the result into an <code>.eap</code>.</li>
+</ol>
+<p>Every lesson&#39;s <code>Dockerfile</code> follows this pattern. Later lessons add a step or two, for example downloading an AI model.</p>
+<p>The lessons use SDK 12.10 and manifest schema <code>2.0.0</code> on purpose: one package then installs on every AXIS OS version from 11.11 up to 13. The official Axis examples use SDK 13, which only builds apps for AXIS OS 13 and newer: if you copy their version numbers into a lesson, also raise <code>min</code> in <code>compatibleOsVersions</code> to <code>13.0</code>, or the build fails.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>The whole program is <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/01-hello/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. Three things in it come back in every lesson.</p>
 <p><strong>1. Logging with <code>syslog</code>.</strong> An ACAP has no screen or terminal. Everything it wants to tell you goes to the system log:</p>
@@ -374,19 +398,6 @@ if (!larodConnect(&amp;conn, &amp;error)) {
 CFLAGS += -Wall -Wextra -Werror $(shell pkg-config --cflags $(PKGS))
 LDLIBS += $(shell pkg-config --libs $(PKGS))</code></pre></div>
 <p>Using another Axis API later is usually just a matter of adding its name to <code>PKGS</code> and including its header.</p>
-<h2 id="how-the-build-works"><a class="anchor" href="#how-the-build-works" aria-hidden="true">#</a>How the build works</h2>
-<p>The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/01-hello/Dockerfile" target="_blank" rel="noopener"><code>Dockerfile</code></a> is short. Leaving out the vendor details, it does three things:</p>
-<div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>FROM docker.io/axisecp/acap-native-sdk:$SDK_VERSION-$ARCH-ubuntu$UBUNTU_VERSION
-WORKDIR /opt/app
-COPY app/ ./
-RUN . /opt/axis/acapsdk/environment-setup* &amp;&amp; acap-build .</code></pre></div>
-<ol>
-<li>Start from the official SDK image for the target architecture (<code>aarch64</code> or <code>armv7hf</code>).</li>
-<li>Copy the <code>app/</code> folder into <code>/opt/app</code>.</li>
-<li>Load the cross-compiling environment and run <code>acap-build</code>. It checks the manifest, runs <code>make</code>, and packs the result into an <code>.eap</code>.</li>
-</ol>
-<p>Every lesson&#39;s <code>Dockerfile</code> follows this pattern. Later lessons add a step or two, for example downloading an AI model.</p>
-<p>The lessons use SDK 12.10 and manifest schema <code>2.0.0</code> on purpose: one package then installs on every AXIS OS version from 11.11 up to 13. The official Axis examples use SDK 13, which only builds apps for AXIS OS 13 and newer: if you copy their version numbers into a lesson, also raise <code>min</code> in <code>compatibleOsVersions</code> to <code>13.0</code>, or the build fails.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>Change the message.</strong> Edit the <code>&quot;Hello from your first ACAP!&quot;</code> line in <code>main.c</code>, rebuild, reinstall and start. Installing a package with the same <code>appName</code> replaces the old one.</li>

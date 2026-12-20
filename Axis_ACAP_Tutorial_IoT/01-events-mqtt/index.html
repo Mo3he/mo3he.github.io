@@ -256,7 +256,7 @@ iot_events[3468989]: Hot is now OFF</code></pre></div>
 <h3 id="1-readings-from-linux"><a class="anchor" href="#1-readings-from-linux" aria-hidden="true">#</a>1. Readings from Linux</h3>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>g_autofree gchar* text = read_file(&quot;/sys/class/thermal/thermal_zone0/temp&quot;);
 return text ? atoi(text) / 1000.0 : 0;</code></pre></div>
-<p>The camera runs Linux, which reports its temperature in thousandths of a degree, the load average in <code>/proc/loadavg</code> and memory in <code>/proc/meminfo</code>. Your app can read them like any file.</p>
+<p>Axis devices run Linux, which reports the temperature in thousandths of a degree, the load average in <code>/proc/loadavg</code> and memory in <code>/proc/meminfo</code>. Your app can read them like any file.</p>
 <h3 id="2-an-event-with-data"><a class="anchor" href="#2-an-event-with-data" aria-hidden="true">#</a>2. An event with data</h3>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ax_event_key_value_set_add_key_value(set, &quot;Temperature&quot;, NULL, &amp;zero, AX_VALUE_TYPE_DOUBLE, NULL);
 ax_event_key_value_set_mark_as_data(set, &quot;Temperature&quot;, NULL, NULL);</code></pre></div>

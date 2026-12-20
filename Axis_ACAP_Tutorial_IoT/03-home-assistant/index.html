@@ -96,7 +96,7 @@
 </svg>
 </figure>
 <h2 id="run-home-assistant"><a class="anchor" href="#run-home-assistant" aria-hidden="true">#</a>Run Home Assistant</h2>
-<p>If you already use Home Assistant with an MQTT broker, skip to the next step, and use that broker. It must be recent enough to take one discovery message for a whole device (device-based MQTT discovery).</p>
+<p>If you already use Home Assistant with an MQTT broker, skip to the next step, and use that broker. Home Assistant must be recent enough to take one discovery message for a whole device (device-based MQTT discovery).</p>
 <p>Otherwise, run Home Assistant next to your broker, in a container:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>mkdir -p ~/acap/homeassistant
 docker run -d --name homeassistant -p 8123:8123 -v ~/acap/homeassistant:/config \

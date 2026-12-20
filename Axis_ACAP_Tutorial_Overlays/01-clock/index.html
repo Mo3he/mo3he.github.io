@@ -56,7 +56,7 @@
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p>An <strong>overlay</strong> is a small, mostly transparent picture that the camera blends into the video. It appears in the live view, in recordings and in every stream, at every resolution. The camera already uses overlays for its own date and time text.</p>
-<p>Your app never touches the video itself. It works with two camera services:</p>
+<p>Your app never touches the video itself. It works with two services on the Axis device:</p>
 <ul>
 <li><strong>VDO</strong>, the video system, tells the app whenever a video stream starts or stops: someone opens the live view, a recording starts, another app asks for video.</li>
 <li>The <strong>overlay service</strong> gives the app an overlay for each of those streams. Whenever the app wants to change the picture, it asks for a free buffer, draws into it and hands it back.</li>
@@ -151,7 +151,7 @@ ov_clock[3321114]: Stream 2091 (3840x2160): clock is 844x183</code></pre></div>
 <div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>&quot;resources&quot;: {
   &quot;overlay&quot;: { &quot;enabled&quot;: true, &quot;required&quot;: true }
 }</code></pre></div>
-<p>This asks the camera for access to the overlay service. With <code>required:&nbsp;true</code>, installing fails on a device that has no overlays, such as a speaker.</p>
+<p>This asks the Axis device for access to the overlay service. With <code>required:&nbsp;true</code>, installing fails on a device that has no overlays, such as a speaker.</p>
 <h3 id="2-connect-and-listen-for-streams"><a class="anchor" href="#2-connect-and-listen-for-streams" aria-hidden="true">#</a>2. Connect, and listen for streams</h3>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>axo_start(NULL, &amp;axo_error);
 
@@ -307,7 +307,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <details><summary>Hint</summary><p>Submit even when nothing was drawn: that is how the buffer goes back. Without it, the overlay runs out of buffers.</p>
 </details></li>
 </ol>
-<!-- /exercise-steps --><p>The exercise builds with the TODOs open. Until TODO 1, the camera doesn&#39;t let the app use the overlay service: it logs <code>Could not start Axoverlay 2: ... Unauthorized Access</code> and stops, again and again, until the camera gives up and shows it as stopped. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/01-clock/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
+<!-- /exercise-steps --><p>The exercise builds with the TODOs open. Until TODO 1, the Axis device doesn&#39;t let the app use the overlay service: it logs <code>Could not start Axoverlay 2: ... Unauthorized Access</code> and stops, again and again, until the Axis device gives up and shows it as stopped. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Overlays/tree/main/lessons/01-clock/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
@@ -326,9 +326,9 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>Could not start Axoverlay 2</code></summary><p>Check that the manifest has the <code>overlay</code> resource above, and that the camera has AXIS OS 12.10 up to 13. On AXIS OS 11, use the <a href="#the-older-axoverlay-api">legacy version</a>.</p>
+<summary><code>Could not start Axoverlay 2</code></summary><p>Check that the manifest has the <code>overlay</code> resource above, and that the Axis device has AXIS OS 12.10 up to 13. On AXIS OS 11, use the <a href="#the-older-axoverlay-api">legacy version</a>.</p>
 </details><details>
-<summary><code>undefined symbol: axo_get_aligned_size</code></summary><p>The camera&#39;s Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11. Install the <a href="#the-older-axoverlay-api">legacy version</a> of the app instead, or upgrade the camera to AXIS OS 12.10 or newer.</p>
+<summary><code>undefined symbol: axo_get_aligned_size</code></summary><p>The Axis device&#39;s Axoverlay 2 is older than the one these lessons need, as on AXIS OS 11.11. Install the <a href="#the-older-axoverlay-api">legacy version</a> of the app instead, or upgrade the Axis device to AXIS OS 12.10 or newer.</p>
 </details><details>
 <summary><code>error while loading shared libraries: libaxoverlay2.so.2</code></summary><p>The camera has no overlay API: it only exists on cameras with an ARTPEC-7, ARTPEC-8 or ARTPEC-9 chip. <code>cam.sh&nbsp;info</code> shows your chip as <code>Soc</code>. The app can&#39;t run on this camera, but <a href="../04-boxes/">lesson 4</a> can: the Bounding Box API also works on Ambarella CV25 and CV75 cameras.</p>
 </details><details>

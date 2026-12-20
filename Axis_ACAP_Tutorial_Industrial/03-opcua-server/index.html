@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>An OPC UA server | Industrial</title>
-  <meta name="description" content="Make the camera an OPC UA server, with the open62541 library. A SCADA system browses its temperature, load, inputs and limit by name, subscribes to changes, and writes the limit back.">
+  <meta name="description" content="Make your Axis device an OPC UA server, with the open62541 library. A SCADA system browses its temperature, load, inputs and limit by name, subscribes to changes, and writes the limit back.">
   <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/03-opcua-server/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/03-opcua-server/">
   <meta property="og:title" content="An OPC UA server | Industrial">
-  <meta property="og:description" content="Make the camera an OPC UA server, with the open62541 library. A SCADA system browses its temperature, load, inputs and limit by name, subscribes to changes, and writes the limit back.">
+  <meta property="og:description" content="Make your Axis device an OPC UA server, with the open62541 library. A SCADA system browses its temperature, load, inputs and limit by name, subscribes to changes, and writes the limit back.">
   <meta property="og:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/03-opcua-server/images/og-image.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
@@ -36,7 +36,7 @@
   <header class="lesson-hero">
     <div class="kicker"><span class="k">Industrial &middot; Lesson 3</span></div>
     <h1>An OPC UA server</h1>
-    <p>Make the camera an OPC UA server, with the open62541 library. A SCADA system browses its temperature, load, inputs and limit by name, subscribes to changes, and writes the limit back.</p>
+    <p>Make your Axis device an OPC UA server, with the open62541 library. A SCADA system browses its temperature, load, inputs and limit by name, subscribes to changes, and writes the limit back.</p>
     <div class="facts"><span>&#9201; 1 to 2 hours</span><span>Needs: Lesson 1</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/tree/main/lessons/03-opcua-server" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
@@ -106,7 +106,7 @@
     └── Input1, ...   Boolean   the camera&#39;s digital inputs</code></pre></div>
 <p>The OPC UA standard is large: sessions, security, browsing, subscriptions, types, alarms, spread over many parts. Writing it yourself, as lesson 1 did with Modbus, would take months. So this app uses <strong>open62541</strong>, an open-source OPC UA library in C, under the Mozilla Public License 2.0. The SDK doesn&#39;t include it, so the lesson&#39;s Dockerfile builds it.</p>
 <p>Large standard, but not a heavy library. open62541 is written to be small and to run on devices with little computing power; its <a href="https://open62541.org/doc/1.5/" target="_blank" rel="noopener">documentation</a> says a server can be well under 100 KB, depending on its address space. It&#39;s also a safe choice for real plants: it&#39;s widely used in industrial automation, an example server built with it <a href="https://open62541.org/certification/" target="_blank" rel="noopener">was certified by the OPC Foundation</a> for the <em>Standard Server 2017</em> profile, and Axis&#39;s own OPC UA apps use it too (see <a href="#axiss-examples"><em>Axis&#39;s examples</em></a>).</p>
-<p>On a camera, you won&#39;t notice it: the whole package is under 0.5 MB.</p>
+<p>On an Axis device, you won&#39;t notice it: the whole package is under 0.5 MB.</p>
 <figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 310" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="1, an OPC UA client, such as plant.sh opcua or UaExpert on your computer, connects to the camera's port 4840, browses the address space, reads, subscribes and writes. 2, inside the camera, the open62541 server holds the Camera object and its variables, and runs on the app's main loop, which gives it a turn every 50 ms and writes new readings every second. 3, a write to TooHotAbove is saved as the app's setting, and a change of the settings is applied. 4, the camera's digital input events become the Input variables.">
   
   <defs>
@@ -172,7 +172,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ind_opcua</code></pre></div>
 </div></div><h2 id="browse-it-like-a-scada-system"><a class="anchor" href="#browse-it-like-a-scada-system" aria-hidden="true">#</a>Browse it like a SCADA system</h2>
-<p><code>tools/plant.sh</code> has an OPC UA client too. In a second terminal (load <code>camera.env</code> there too), browse the camera:</p>
+<p><code>tools/plant.sh</code> has an OPC UA client too. In a second terminal (load <code>camera.env</code> there too), browse the device:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Industrial
 tools/plant.sh opcua browse</code></pre></div>
 <p>It walks the tree from <strong>Objects</strong> and lists every variable, with its type, its value, and its <strong>node ID</strong>, the address a client uses for it:</p>
@@ -183,7 +183,7 @@ Camera/TooHot          Boolean       False  ns=2;s=TooHot
 Camera/TooHotAbove     Int32            70  writable ns=2;s=TooHotAbove
 Camera/Input1          Boolean       False  ns=2;s=Input1</code></pre></div>
 <p><code>ns=2</code> is the app&#39;s <strong>namespace</strong>, <code>s=</code> means the ID is a string. The client didn&#39;t know any of this before it asked: that&#39;s the difference from Modbus.</p>
-<p>Now watch it, as a SCADA screen would. The client <strong>subscribes</strong>, and the camera sends each change, with the time it happened:</p>
+<p>Now watch it, as a SCADA screen would. The client <strong>subscribes</strong>, and the server sends each change, with the time it happened:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tools/plant.sh opcua watch</code></pre></div>
 <p>In a third terminal (load <code>camera.env</code> there too), set the limit below the temperature, and back:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Industrial
@@ -207,10 +207,12 @@ tools/plant.sh opcua write TooHotAbove 70</code></pre></div>
 <p>Then try what a server should refuse:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tools/plant.sh opcua write TooHotAbove 200
 tools/plant.sh opcua write Temperature 3</code></pre></div>
+<p>The client prints the server&#39;s answers:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The camera said no: BadOutOfRange, The value was out of range.(BadOutOfRange)
 The camera said no: BadNotWritable, The access level does not allow writing to the Node.(BadNotWritable)</code></pre></div>
 <p>Any OPC UA client works the same way, such as <a href="https://www.unified-automation.com/products/development-tools/uaexpert.html" target="_blank" rel="noopener">UaExpert</a>, free from Unified Automation, or the OPC UA nodes in Node-RED. Connect to <code>opc.tcp://&lt;camera address&gt;:4840</code>, with security <strong>None</strong> and an <strong>anonymous</strong> user.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<p>The app logs this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_opcua[528332]: open62541: AccessControl: Unconfigured AccessControl. Users have all permissions.
 ind_opcua[528332]: open62541: x509 Certificate Authentication configured, but no encrypting SecurityPolicy. This can leak credentials on the network.
 ind_opcua[528332]: OPC UA server at opc.tcp://&lt;camera&gt;:4840, namespace https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial
@@ -226,8 +228,9 @@ ind_opcua[528332]: TooHotAbove set to 70 °C by an OPC UA client</code></pre></d
 <p>The SDK has GLib, curl, OpenSSL and a few more, but not OPC UA. The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/03-opcua-server/Dockerfile" target="_blank" rel="noopener"><code>Dockerfile</code></a> builds open62541 before the app, in the same container, with the SDK&#39;s compiler:</p>
 <div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>RUN curl -fsSL -o open62541.tar.gz &quot;https://github.com/open62541/open62541/archive/refs/tags/v$OPEN62541_VERSION.tar.gz&quot; &amp;&amp; \
     echo &quot;$OPEN62541_SHA256  open62541.tar.gz&quot; | sha256sum -c - &amp;&amp; \</code></pre></div>
-<p>The version is fixed, and the download is checked against its <strong>checksum</strong>, so the build is the same every time, and a changed file stops it. CMake builds a <strong>static</strong> library, <code>libopen62541.a</code>, into the SDK&#39;s sysroot. The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/03-opcua-server/app/Makefile" target="_blank" rel="noopener"><code>Makefile</code></a> asks <code>pkg-config&nbsp;--static</code> for its flags, and the library becomes part of the app&#39;s program: there&#39;s no extra file to install on the camera.</p>
-<p>Linking someone&#39;s code into your app means shipping their license. The camera shows the package&#39;s <code>LICENSE</code> file under <strong>Apps</strong>, so the Dockerfile appends open62541&#39;s license, and the notices of the small libraries it bundles, after the app&#39;s own, with the address of its source.</p>
+<p>The version is fixed, and the download is checked against its <strong>checksum</strong>, so the build is the same every time, and a changed file stops it.</p>
+<p><strong>CMake</strong>, a tool that generates a project&#39;s build and runs it, builds a <strong>static</strong> library, <code>libopen62541.a</code>, into the SDK&#39;s <strong>sysroot</strong>. That is the folder tree inside the container where the SDK keeps the headers and libraries it builds against; the Dockerfile installs into <code>$SDKTARGETSYSROOT/usr</code>. The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/03-opcua-server/app/Makefile" target="_blank" rel="noopener"><code>Makefile</code></a> asks <code>pkg-config&nbsp;--static</code> for its flags (<strong>pkg-config</strong> is a tool that prints the compiler and linker options a library needs), and the library becomes part of the app&#39;s program: there&#39;s no extra file to install on the device.</p>
+<p>Linking someone&#39;s code into your app means shipping their license. The device shows the package&#39;s <code>LICENSE</code> file under <strong>Apps</strong>, so the Dockerfile appends open62541&#39;s license, and the notices of the small libraries it bundles, after the app&#39;s own, with the address of its source.</p>
 <p><strong>Static or dynamic?</strong> This app links open62541 <strong>statically</strong>: the library&#39;s code is copied into the app&#39;s program. The other way is <strong>dynamic</strong> linking: the library stays a separate file (a <code>.so</code>) in the package, and the program loads it when it starts. For some licenses, that difference decides how much you must hand over:</p>
 <table>
 <thead>
@@ -284,12 +287,12 @@ if (degrees &lt; 0 || degrees &gt; 150) {
 <p>A <strong>status code</strong> goes back to the client, which shows it: <code>BadOutOfRange</code>, as you saw. It does the same job as a Modbus exception, with a name instead of a number. A good value is saved as the setting with <code>ax_parameter_set()</code>, directly, because the server runs on the main loop. In lesson 1, the client threads had to hand that over with <code>g_idle_add()</code>.</p>
 <p>The other variables have no write bit in their <strong>access level</strong>, so the server itself refuses them, with <code>BadNotWritable</code>. <code>TooHotAbove</code> also has the timestamp-write bit, because some clients, such as Python&#39;s asyncua, send the time with every write, and the server refuses that without the bit.</p>
 <h3 id="5-the-inputs-from-events"><a class="anchor" href="#5-the-inputs-from-events" aria-hidden="true">#</a>5. The inputs, from events</h3>
-<p>The camera reports its digital inputs as events, as in Inputs and outputs <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_IO/01-read-input/">lesson 1</a>. <code>subscribe_inputs()</code> subscribes to them. The first event from an input adds its variable, so the tree has as many inputs as the camera; later events change its value. The event counts ports from 0, and people from 1, so port 0 is <code>Input1</code>.</p>
+<p>An Axis device reports its digital inputs as events, as in Inputs and outputs <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_IO/01-read-input/">lesson 1</a>. <code>subscribe_inputs()</code> subscribes to them. The first event from an input adds its variable, so the tree has as many inputs as the device; later events change its value. The event counts ports from 0, and people from 1, so port 0 is <code>Input1</code>.</p>
 <h3 id="6-the-librarys-log"><a class="anchor" href="#6-the-librarys-log" aria-hidden="true">#</a>6. The library&#39;s log</h3>
 <p>open62541 writes its own log lines, through a <strong>logger</strong> the app gives it. <code>log_to_syslog()</code> sends warnings and errors to the app&#39;s log, and leaves out the rest: at the info level, the library logs every connection and more. It formats each line with open62541&#39;s own formatter, <code>UA_String_vformat()</code>, because the library&#39;s messages use codes that <code>printf</code> doesn&#39;t know, such as <code>%N</code> for a node ID.</p>
 <h3 id="7-security"><a class="anchor" href="#7-security" aria-hidden="true">#</a>7. Security</h3>
 <p>OPC UA can sign and encrypt everything, with certificates, and ask for a user and a password. This server does neither: it&#39;s <code>setMinimal()</code>, the same as Modbus, and the warnings in the log say so. On a network you trust, such as a separate machine network behind a firewall, that&#39;s how many plants run. On any other network, anyone who reaches port 4840 can read the values and change the limit.</p>
-<p>A secure server needs open62541 built with encryption, a certificate for the camera, the plant&#39;s certificates as trusted, and users. That&#39;s a lesson of its own.</p>
+<p>A secure server needs open62541 built with encryption, a certificate for the device, the plant&#39;s certificates as trusted, and users. That&#39;s a lesson of its own.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>Units.</strong> OPC UA can say &quot;this is in degrees Celsius&quot; in a standard way, with an <strong>EngineeringUnits</strong> property. Until then, the description says it. Add free memory in MB, read from <code>/proc/meminfo</code> (MemAvailable), as a new variable, and say its unit in the description.</li>
@@ -354,7 +357,7 @@ if (degrees &lt; 0 || degrees &gt; 150) {
 </details><details>
 <summary><code>BadTypeMismatch</code> when writing TooHotAbove</summary><p>The client sent a different type, such as a Double or a string. Write an Int32, a whole number. Most clients pick the type from the node; some need it set by hand.</p>
 </details><details>
-<summary>There are no Input variables</summary><p>The camera has no digital inputs, or they haven&#39;t reported yet. They appear when the camera sends the input&#39;s first event, which it does at start for each input.</p>
+<summary>There are no Input variables</summary><p>The device has no digital inputs, or they haven&#39;t reported yet. They appear when the device sends the input&#39;s first event, which it does at start for each input.</p>
 </details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <p>Axis&#39;s own example code for the same thing, to compare with:</p>
 <ul>
@@ -362,7 +365,7 @@ if (degrees &lt; 0 || degrees &gt; 150) {
 <li><a href="https://github.com/AxisCommunications/opc-ua-plugin-server" target="_blank" rel="noopener"><code>opc-ua-plugin-server</code></a>: a framework for OPC UA server apps, with plugins for the I/O ports, virtual inputs, thermal cameras and OPC UA events.</li>
 </ul>
 <h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
-<p>The camera serves its own state over OPC UA. In <a href="../04-stack-light/">lesson 4</a> it serves what it <em>sees</em>: a machine&#39;s stack light, read from the video with OpenCV, with a status that says how sure it is.</p>
+<p>Your Axis device serves its own state over OPC UA. In <a href="../04-stack-light/">lesson 4</a> it serves what it <em>sees</em>: a machine&#39;s stack light, read from the video with OpenCV, with a status that says how sure it is.</p>
 
       <nav class="pager" aria-label="Lesson navigation">
         <a class="prev" href="../02-modbus-client/"><small>Previous</small>A Modbus client</a>

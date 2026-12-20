@@ -96,6 +96,7 @@
 <p>Box coordinates are fractions of the model&#39;s picture: <code>left&nbsp;0.25</code> means a quarter of the way across, whatever the resolution.</p>
 <h3 id="preprocessing-by-larod"><a class="anchor" href="#preprocessing-by-larod" aria-hidden="true">#</a>Preprocessing by larod</h3>
 <p>In lesson 2 the app converted YUV to RGB itself, pixel by pixel. larod can do that for you as a <strong>preprocessing model</strong>: instead of a neural network, you &quot;load&quot; a description of the conversion you want, and run it like any other model. It can convert formats, scale and crop, and on some cameras it uses dedicated hardware.</p>
+<p>The trick is in the tensors: the preprocessing <strong>output</strong> tensor is the model&#39;s <strong>input</strong> tensor. The RGB picture is written once, straight where the model reads it.</p>
 <figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 260" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="The NV12 frame is copied into the preprocessing input tensor. The preprocessing job writes RGB into a tensor that is also the detector's input tensor. The detector job writes four output tensors.">
   
   <defs>
@@ -135,7 +136,6 @@
   <text class="s page-text" x="611" y="228" text-anchor="middle">reads</text>
 </svg>
 </figure>
-<p>The trick is in the tensors: the preprocessing <strong>output</strong> tensor is the model&#39;s <strong>input</strong> tensor. The RGB picture is written once, straight where the model reads it.</p>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/03-detect

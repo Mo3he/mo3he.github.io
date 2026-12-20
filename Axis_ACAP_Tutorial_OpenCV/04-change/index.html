@@ -163,11 +163,11 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 0% of the area differs from the reference (event at 20%)
 0% of the area differs from the reference (event at 20%)</code></pre></div>
 <p>Now put something in the area, take something away, or switch off a lamp that lights it. If you show the panel on a phone or tablet, you can move the needle from 5 to 8.5 and see only a little of the area change:</p>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>2% of the area differs from the reference (event at 20%)</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>1% of the area differs from the reference (event at 20%)</code></pre></div>
 <p>Taking the gauge away (<strong>Stack light</strong> in the panel&#39;s controls) changed much more. After two seconds:</p>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>41% of the area differs from the reference (event at 20%)
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>40% of the area differs from the reference (event at 20%)
 Event: the area changed
-41% of the area differs from the reference (event at 20%)</code></pre></div>
+40% of the area differs from the reference (event at 20%)</code></pre></div>
 <p>Not 100%: the area also covers some of the gray panel around the gauge, which stayed the same. And with the gauge back:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>0% of the area differs from the reference (event at 20%)
 Event: the area is back to normal</code></pre></div>
@@ -209,8 +209,8 @@ g_file_set_contents(path, (const gchar*)reference.data, reference.total(), &amp;
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>Ignore the light.</strong> Before comparing, make both areas equally bright: subtract each area&#39;s average brightness (<code>cv::mean</code>) from it. A cloud then changes little, a parked car still a lot.</li>
-<li><strong>Learn slowly.</strong> Instead of a fixed reference, let it follow the picture slowly with <code>cv::accumulateWeighted</code>. Slow changes, like daylight, then fade into the reference; fast ones, like a car, don&#39;t.</li>
-<li><strong>Where?</strong> Find the changed part with <code>cv::boundingRect(different)</code>, and log where it is.</li>
+<li><strong>Learn slowly.</strong> Instead of a fixed reference, let it follow the picture slowly with <code>cv::accumulateWeighted</code>. Slow changes, like daylight, then fade into the reference; fast ones, like a car, don&#39;t. It is called as <code>cv::accumulateWeighted(now, average, 0.05)</code>: <code>now</code> is the new picture, <code>average</code> is a <code>CV_32FC1</code> image of the same size that you make first (<code>cv::Mat::zeros(height, width, CV_32FC1)</code>), and the last number is how much of the new picture goes in each time, here 5%.</li>
+<li><strong>Where?</strong> Find the changed part with <code>cv::boundingRect(different)</code>, and log where it is. It returns a <code>cv::Rect</code>, the smallest box around all the white pixels. <code>different</code> is the picture of the area only, so the box is counted from the area&#39;s top-left corner, not from the picture&#39;s.</li>
 <li><strong>Only for long changes.</strong> Turn the event on only when the area has been different for a minute: a parked car, not one driving past.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>

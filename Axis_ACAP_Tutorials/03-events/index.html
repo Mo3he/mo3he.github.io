@@ -49,14 +49,14 @@
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
 <ul>
 <li>What events are, and why they&#39;re the most useful thing an app can send</li>
-<li>The difference between <strong>stateful</strong> events (on/off) and <strong>stateless</strong> events (a pulse)</li>
+<li>What the difference is between <strong>stateful</strong> events (on/off) and <strong>stateless</strong> events (a pulse)</li>
 <li>How to declare and send events with the <strong>axevent</strong> library</li>
 <li>How one event can cover several things of the same kind with a <strong>source</strong> field, such as which door</li>
-<li>How to use them in the camera&#39;s <strong>rules</strong> to show text on the video, publish MQTT, record, and more</li>
+<li>How to use them in the device&#39;s <strong>rules</strong> to show text on the video, publish MQTT, record, and more</li>
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p>Axis devices are built around <strong>events</strong>. Motion is detected, a door opens, a schedule starts, an input goes high: each is an event. <strong>Rules</strong> connect them to <strong>actions</strong>: when <em>this</em> happens, do <em>that</em>.</p>
-<p>When your app declares its own events, they appear in the same rule editor as the built-in ones. Anything the camera can already do, such as record video, send an email, publish to MQTT, call a webhook, switch an output, or show text on the video, your app can now trigger. That&#39;s often all an app needs to do: detect something, then send an event.</p>
+<p>When your app declares its own events, they appear in the same rule editor as the built-in ones. Anything the Axis device can already do, such as record video, send an email, publish to MQTT, call a webhook, switch an output, or show text on the video, your app can now trigger. That&#39;s often all an app needs to do: detect something, then send an event.</p>
 <p>This lesson&#39;s app sends two events:</p>
 <table>
 <thead>
@@ -77,6 +77,8 @@
 <td>Every <code>HeartbeatSeconds</code>, with a counter. Rules act <em>once per pulse</em>.</td>
 </tr>
 </tbody></table>
+<div class="callout tip"><strong>Tip</strong><p><strong>Which kind should I use?</strong> If it has a <em>state</em> that lasts (a door is open, a person is in the zone, a temperature is too high), use a <strong>stateful</strong> event. If it&#39;s a moment (a button was pressed, a car crossed a line, a barcode was read), use a <strong>stateless</strong> event.</p>
+</div>
 <figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 290" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="1. You set the app's Switch setting to yes, with cam.sh set or param.cgi. 2. The app, tut_events, sends its Switch event (stateful, on or off) to the camera's event system; it also sends a Heartbeat event (stateless) on a timer. 3. A rule you made, Tutorial switch, has Switch as its condition. 4. While the rule is active, its action shows the overlay text Switch is ON. Other actions could publish MQTT or flash the status LED.">
   
   <defs>
@@ -119,8 +121,6 @@
   <text class="s page-text" x="660" y="250" text-anchor="middle">4. action</text>
 </svg>
 </figure>
-<div class="callout tip"><strong>Tip</strong><p><strong>Which kind should I use?</strong> If it has a <em>state</em> that lasts (a door is open, a person is in the zone, a temperature is too high), use a <strong>stateful</strong> event. If it&#39;s a moment (a button was pressed, a car crossed a line, a barcode was read), use a <strong>stateless</strong> event.</p>
-</div>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/03-events
@@ -151,10 +151,14 @@ tut_events[3326053]: Switch is now ON
 tut_events[3326053]: Heartbeat every 5 s
 tut_events[3326053]: Heartbeat 1
 tut_events[3326053]: Heartbeat 2</code></pre></div>
-<p><code>HeartbeatSeconds</code> is 60 by default and can be 0 to 3600. Set it to 0 to turn the heartbeat off. The app logs its settings when it starts and each time one changes, so the first lines repeat: once at startup, then as you set <code>HeartbeatSeconds</code> and <code>Switch</code>. The heartbeats come every few seconds, so if you read the log right after the <code>set</code> commands, wait ten seconds and read it again, or watch it live with <code>cam.sh&nbsp;follow&nbsp;tut_events</code> (the same <code>systemlog.cgi</code> request as above, repeated every 2 seconds). The log only shows that the app <em>sent</em> the events. To see the camera <em>use</em> them, make a rule.</p>
+<p><code>HeartbeatSeconds</code> is 60 by default and can be 0 to 3600. Set it to 0 to turn the heartbeat off.</p>
+<p>The app logs its settings when it starts and each time one changes, so the first lines repeat: once at startup, then as you set <code>HeartbeatSeconds</code> and <code>Switch</code>.</p>
+<p>The heartbeats come every few seconds, so if you read the log right after the <code>set</code> commands, wait ten seconds and read it again. Or watch it live with <code>cam.sh&nbsp;follow&nbsp;tut_events</code> (the same <code>systemlog.cgi</code> request as above, repeated every 2 seconds).</p>
+<p>The log only shows that the app <em>sent</em> the events. To see the camera <em>use</em> them, make a rule.</p>
 <h2 id="make-a-rule-show-text-on-the-video-while-the-switch-is-on"><a class="anchor" href="#make-a-rule-show-text-on-the-video-while-the-switch-is-on" aria-hidden="true">#</a>Make a rule: show text on the video while the switch is on</h2>
-<p>The overlay text action fills in a text overlay that contains the <code>#D</code> code. <code>#D</code> is a placeholder: the action replaces it with the rule&#39;s text. Add one first: go to <strong>Video -&gt; Overlays</strong>, add a <strong>Text</strong> overlay, and type <code>#D</code> in it. (Without it, the rule works but nothing appears on the video.)</p>
+<p>The overlay text action fills in a text overlay that contains the <code>#D</code> code. <code>#D</code> is a placeholder: the action replaces it with the rule&#39;s text. Without such an overlay, the rule works but nothing appears on the video.</p>
 <ol>
+<li>Add the overlay: go to <strong>Video -&gt; Overlays</strong>, add a <strong>Text</strong> overlay, and type <code>#D</code> in it.</li>
 <li>On the camera&#39;s web page, go to <strong>System -&gt; Events</strong> and open the <strong>Rules</strong> tab.</li>
 <li>Click <strong>Add a rule</strong> and name it <code>Tutorial&nbsp;switch</code>.</li>
 <li>Under <strong>Condition</strong>, open <strong>Select a condition</strong> and pick <strong>Switch</strong> in the <strong>Application</strong> group. Leave <strong>Invert this condition</strong> off.</li>
@@ -169,7 +173,7 @@ cam.sh set tut_events Switch no</code></pre></div>
   --data-urlencode root.tut_events.Switch=yes
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.tut_events.Switch=no</code></pre></div>
-</div></div><p>The text appears while the switch is on and disappears when it&#39;s off. Your app is now driving the camera&#39;s own features.</p>
+</div></div><p>The text appears while the switch is on and disappears when it&#39;s off. Your app is now driving the Axis device&#39;s own features.</p>
 <div class="callout tip"><strong>Tip</strong><p>No live view handy? Use the action <strong>Flash status LED while the rule is active</strong> instead, and watch the LED on the camera.</p>
 </div>
 <h3 id="try-a-stateless-event-too"><a class="anchor" href="#try-a-stateless-event-too" aria-hidden="true">#</a>Try a stateless event too</h3>
@@ -177,7 +181,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-c
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/03-events/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>.</p>
 <h3 id="1-a-topic-where-the-event-lives"><a class="anchor" href="#1-a-topic-where-the-event-lives" aria-hidden="true">#</a>1. A topic: where the event lives</h3>
-<p>Every event has a <strong>topic</strong>, a path that sorts it into the camera&#39;s event tree. Apps use this layout:</p>
+<p>Every event has a <strong>topic</strong>, a path that sorts it into the device&#39;s event tree. Apps use this layout:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tnsaxis:CameraApplicationPlatform / tut_events / Switch</code></pre></div>
 <p><code>new_topic()</code> builds it, and gives each level a <strong>nice name</strong>: the text people see in the rule editor.</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ax_event_key_value_set_add_key_value(set, &quot;topic0&quot;, &quot;tnsaxis&quot;, &quot;CameraApplicationPlatform&quot;,
@@ -202,11 +206,11 @@ ax_event_key_value_set_add_key_value(set, &quot;active&quot;, NULL, &amp;active,
 AXEvent* event = ax_event_new2(set, NULL);
 ax_event_handler_send_event(app-&gt;events, app-&gt;switch_id, event, &amp;error);</code></pre></div>
 <p>You send only the data fields; the camera adds the topic from the declaration.</p>
-<div class="callout tip"><strong>Tip</strong><p><strong>Always send a stateful event&#39;s current state at startup.</strong> The camera remembers the last state it saw, and a rule that triggers on &quot;active&quot; won&#39;t know the real state of a freshly started app until you tell it. This app sends <code>Switch</code> two seconds after starting, once the declarations are in place.</p>
-<p><strong>A VMS (video management system) that subscribes later gets the current state at once</strong> (ONVIF, the open standard for network video, calls this &quot;Initialized&quot;), as long as it subscribes to your app&#39;s topic (<code>tnsaxis:CameraApplicationPlatform/tut_events//.</code>). A subscriber to <em>everything</em> gets the state of at most 50 stateful events, so on a camera with many apps it may not get yours.</p>
+<div class="callout tip"><strong>Tip</strong><p><strong>Always send a stateful event&#39;s current state at startup.</strong> The Axis device remembers the last state it saw, and a rule that triggers on &quot;active&quot; won&#39;t know the real state of a freshly started app until you tell it. This app sends <code>Switch</code> two seconds after starting, once the declarations are in place.</p>
+<p><strong>A VMS (video management system) that subscribes later gets the current state at once</strong> (ONVIF, the open standard for network video, calls this &quot;Initialized&quot;), as long as it subscribes to your app&#39;s topic (<code>tnsaxis:CameraApplicationPlatform/tut_events//.</code>). A subscriber to <em>everything</em> gets the state of at most 50 stateful events, so on an Axis device with many apps it may not get yours.</p>
 </div>
 <h3 id="4-one-event-several-sources"><a class="anchor" href="#4-one-event-several-sources" aria-hidden="true">#</a>4. One event, several sources</h3>
-<p>Some apps watch several things of the same kind: two doors, four zones, eight sensors. Instead of declaring <code>Door1</code> and <code>Door2</code>, declare one <code>Door</code> event with a <strong>source</strong> field that says which door, once for each door. The camera&#39;s own events work this way: <strong>Digital input</strong> is one event, and its port is the source.</p>
+<p>Some apps watch several things of the same kind: two doors, four zones, eight sensors. Instead of declaring <code>Door1</code> and <code>Door2</code>, declare one <code>Door</code> event with a <strong>source</strong> field that says which door, once for each door. The device&#39;s own events work this way: <strong>Digital input</strong> is one event, and its port is the source.</p>
 <p>This lesson&#39;s app doesn&#39;t have a door event: the code below is an example to copy into your own app, not part of <code>app/main.c</code>.</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>const char* names[] = {&quot;Front door&quot;, &quot;Back door&quot;};
 for (gint door = 1; door &lt;= 2; door++) {
@@ -286,7 +290,7 @@ for (gint door = 1; door &lt;= 2; door++) {
 <li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axevent" target="_blank" rel="noopener"><code>axevent</code></a>: sending events, and subscribing to them.</li>
 </ul>
 <h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
-<p>Your app can be configured and can talk to the rest of the camera. In <a href="../04-web-ui/">lesson 4</a> it gets its own <strong>web page</strong>.</p>
+<p>Your app can be configured and can talk to the rest of the Axis device. In <a href="../04-web-ui/">lesson 4</a> it gets its own <strong>web page</strong>.</p>
 
       <nav class="pager" aria-label="Lesson navigation">
         <a class="prev" href="../02-parameters/"><small>Previous</small>Settings with parameters</a>

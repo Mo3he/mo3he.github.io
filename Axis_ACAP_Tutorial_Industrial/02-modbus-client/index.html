@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>A Modbus client | Industrial</title>
-  <meta name="description" content="The camera reads a PLC. It asks for a holding register every second, as a SCADA system does, and turns the value into a camera event that rules can act on.">
+  <meta name="description" content="Your Axis device reads a PLC. It asks for a holding register every second, as a SCADA system does, and turns the value into an event that rules can act on.">
   <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/02-modbus-client/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/02-modbus-client/">
   <meta property="og:title" content="A Modbus client | Industrial">
-  <meta property="og:description" content="The camera reads a PLC. It asks for a holding register every second, as a SCADA system does, and turns the value into a camera event that rules can act on.">
+  <meta property="og:description" content="Your Axis device reads a PLC. It asks for a holding register every second, as a SCADA system does, and turns the value into an event that rules can act on.">
   <meta property="og:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/02-modbus-client/images/og-image.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
@@ -36,7 +36,7 @@
   <header class="lesson-hero">
     <div class="kicker"><span class="k">Industrial &middot; Lesson 2</span></div>
     <h1>A Modbus client</h1>
-    <p>The camera reads a PLC. It asks for a holding register every second, as a SCADA system does, and turns the value into a camera event that rules can act on.</p>
+    <p>Your Axis device reads a PLC. It asks for a holding register every second, as a SCADA system does, and turns the value into an event that rules can act on.</p>
     <div class="facts"><span>&#9201; 45 to 90 minutes</span><span>Needs: Lesson 1</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/tree/main/lessons/02-modbus-client" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
@@ -54,8 +54,8 @@
 <li>How to keep going when the PLC goes away: reconnect, and log each problem once instead of every few seconds</li>
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
-<p>A plant&#39;s values live in its PLCs: tank levels, pressures, line speeds, counts. A SCADA system asks for them, over and over, and shows or acts on them. In lesson 1 the camera was asked; now it asks.</p>
-<p>This app reads one holding register from a PLC every <code>PollSeconds</code>, and switches a camera event, <strong>Value high</strong>, on while the value is above <code>HighAbove</code>. Camera rules can then record video of the tank while it&#39;s nearly full, switch on a warning light, or show the level on the video.</p>
+<p>A plant&#39;s values live in its PLCs: tank levels, pressures, line speeds, counts. A SCADA system asks for them, over and over, and shows or acts on them. In lesson 1 your Axis device was asked; now it asks.</p>
+<p>This app reads one holding register from a PLC every <code>PollSeconds</code>, and switches an event, <strong>Value high</strong>, on while the value is above <code>HighAbove</code>. Rules can then record video of the tank while it&#39;s nearly full, switch on a warning light, or show the level on the video.</p>
 <p>You don&#39;t need a PLC: <code>tools/plant.sh&nbsp;plc</code> runs a simulated one. Its program is a tank that fills by 1 % a second and a pump that empties it by 2 % a second, switched on at 90 % and off at 20 %, so the level goes up and down between them about every two minutes:</p>
 <table>
 <thead>
@@ -127,17 +127,16 @@ tools/plant.sh plc</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>A simulated PLC on port 5020: holding register 0 is the tank&#39;s level, coil 0 the pump. Ctrl+C stops.
 level  51 %   pump off
 level  52 %   pump off</code></pre></div>
-<p>It listens on port <strong>5020</strong> of your computer: the container&#39;s port is published there (<code>-p&nbsp;5020:5020</code>), so the camera can reach it.</p>
+<p>It listens on port <strong>5020</strong> of your computer: the container&#39;s port is published there (<code>-p&nbsp;5020:5020</code>), so the Axis device can reach it.</p>
 <h3 id="your-computers-address"><a class="anchor" href="#your-computers-address" aria-hidden="true">#</a>Your computer&#39;s address</h3>
-<p>The camera connects to your computer, so it needs its IP address on the network:</p>
-<ul>
-<li><strong>Windows:</strong> <code>ipconfig</code> in PowerShell, the <strong>IPv4 Address</strong> of your Wi-Fi or Ethernet adapter. (Not the WSL one: Docker Desktop and Podman pass the port on from Windows.)</li>
-<li><strong>macOS:</strong> <code>ipconfig&nbsp;getifaddr&nbsp;en0</code></li>
-<li><strong>Linux:</strong> <code>hostname&nbsp;-I</code>, the first address</li>
-</ul>
-<p>The examples use <code>192.168.2.14</code>; use yours.</p>
+<p>The Axis device connects to your computer, so it needs its IP address on the network:</p>
+<div class="tabs" data-group="os"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="windows" aria-selected="true">Windows</button><button type="button" role="tab" data-tab="macos" aria-selected="false">macOS</button><button type="button" role="tab" data-tab="linux" aria-selected="false">Linux</button></div><div class="tab-panel" role="tabpanel" data-tab="windows"><p><code>ipconfig</code> in PowerShell, the <strong>IPv4 Address</strong> of your Wi-Fi or Ethernet adapter. (Not the WSL one: Docker Desktop and Podman pass the port on from Windows.)</p>
+</div><div class="tab-panel" role="tabpanel" data-tab="macos" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ipconfig getifaddr en0</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="linux" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>hostname -I</code></pre></div>
+<p>Use the first address.</p>
+</div></div><p>The examples use <code>192.168.2.14</code>; use yours.</p>
 <h2 id="2-build-install-and-run"><a class="anchor" href="#2-build-install-and-run" aria-hidden="true">#</a>2. Build, install and run</h2>
-<p>In a second terminal, load your camera settings, build the lesson, and tell the app where the PLC is:</p>
+<p>In a second terminal, load <code>camera.env</code> (it holds your camera&#39;s address and login), build the lesson, and tell the app where the PLC is:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env
 cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/02-modbus-client
 ./build.sh
@@ -160,6 +159,7 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ind_plc</code></pre></div>
 </div></div><p>The other settings keep their defaults: <code>UnitId</code> 1, register 0, <code>HighAbove</code> 80, once a second. <code>PlcPort</code> defaults to 502, the port real PLCs use. The simulated PLC uses 5020, so you set it above. The app connects <em>out</em>, so unlike the server in lesson 1, it may use a port below 1024.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<p>The app logs this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_plc[443396]: PLC (not set):502, unit 1, register 0 every 1 s; Value high above 80
 ind_plc[443396]: Set PlcAddress to the PLC&#39;s address
 ind_plc[443396]: PLC 192.168.2.14:5020, unit 1, register 0 every 1 s; Value high above 80
@@ -175,7 +175,7 @@ ind_plc[443396]: Value high is now ON (81, limit 80)</code></pre></div>
 cam.sh set ind_plc Register 0</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/param.cgi?action=update&amp;root.Ind_plc.Register=50&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/param.cgi?action=update&amp;root.Ind_plc.Register=0&quot;</code></pre></div>
-</div></div><p>Then stop the PLC with Ctrl+C, wait a few seconds, and start it again:</p>
+</div></div><p>Then stop the PLC with Ctrl+C, wait a few seconds, and start it again. The app logs this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_plc[443396]: The PLC refused to read register 50: exception 2, illegal data address
 ind_plc[443396]: Read 62
 ind_plc[443396]: Lost the PLC: the PLC closed the connection
@@ -223,12 +223,12 @@ put16(request, 1);  // one register</code></pre></div>
 <p>The thread remembers the count it connected with. When the count moves on, a setting changed: it closes the connection and connects again with the new ones. While it waits between requests, it checks the count every tenth of a second, so a new address takes effect at once, not after the next <code>PollSeconds</code> wait.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
-<li><strong>Hysteresis.</strong> Near 80 % a noisy value would switch Value high on and off again and again. Add a setting <code>OffBelow</code>, and switch the event off only below it: on above 80, off below 75.</li>
+<li><strong>Hysteresis.</strong> (Switching on and off at two different levels.) Near 80 % a noisy value would switch Value high on and off again and again. Add a setting <code>OffBelow</code>, and switch the event off only below it: on above 80, off below 75.</li>
 <li><strong>PLC lost.</strong> While the PLC is gone, Value high keeps its last state, which may be wrong. Add a second stateful event, <strong>PLC lost</strong>, that&#39;s on while the app can&#39;t read the PLC. In a real plant, that one matters most.</li>
 <li><strong>Two registers.</strong> Read registers 0 and 1 in one request (count 2), and log both. The simulated PLC&#39;s register 1 is 0; extend <code>tools/plant/plc.py</code> to fill it.</li>
 <li><strong>Take control.</strong> Write coil 0, the pump, with function 5 when the level is above <code>HighAbove</code>. Before you do this with a real PLC, read the warning below.</li>
 </ol>
-<div class="callout warning"><strong>Warning</strong><p>A camera that <em>writes</em> to a real PLC can start pumps, motors and valves. Do it only on equipment you&#39;re allowed to control, after the plant&#39;s owners agree on what the camera may write and when, and never as the only protection: PLCs have their own safety logic for a reason.</p>
+<div class="callout warning"><strong>Warning</strong><p>An Axis device that <em>writes</em> to a real PLC can start pumps, motors and valves. Do it only on equipment you&#39;re allowed to control, after the plant&#39;s owners agree on what the device may write and when, and never as the only protection: PLCs have their own safety logic for a reason.</p>
 </div>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
@@ -251,7 +251,7 @@ put16(request, 1);  // one register</code></pre></div>
 <details>
 <summary><code>Can't reach the PLC at ...: Connection refused</code></summary><p>Nothing listens on that address and port: the PLC isn&#39;t running, or the port is wrong. Check that <code>plant.sh&nbsp;plc</code> runs, and that <code>PlcPort</code> is 5020 for it.</p>
 </details><details>
-<summary><code>Can't reach the PLC at ...: No route to host</code>, or a timeout</summary><p>Nothing answers at that address. Check that <code>PlcAddress</code> is your computer&#39;s address on the network, not <code>localhost</code> or <code>127.0.0.1</code>: on the camera, those mean the camera itself. If the address is right but the connection times out, a firewall on your computer drops it; allow incoming connections on port 5020 in your firewall settings. On Windows and macOS you may get a question about it the first time.</p>
+<summary><code>Can't reach the PLC at ...: No route to host</code>, or a timeout</summary><p>Nothing answers at that address. Check that <code>PlcAddress</code> is your computer&#39;s address on the network, not <code>localhost</code> or <code>127.0.0.1</code>: on the Axis device, those mean the device itself. If the address is right but the connection times out, a firewall on your computer drops it; allow incoming connections on port 5020 in your firewall settings. On Windows and macOS you may get a question about it the first time.</p>
 </details><details>
 <summary><code>The PLC refused to read register ...: exception 2</code></summary><p>The PLC has no such register. Check its register map, and whether it numbers registers from 1, or as 40001: then the app&#39;s register 0 is the map&#39;s 1 or 40001.</p>
 </details><details>
@@ -262,7 +262,7 @@ put16(request, 1);  // one register</code></pre></div>
 <li><a href="https://github.com/AxisCommunications/modbus-acap" target="_blank" rel="noopener"><code>modbus-acap</code></a>: in client mode, it writes AXIS Object Analytics events to a Modbus server, with the libmodbus library.</li>
 </ul>
 <h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
-<p>The camera reads and is read over Modbus. In <a href="../03-opcua-server/">lesson 3</a> it joins the plant&#39;s OPC UA address space: values with names, types and timestamps, that a SCADA system can browse.</p>
+<p>Your Axis device reads and is read over Modbus. In <a href="../03-opcua-server/">lesson 3</a> it joins the plant&#39;s OPC UA address space: values with names, types and timestamps, that a SCADA system can browse.</p>
 
       <nav class="pager" aria-label="Lesson navigation">
         <a class="prev" href="../01-modbus-server/"><small>Previous</small>A Modbus TCP server</a>

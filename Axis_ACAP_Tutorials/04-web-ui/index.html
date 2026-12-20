@@ -48,14 +48,26 @@
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
 <ul>
-<li>How the camera serves your app&#39;s static files (HTML, JavaScript, CSS)</li>
-<li>How to add a live <strong>API</strong> to your app with the camera&#39;s <strong>reverse proxy</strong>, so the camera handles login and HTTPS for you</li>
+<li>How the Axis device serves your app&#39;s static files (HTML, JavaScript, CSS)</li>
+<li>How to add a live <strong>API</strong> to your app with the device&#39;s <strong>reverse proxy</strong>, so the device handles login and HTTPS for you</li>
 <li>How the page and the app talk to each other with <code>fetch</code> and JSON</li>
 <li>Why your app should never open a port to the network itself</li>
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p>Parameters (lesson 2) get you a settings form for free. When you want more, like live status, buttons, charts or a custom layout, your app ships its own web page.</p>
 <p>That takes two pieces:</p>
+<ol>
+<li><strong>Static files</strong> in <code>app/html/</code> are served by the Axis device itself. The manifest&#39;s <code>settingPage</code> makes the app&#39;s <strong>Open</strong> button point at <code>index.html</code>.</li>
+<li><strong>The API</strong> is a tiny web server inside your app, listening only on <code>127.0.0.1</code> (the Axis device itself). The device&#39;s <strong>reverse proxy</strong> forwards <code>/local/tut_webui/api/...</code> to it, <strong>but only after the user has logged in</strong> with the right access level.</li>
+</ol>
+<div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>&quot;configuration&quot;: {
+  &quot;settingPage&quot;: &quot;index.html&quot;,
+  &quot;reverseProxy&quot;: [
+    { &quot;apiPath&quot;: &quot;api&quot;, &quot;target&quot;: &quot;http://localhost:2300&quot;, &quot;access&quot;: &quot;admin&quot; }
+  ]
+}</code></pre></div>
+<div class="callout important"><strong>Important</strong><p><strong>Listen on 127.0.0.1, never on all interfaces.</strong> Because your server is only reachable through the device&#39;s proxy, you get the device&#39;s login, users, HTTPS certificates and brute-force protection for free. An app that opens its own port to the network has to do all of that itself, and usually doesn&#39;t.</p>
+</div>
 <figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 475" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="The browser talks only to the camera's web server. Requests for the page are answered from the app's web files. Requests to the API are passed to your app on 127.0.0.1 port 2300, but only after the login check. The network cannot reach port 2300 directly.">
   
   <defs>
@@ -120,18 +132,6 @@
   <text class="s blocked-text" x="450" y="463">no direct access: port 2300 isn't open to the network</text>
 </svg>
 </figure>
-<ol>
-<li><strong>Static files</strong> in <code>app/html/</code> are served by the camera itself. The manifest&#39;s <code>settingPage</code> makes the app&#39;s <strong>Open</strong> button point at <code>index.html</code>.</li>
-<li><strong>The API</strong> is a tiny web server inside your app, listening only on <code>127.0.0.1</code> (the camera itself). The camera&#39;s <strong>reverse proxy</strong> forwards <code>/local/tut_webui/api/...</code> to it, <strong>but only after the user has logged in</strong> with the right access level.</li>
-</ol>
-<div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>&quot;configuration&quot;: {
-  &quot;settingPage&quot;: &quot;index.html&quot;,
-  &quot;reverseProxy&quot;: [
-    { &quot;apiPath&quot;: &quot;api&quot;, &quot;target&quot;: &quot;http://localhost:2300&quot;, &quot;access&quot;: &quot;admin&quot; }
-  ]
-}</code></pre></div>
-<div class="callout important"><strong>Important</strong><p><strong>Listen on 127.0.0.1, never on all interfaces.</strong> Because your server is only reachable through the camera&#39;s proxy, you get the camera&#39;s login, users, HTTPS certificates and brute-force protection for free. An app that opens its own port to the network has to do all of that itself, and usually doesn&#39;t.</p>
-</div>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorials/lessons/04-web-ui
@@ -176,6 +176,7 @@ g_socket_listener_add_address(G_SOCKET_LISTENER(service), address, G_SOCKET_TYPE
                               G_SOCKET_PROTOCOL_TCP, NULL, NULL, &amp;error);
 g_signal_connect(service, &quot;incoming&quot;, G_CALLBACK(on_request), &amp;app);
 g_socket_service_start(service);</code></pre></div>
+<p>A <strong>signal</strong> is a named notification that a GLib object sends when something happens. <code>g_signal_connect</code> says which function to call each time the object sends it. Here the <code>GSocketService</code> sends <code>incoming</code> for every new connection, and that calls <code>on_request</code>.</p>
 <p>For each connection, <code>on_request</code> reads the request, looks at the method and path, and writes a response:</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>if (g_str_equal(method, &quot;GET&quot;) &amp;&amp; g_str_has_suffix(path, &quot;/status&quot;)) {
     send_status(app, out);
