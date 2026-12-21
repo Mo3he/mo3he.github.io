@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 310" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="1, the app's client thread connects to an OPC UA server, such as the simulated one from plant.sh opcua-plc, and subscribes to the nodes in the Nodes setting. 2, the server sends a message each time a node changes, with the value and a status code. 3, the thread shows only Good values: a Bad node shows two dashes. It makes one line of text and sends it to the camera's dynamic text through the camera's own VAPIX API, so it appears on the video. 4, it hands the first node's value to the main loop, which sends the camera event Value high when the value is above HighAbove.">
+  <style>
+    .frame { fill: #eef1f6; stroke: #c9cfd8; stroke-width: 1.5; }
+    .box { fill: #ffffff; stroke: #c9cfd8; stroke-width: 1.5; }
+    .t { fill: #1a1d27; font-weight: 700; font-size: 16px; }
+    .s { fill: #5f6577; font-size: 13.5px; }
+    .k { fill: #5f6577; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+    .c { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    .route-page { stroke: #15803d; fill: none; stroke-width: 2.5; }
+    .route-api { stroke: #2563eb; fill: none; stroke-width: 2.5; }
+    .page-text { fill: #15803d; font-weight: 600; }
+    .api-text { fill: #2563eb; font-weight: 600; }
+    .head-page { fill: #15803d; }
+    .head-api { fill: #2563eb; }
+  </style>
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="185" height="286" rx="18"/>
+  <text class="k" x="32" y="40">THE PLANT</text>
+  <rect class="box" x="30" y="100" width="145" height="120" rx="12"/>
+  <text class="t" x="102.5" y="129" text-anchor="middle">OPC UA</text>
+  <text class="t" x="102.5" y="148" text-anchor="middle">server</text>
+  <text class="s c" x="102.5" y="167" text-anchor="middle">plant.sh opcua-plc</text>
+  <text class="s" x="102.5" y="185" text-anchor="middle">Tank/Level,</text>
+  <text class="s" x="102.5" y="202" text-anchor="middle">Counter, ...</text>
+  <rect class="frame" x="275" y="12" width="595" height="286" rx="18"/>
+  <text class="k" x="297" y="40">AXIS DEVICE</text>
+  <rect class="box" x="295" y="90" width="150" height="140" rx="12"/>
+  <text class="t" x="370" y="129" text-anchor="middle">Client thread</text>
+  <text class="s" x="370" y="148" text-anchor="middle">open62541 client</text>
+  <text class="s" x="370" y="167" text-anchor="middle">subscribes,</text>
+  <text class="s" x="370" y="184" text-anchor="middle">checks each</text>
+  <text class="s" x="370" y="201" text-anchor="middle">status code</text>
+  <rect class="box" x="510" y="100" width="140" height="120" rx="12"/>
+  <text class="t" x="580" y="147" text-anchor="middle">Main loop</text>
+  <text class="s" x="580" y="166" text-anchor="middle">log, settings,</text>
+  <text class="s" x="580" y="183" text-anchor="middle">events</text>
+  <rect class="box" x="720" y="60" width="135" height="80" rx="12"/>
+  <text class="t" x="787.5" y="87" text-anchor="middle">Video text</text>
+  <text class="s" x="787.5" y="106" text-anchor="middle">Level 76</text>
+  <text class="s" x="787.5" y="123" text-anchor="middle">Pressure --</text>
+  <rect class="box" x="720" y="175" width="135" height="80" rx="12"/>
+  <text class="t" x="787.5" y="202" text-anchor="middle">Camera event</text>
+  <text class="s" x="787.5" y="221" text-anchor="middle">Value high</text>
+  <text class="s" x="787.5" y="238" text-anchor="middle">on, off</text>
+  <path class="route-api" d="M177 160 H293" marker-start="url(#m2)" marker-end="url(#m2)"/>
+  <text class="s api-text" x="235" y="118" text-anchor="middle">1. connect,</text>
+  <text class="s api-text" x="235" y="135" text-anchor="middle">subscribe</text>
+  <text class="s api-text" x="235" y="188" text-anchor="middle">2. changes</text>
+  <path class="route-page" d="M447 160 H508" marker-end="url(#m1)"/>
+  <text class="s page-text" x="478" y="128" text-anchor="middle">4. first</text>
+  <text class="s page-text" x="478" y="145" text-anchor="middle">value</text>
+  <path class="route-page" d="M370 88 V70 H718" marker-end="url(#m1)"/>
+  <text class="s page-text" x="540" y="62" text-anchor="middle">3. one line of text, only Good values</text>
+  <path class="route-page" d="M652 200 H686 V215 H718" marker-end="url(#m1)"/>
+</svg>

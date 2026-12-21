@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en" style="--hue:15">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>An OPC UA client | Industrial</title>
+  <meta name="description" content="The camera connects to an OPC UA server, subscribes to named nodes, shows their values as text on the video, and never shows a value the server says is bad.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/09-opcua-client/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/09-opcua-client/">
+  <meta property="og:title" content="An OPC UA client | Industrial">
+  <meta property="og:description" content="The camera connects to an OPC UA server, subscribes to named nodes, shows their values as text on the video, and never shows a value the server says is bad.">
+  <meta property="og:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/09-opcua-client/images/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/09-opcua-client/images/og-image.jpg">
+  <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=9826775b06">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="../">&larr; Industrial</a>
+    <div class="links">
+      <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="lesson-hero">
+    <div class="kicker"><span class="k">Industrial &middot; Lesson 9</span></div>
+    <h1>An OPC UA client</h1>
+    <p>The camera connects to an OPC UA server, subscribes to named nodes, shows their values as text on the video, and never shows a value the server says is bad.</p>
+    <div class="facts"><span>&#9201; 60 to 90 minutes</span><span>Needs: Lessons 3 and 8</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/tree/main/lessons/09-opcua-client" target="_blank" rel="noopener">Code on GitHub</a></div>
+  </header>
+  </div></div>
+  <main class="wrap lesson">
+    <aside class="lesson-nav" aria-label="Lessons">
+      <a class="track-home" href=".././">Industrial</a>
+      <ol><li><a href="../01-modbus-server/"><span class="num">1</span>A Modbus TCP server</a></li><li><a href="../02-modbus-client/"><span class="num">2</span>A Modbus client</a></li><li><a href="../03-opcua-server/"><span class="num">3</span>An OPC UA server</a></li><li><a href="../04-stack-light/"><span class="num">4</span>A stack light over OPC UA</a></li><li><a href="../05-gauge/"><span class="num">5</span>A gauge over OPC UA</a></li><li><a href="../06-alarms/"><span class="num">6</span>Camera alarms over Modbus</a></li><li><a href="../07-opcua-alarms/"><span class="num">7</span>Camera alarms over OPC UA</a></li><li><a href="../08-plc-overlay/"><span class="num">8</span>PLC values on the video</a></li><li class="current"><a href="../09-opcua-client/" aria-current="page"><span class="num">9</span>An OPC UA client</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#make-it-fail-on-purpose">Make it fail on purpose</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../10-enip-tags/"><span class="num">10</span>EtherNet/IP tags</a></li></ol>
+    </aside>
+    <article class="prose">
+<h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
+<ul>
+<li>How an <strong>OPC UA client</strong> connects to a server and <strong>subscribes</strong> to named <strong>nodes</strong>, so the server sends each change and the client doesn&#39;t have to ask</li>
+<li>What a <strong>status code</strong> is, and why a node with a <code>Bad</code> status must not show as a number</li>
+<li>How to <strong>connect again</strong> when the server goes away and comes back</li>
+<li>How to hand what the client thread hears to the main loop, and put it on the video as in lesson 8</li>
+</ul>
+<h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
+<p>In lesson 3 the camera was an OPC UA server. Plants have many more servers than clients: a PLC, a gateway or a SCADA system often serves values with names, such as <code>ns=2;s=Tank/Level</code>. Now the camera is the client. It connects, says which nodes it wants, and the server sends a message each time one changes. That is a <strong>subscription</strong>. Asking again and again (polling, as in lesson 2) wastes traffic and can miss a short change between two questions.</p>
+<p>Every value comes with a <strong>status code</strong>: <code>Good</code>, <code>Uncertain</code> or <code>Bad</code>. A sensor that has failed can still have a last value. If the app showed that number, an operator would trust a number nobody measures. This app shows only a <code>Good</code> number. Anything else shows as <code>--</code>, and the log says why.</p>
+<p>The app does four things:</p>
+<ol>
+<li>It connects to <code>Endpoint</code> and subscribes to the nodes in <code>Nodes</code>, at most five, at most every <code>PublishMs</code>.</li>
+<li>It shows the values as one line of text on the video, with the camera&#39;s dynamic text, as lesson 8 does: <code>Level 57  Temp 28.4  Count 146</code>.</li>
+<li>It switches the camera event <strong>Value high</strong> on while the first node&#39;s value is above <code>HighAbove</code>, as lesson 2 does. When there is no good value, because the node is Bad or the server is gone, the event is off.</li>
+<li>When the server goes away it shows <code>OfflineText</code>, and connects again when the server is back.</li>
+</ol>
+<p>The security mode is <strong>None</strong> in this lesson, and the app only reads: it never writes to the server. The client doesn&#39;t listen on a port, so it doesn&#39;t conflict with the OPC UA servers of lessons 3 to 5.</p>
+<p>You don&#39;t need a PLC: <code>tools/plant.sh&nbsp;opcua-plc</code> runs a simulated OPC UA server. It has the tank program of lesson 2&#39;s simulated PLC: the level goes up and down between 20 and 90 % about every two minutes. Its nodes are in namespace 2, with string node IDs:</p>
+<table>
+<thead>
+<tr>
+<th>Node ID</th>
+<th>Type</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ns=2;s=Tank/Level</code></td>
+<td>Double</td>
+<td>The tank&#39;s level in %, 0 to 100</td>
+</tr>
+<tr>
+<td><code>ns=2;s=Tank/Temperature</code></td>
+<td>Double</td>
+<td>The water&#39;s temperature in degrees C</td>
+</tr>
+<tr>
+<td><code>ns=2;s=Counter</code></td>
+<td>UInt32</td>
+<td>A counter that goes up once a second</td>
+</tr>
+<tr>
+<td><code>ns=2;s=Tank/Pressure</code></td>
+<td>Double</td>
+<td>A pressure sensor that has failed: its status is <code>BadSensorFailure</code></td>
+</tr>
+</tbody></table>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 310" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="1, the app's client thread connects to an OPC UA server, such as the simulated one from plant.sh opcua-plc, and subscribes to the nodes in the Nodes setting. 2, the server sends a message each time a node changes, with the value and a status code. 3, the thread shows only Good values: a Bad node shows two dashes. It makes one line of text and sends it to the camera's dynamic text through the camera's own VAPIX API, so it appears on the video. 4, it hands the first node's value to the main loop, which sends the camera event Value high when the value is above HighAbove.">
+  
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="185" height="286" rx="18"/>
+  <text class="k" x="32" y="40">THE PLANT</text>
+  <rect class="box" x="30" y="100" width="145" height="120" rx="12"/>
+  <text class="t" x="102.5" y="129" text-anchor="middle">OPC UA</text>
+  <text class="t" x="102.5" y="148" text-anchor="middle">server</text>
+  <text class="s c" x="102.5" y="167" text-anchor="middle">plant.sh opcua-plc</text>
+  <text class="s" x="102.5" y="185" text-anchor="middle">Tank/Level,</text>
+  <text class="s" x="102.5" y="202" text-anchor="middle">Counter, ...</text>
+  <rect class="frame" x="275" y="12" width="595" height="286" rx="18"/>
+  <text class="k" x="297" y="40">AXIS DEVICE</text>
+  <rect class="box" x="295" y="90" width="150" height="140" rx="12"/>
+  <text class="t" x="370" y="129" text-anchor="middle">Client thread</text>
+  <text class="s" x="370" y="148" text-anchor="middle">open62541 client</text>
+  <text class="s" x="370" y="167" text-anchor="middle">subscribes,</text>
+  <text class="s" x="370" y="184" text-anchor="middle">checks each</text>
+  <text class="s" x="370" y="201" text-anchor="middle">status code</text>
+  <rect class="box" x="510" y="100" width="140" height="120" rx="12"/>
+  <text class="t" x="580" y="147" text-anchor="middle">Main loop</text>
+  <text class="s" x="580" y="166" text-anchor="middle">log, settings,</text>
+  <text class="s" x="580" y="183" text-anchor="middle">events</text>
+  <rect class="box" x="720" y="60" width="135" height="80" rx="12"/>
+  <text class="t" x="787.5" y="87" text-anchor="middle">Video text</text>
+  <text class="s" x="787.5" y="106" text-anchor="middle">Level 76</text>
+  <text class="s" x="787.5" y="123" text-anchor="middle">Pressure --</text>
+  <rect class="box" x="720" y="175" width="135" height="80" rx="12"/>
+  <text class="t" x="787.5" y="202" text-anchor="middle">Camera event</text>
+  <text class="s" x="787.5" y="221" text-anchor="middle">Value high</text>
+  <text class="s" x="787.5" y="238" text-anchor="middle">on, off</text>
+  <path class="route-api" d="M177 160 H293" marker-start="url(#m2)" marker-end="url(#m2)"/>
+  <text class="s api-text" x="235" y="118" text-anchor="middle">1. connect,</text>
+  <text class="s api-text" x="235" y="135" text-anchor="middle">subscribe</text>
+  <text class="s api-text" x="235" y="188" text-anchor="middle">2. changes</text>
+  <path class="route-page" d="M447 160 H508" marker-end="url(#m1)"/>
+  <text class="s page-text" x="478" y="128" text-anchor="middle">4. first</text>
+  <text class="s page-text" x="478" y="145" text-anchor="middle">value</text>
+  <path class="route-page" d="M370 88 V70 H718" marker-end="url(#m1)"/>
+  <text class="s page-text" x="540" y="62" text-anchor="middle">3. one line of text, only Good values</text>
+  <path class="route-page" d="M652 200 H686 V215 H718" marker-end="url(#m1)"/>
+</svg>
+</figure>
+<h3 id="the-nodes-setting"><a class="anchor" href="#the-nodes-setting" aria-hidden="true">#</a>The Nodes setting</h3>
+<p><code>Nodes</code> lists what to watch. Each entry is a label, <code>=</code>, and the node&#39;s ID. Entries are separated by <code>|</code>:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Level=ns=2;s=Tank/Level|Temp=ns=2;s=Tank/Temperature|Count=ns=2;s=Counter</code></pre></div>
+<p>The separator is <code>|</code> and not <code>;</code>, because a node ID has a <code>;</code> in it. The label is everything up to the first <code>=</code>, and it is what the video shows.</p>
+<h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<h3 id="start-the-opc-ua-server"><a class="anchor" href="#start-the-opc-ua-server" aria-hidden="true">#</a>Start the OPC UA server</h3>
+<p>In a terminal, start the simulated server and leave it running. It prints its values every second:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Industrial
+tools/plant.sh opcua-plc</code></pre></div>
+<p>It prints one line a second:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>A simulated OPC UA server at opc.tcp://&lt;this computer&gt;:4840, namespace 2: Tank/Level, Tank/Temperature, Counter, and Tank/Pressure (a failed sensor). Ctrl+C stops.
+level  51 %   temperature 25.0 C   count 0
+level  52 %   temperature 25.2 C   count 1
+level  53 %   temperature 25.4 C   count 2
+level  54 %   temperature 25.6 C   count 3</code></pre></div>
+<p>It listens on port <strong>4840</strong> of your computer: the container&#39;s port is published there (<code>-p&nbsp;4840:4840</code>), so the camera can reach it. Find your computer&#39;s address as in <a href="../02-modbus-client/#your-computers-address">lesson 2</a>.</p>
+<h3 id="make-the-overlay"><a class="anchor" href="#make-the-overlay" aria-hidden="true">#</a>Make the overlay</h3>
+<p>The app puts its text in the dynamic text <code>#D1</code>. Make a text overlay whose text is <code>#D1</code>, as in <a href="../08-plc-overlay/#make-the-overlay">lesson 8</a>. If you did that lesson, the overlay is already there.</p>
+<h3 id="build-install-and-start"><a class="anchor" href="#build-install-and-start" aria-hidden="true">#</a>Build, install and start</h3>
+<p>Load your camera settings, build the lesson, and tell the app where the server is. Then use the tab for your way of working:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env
+cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/09-opcua-client
+./build.sh
+cam.sh install build/Industrial_9_OPC_UA_client_1_0_0_aarch64.eap
+cam.sh set ind_uaclient Endpoint opc.tcp://192.168.2.14:4840
+cam.sh start ind_uaclient
+cam.sh follow ind_uaclient</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env
+cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/09-opcua-client
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Industrial_9_OPC_UA_client_1_0_0_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get --data-urlencode &quot;root.Ind_uaclient.Endpoint=opc.tcp://192.168.2.14:4840&quot; \
+  &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ind_uaclient&quot;
+# cam.sh follow repeats this every 2 seconds and prints only new lines
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ind_uaclient</code></pre></div>
+</div></div><p>The settings and their defaults:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Endpoint</code></td>
+<td>(empty)</td>
+<td>The server&#39;s address, such as <code>opc.tcp://192.168.2.14:4840</code></td>
+</tr>
+<tr>
+<td><code>Nodes</code></td>
+<td>the three nodes above</td>
+<td>What to watch: <code>label=nodeid</code>, separated by <code>|</code>, at most 5</td>
+</tr>
+<tr>
+<td><code>PublishMs</code></td>
+<td>500</td>
+<td>How often the server may send changes, in milliseconds, 100 to 60000</td>
+</tr>
+<tr>
+<td><code>HighAbove</code></td>
+<td>80</td>
+<td>The limit for the first node, in its own units. Value high is on above it</td>
+</tr>
+<tr>
+<td><code>OfflineText</code></td>
+<td><code>OPC&nbsp;UA&nbsp;offline</code></td>
+<td>The text on the video while the server can&#39;t be reached</td>
+</tr>
+<tr>
+<td><code>TextIndex</code></td>
+<td>1</td>
+<td>Which dynamic text, 1 to 16 (<code>#D1</code> to <code>#D16</code>)</td>
+</tr>
+<tr>
+<td><code>Channel</code></td>
+<td>1</td>
+<td>The video channel of the overlay</td>
+</tr>
+</tbody></table>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<p>With the simulated server running, the app logs this:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>2026-12-18T17:36:14.740+01:00 [ INFO    ] ind_uaclient[1220069]: OPC UA server opc.tcp://192.168.2.12:4840, 3 node(s), every 500 ms; Value high above 80; text #D1 on channel 1
+2026-12-18T17:36:14.827+01:00 [ INFO    ] ind_uaclient[1220069]: Connected to the OPC UA server at opc.tcp://192.168.2.12:4840, subscribed every 500 ms
+2026-12-18T17:36:15.265+01:00 [ INFO    ] ind_uaclient[1220069]: Level (ns=2;s=Tank/Level) = 57, Good
+2026-12-18T17:36:15.265+01:00 [ INFO    ] ind_uaclient[1220069]: Temp (ns=2;s=Tank/Temperature) = 28.4, Good
+2026-12-18T17:36:15.265+01:00 [ INFO    ] ind_uaclient[1220069]: Count (ns=2;s=Counter) = 146, Good
+2026-12-18T17:36:15.572+01:00 [ INFO    ] ind_uaclient[1220069]: Overlay text #D1 set (values): Level 57  Temp 28.4  Count 146
+2026-12-18T17:36:39.265+01:00 [ INFO    ] ind_uaclient[1220069]: Value high is now ON (81, limit 80)
+2026-12-18T17:36:58.264+01:00 [ INFO    ] ind_uaclient[1220069]: Value high is now OFF (80, limit 80)</code></pre></div>
+<p>The app logs each node&#39;s first value, with its status, and the first overlay text. After that it logs only changes of state: a value is not logged each time it changes, or the log would fill up. The text on the video changes with every value. You can read it back from the camera with the documented <code>gettext</code> call:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/dynamicoverlay.cgi?action=gettext&amp;text_index=1&quot;</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>{&quot;text&quot;: &quot;Level 39  Temp 25.5  Count 128&quot;}</code></pre></div>
+<p>To use the event, make a rule as in <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>, with <strong>Industrial 9 OPC UA client: Value high</strong> as its condition.</p>
+<h2 id="make-it-fail-on-purpose"><a class="anchor" href="#make-it-fail-on-purpose" aria-hidden="true">#</a>Make it fail on purpose</h2>
+<p>OPC UA tells you more than a number: it also tells you whether to trust it. Try three things.</p>
+<p><strong>A bad node and a missing node.</strong> Add the failed pressure sensor and a node that doesn&#39;t exist:</p>
+<div class="tabs" data-group="fail"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set ind_uaclient Nodes &#39;Level=ns=2;s=Tank/Level|Pressure=ns=2;s=Tank/Pressure|Ghost=ns=2;s=Tank/Missing&#39;</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get \
+  --data-urlencode &#39;root.Ind_uaclient.Nodes=Level=ns=2;s=Tank/Level|Pressure=ns=2;s=Tank/Pressure|Ghost=ns=2;s=Tank/Missing&#39; \
+  &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot;</code></pre></div>
+</div></div><p><strong>The server goes away.</strong> Stop the simulated server with Ctrl+C, wait a few seconds, and start it again. Change a setting while the app runs, such as <code>HighAbove</code>, with <code>cam.sh set ind_uaclient HighAbove 50</code>.</p>
+<p>On our camera, the app logged this:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>2026-12-18T17:33:22.466+01:00 [ INFO    ] ind_uaclient[1218795]: OPC UA server opc.tcp://192.168.2.12:4840, 3 node(s), every 500 ms; Value high above 80; text #D1 on channel 1
+2026-12-18T17:33:22.647+01:00 [ INFO    ] ind_uaclient[1218795]: Connected to the OPC UA server at opc.tcp://192.168.2.12:4840, subscribed every 500 ms
+2026-12-18T17:33:22.655+01:00 [ WARNING ] ind_uaclient[1218795]: Can&#39;t watch Ghost (ns=2;s=Tank/Missing): BadNodeIdUnknown; trying again every 10 s
+2026-12-18T17:33:23.148+01:00 [ INFO    ] ind_uaclient[1218795]: Level (ns=2;s=Tank/Level) = 36, Good
+2026-12-18T17:33:23.149+01:00 [ WARNING ] ind_uaclient[1218795]: Pressure (ns=2;s=Tank/Pressure) has status BadSensorFailure: shown as --, not as a number
+2026-12-18T17:33:23.178+01:00 [ INFO    ] ind_uaclient[1218795]: Overlay text #D1 set (values): Level 36  Pressure --  Ghost --
+2026-12-18T17:33:47.922+01:00 [ WARNING ] ind_uaclient[1218795]: Lost the OPC UA server at opc.tcp://192.168.2.12:4840: the connection was closed; trying again every 5 s
+2026-12-18T17:33:47.944+01:00 [ INFO    ] ind_uaclient[1218795]: Overlay text #D1 set (OPC UA offline): OPC UA offline
+2026-12-18T17:33:52.980+01:00 [ INFO    ] ind_uaclient[1218795]: Connected to the OPC UA server at opc.tcp://192.168.2.12:4840, subscribed every 500 ms
+2026-12-18T17:33:53.482+01:00 [ INFO    ] ind_uaclient[1218795]: Level (ns=2;s=Tank/Level) = 55, Good
+2026-12-18T17:33:53.508+01:00 [ INFO    ] ind_uaclient[1218795]: Overlay text #D1 set (values): Level 55  Pressure --  Ghost --
+2026-12-18T17:34:13.523+01:00 [ INFO    ] ind_uaclient[1218795]: OPC UA server opc.tcp://192.168.2.12:4840, 3 node(s), every 500 ms; Value high above 50; text #D1 on channel 1
+2026-12-18T17:34:13.524+01:00 [ INFO    ] ind_uaclient[1218795]: Value high is now ON (75, limit 50)
+2026-12-18T17:34:13.738+01:00 [ INFO    ] ind_uaclient[1218795]: Connected to the OPC UA server at opc.tcp://192.168.2.12:4840, subscribed every 500 ms
+2026-12-18T17:34:14.240+01:00 [ INFO    ] ind_uaclient[1218795]: Level (ns=2;s=Tank/Level) = 76, Good
+2026-12-18T17:34:14.262+01:00 [ INFO    ] ind_uaclient[1218795]: Overlay text #D1 set (values): Level 76  Pressure --  Ghost --</code></pre></div>
+<ul>
+<li><strong><code>BadNodeIdUnknown</code></strong> is the server&#39;s answer when the node isn&#39;t there. The app watches the node anyway: it tries again every 10 seconds, in case the node appears later, but logs the problem once.</li>
+<li><strong><code>BadSensorFailure</code></strong> is the status the simulated server gives the pressure node. The server still sends a value with it, but the app doesn&#39;t show it: the text says <code>Pressure&nbsp;--</code>.</li>
+<li>When the server is gone, the app shows <code>OfflineText</code>, tries again every 5 seconds, and carries on by itself when the server is back. The simulated tank starts again from 50 %.</li>
+<li>A change of a setting makes the app connect again with the new settings at once. It doesn&#39;t restart. In the log, the new limit of 50 switched Value high on straight away.</li>
+</ul>
+<p>If Value high is on when the server goes away, the app turns it off: there is no good value any more. With <code>HighAbove</code> set to 0, our camera logged this when we stopped the server:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>2026-12-21T08:05:53.458+01:00 [ INFO    ] ind_uaclient[614193]: Value high is now OFF (no good value)
+2026-12-21T08:05:53.473+01:00 [ INFO    ] ind_uaclient[614193]: Overlay text #D1 set (OPC UA offline): OPC UA offline</code></pre></div>
+<h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
+<p>The app is <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/09-opcua-client/app/main.cpp" target="_blank" rel="noopener"><code>app/main.cpp</code></a>, with the <code>Nodes</code> setting and the text formatting in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/09-opcua-client/app/nodes.h" target="_blank" rel="noopener"><code>app/nodes.h</code></a>. It has no OPC UA code of its own for the protocol: it uses the open62541 library, which you built into lesson 3&#39;s server. The overlay call and the event are lesson 8&#39;s and lesson 2&#39;s. A host test of <code>nodes.h</code> is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/09-opcua-client/test/nodes_test.cpp" target="_blank" rel="noopener"><code>test/</code></a>.</p>
+<h3 id="1-the-library"><a class="anchor" href="#1-the-library" aria-hidden="true">#</a>1. The library</h3>
+<p>The <code>Dockerfile</code> builds open62541 at a fixed version, checked against its checksum, as in lesson 3. The client is part of the same library, so nothing else is added, and the package&#39;s <code>LICENSE</code> has the same notices. The client&#39;s code in the library triggers one GCC warning when the linker joins everything, so the <code>Makefile</code> makes that one warning (<code>maybe-uninitialized</code>) not an error. Warnings in the app&#39;s own code are still errors.</p>
+<h3 id="2-a-thread-of-its-own"><a class="anchor" href="#2-a-thread-of-its-own" aria-hidden="true">#</a>2. A thread of its own</h3>
+<p><code>UA_Client_run_iterate()</code> waits for the server&#39;s messages, so it runs on a thread, as the Modbus polling thread of lesson 2 does. The thread connects, subscribes and listens:</p>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>UA_StatusCode status = UA_Client_connect(client, config.endpoint.c_str());</code></pre></div>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>UA_StatusCode result = UA_Client_run_iterate(client, 100);</code></pre></div>
+<p>The thread never touches settings or events. What it has to say goes to the main loop with <code>g_idle_add()</code>, in a <code>Message</code>, as in lessons 2 and 8. The main loop logs each problem once, with one &quot;last message&quot; for each source: the server, the overlay, and each node.</p>
+<h3 id="3-the-subscription"><a class="anchor" href="#3-the-subscription" aria-hidden="true">#</a>3. The subscription</h3>
+<p>A <strong>subscription</strong> asks the server to check its nodes every <code>PublishMs</code> and send the changes. Each node in it is a <strong>monitored item</strong>:</p>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>UA_CreateSubscriptionRequest request = UA_CreateSubscriptionRequest_default();
+request.requestedPublishingInterval  = config.publish_ms;
+UA_CreateSubscriptionResponse response =
+    UA_Client_Subscriptions_create(client, request, nullptr, nullptr, nullptr);</code></pre></div>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>UA_MonitoredItemCreateRequest item = UA_MonitoredItemCreateRequest_default(reading.node);
+item.requestedParameters.samplingInterval = config.publish_ms;
+UA_MonitoredItemCreateResult result = UA_Client_MonitoredItems_createDataChange(
+    client, subscription, UA_TIMESTAMPSTORETURN_BOTH, item, &amp;reading, on_data, nullptr);</code></pre></div>
+<p>The node ID text from the settings becomes a <code>UA_NodeId</code> with <code>UA_NodeId_parse()</code>. <code>on_data</code> is called, inside <code>UA_Client_run_iterate()</code>, each time the server sends a change. The <code>&amp;reading</code> is passed back to it, so it knows which node changed. The server&#39;s answer to the request can be a refusal: <code>result.statusCode</code> is <code>BadNodeIdUnknown</code> for a node that isn&#39;t there, and the app logs that, once.</p>
+<h3 id="4-status-codes"><a class="anchor" href="#4-status-codes" aria-hidden="true">#</a>4. Status codes</h3>
+<p>This is the heart of the lesson. Each notification is a <code>UA_DataValue</code>: a value, a status and times. The app shows a number only when the status is <code>Good</code> and the value is a type it can turn into a number:</p>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>UA_StatusCode status = data-&gt;hasStatus ? data-&gt;status : UA_STATUSCODE_GOOD;
+double number        = 0;
+bool good            = false;
+if (UA_StatusCode_isGood(status)) {
+    if (data-&gt;hasValue &amp;&amp; to_number(&amp;data-&gt;value, number)) {
+        good = true;
+    } else {
+        status = UA_STATUSCODE_BADTYPEMISMATCH;  // Good, but not a number we can show
+    }
+}</code></pre></div>
+<p>A <code>Bad</code> status, and an <code>Uncertain</code> one too, leaves <code>good</code> false. The text then shows <code>--</code> for that node. <code>UA_StatusCode_name()</code> gives the status code&#39;s name for the log. Lesson 4 follows the same rule on the server&#39;s side: keep a status honest, and don&#39;t guess a number.</p>
+<h3 id="5-reconnecting"><a class="anchor" href="#5-reconnecting" aria-hidden="true">#</a>5. Reconnecting</h3>
+<p>After each pass of the loop, the thread asks the client how it is:</p>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>UA_Client_getState(client, &amp;channel, &amp;session_state, &amp;connect_status);
+if (session.lost || channel != UA_SECURECHANNELSTATE_OPEN || session_state != UA_SESSIONSTATE_ACTIVATED) {</code></pre></div>
+<p>When the connection is gone, the thread deletes the client, shows <code>OfflineText</code>, waits 5 seconds and builds a new client and a new subscription. Starting over is simpler than repairing a half-dead session, and it also handles a server that restarted and forgot the subscription. The <code>subscriptionInactivityCallback</code> covers a server that stays connected but sends nothing.</p>
+<h3 id="6-the-video-and-the-event"><a class="anchor" href="#6-the-video-and-the-event" aria-hidden="true">#</a>6. The video and the event</h3>
+<p><code>Overlay::set_text()</code> and <code>show()</code> are lesson 8&#39;s: the documented <code>dynamicoverlay.cgi?action=settext</code> call, with the app&#39;s own VAPIX service account, only when the text changed. The text waits until every node has a first answer, a value or a refusal, so it doesn&#39;t show <code>--</code> for a moment each time the app connects. The event is lesson 2&#39;s: <code>check_high()</code> on the main loop compares the first node&#39;s last good value with <code>HighAbove</code>. Unlike lesson 2, it doesn&#39;t keep that value when it can&#39;t be trusted: when the first node turns Bad or the server is lost, the event goes off and the log says <code>Value high is now OFF (no good value)</code>.</p>
+<p>A subscription only sends changes, so <code>show()</code> alone would not try a failed overlay call again while the values stay the same. The listen loop tries it again every 5 seconds until it works.</p>
+<h3 id="7-which-thread"><a class="anchor" href="#7-which-thread" aria-hidden="true">#</a>7. Which thread</h3>
+<table>
+<thead>
+<tr>
+<th>Thread</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Main loop</td>
+<td>Settings, the log, the camera event</td>
+</tr>
+<tr>
+<td>Client thread</td>
+<td>The connection, the subscription, the overlay call. It may block on the network</td>
+</tr>
+</tbody></table>
+<h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
+<ol>
+<li><strong>Confirm.</strong> Stop the simulated server and start it again. In the log, find where the app shows the offline text, and when it connects again.</li>
+<li><strong>A node that is Bad.</strong> Add <code>Pressure=ns=2;s=Tank/Pressure</code> to <code>Nodes</code>. Check that the video shows <code>Pressure&nbsp;--</code>, not <code>Pressure&nbsp;0</code>. Why is <code>0</code> the worst answer here?</li>
+<li><strong>A text for a Bad node.</strong> Add a setting <code>BadText</code>, <code>--</code> by default. A node without a good value shows <code>BadText</code> instead of <code>--</code> in the text.</li>
+<li><strong>Subscribe, don&#39;t poll.</strong> Set <code>PublishMs</code> to 5000. How often does the text change now? Set it to 100. The log line <code>subscribed&nbsp;every&nbsp;...&nbsp;ms</code> shows the interval the server agreed to: a server may change the number you ask for.</li>
+</ol>
+<div class="callout warning"><strong>Warning</strong><p>Security mode None sends everything in clear text and accepts any server. Use it only on a network you trust. A real plant uses an encrypted mode and certificates, and the app should only read from servers whose certificate it knows.</p>
+</div>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories. Try the <em>Change it</em> exercise yourself first, then with the assistant, and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how lessons/09-opcua-client/app/main.cpp gets a value from the OPC UA server to the video overlay, and why a node with a Bad status doesn&#39;t show as a number. Name the functions involved.</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 3 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/09-opcua-client, add a setting BadText, with the default --. A node that has no Good value shows BadText instead of -- in the overlay text. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>The new setting is read in <code>apply_settings()</code>, is in <code>manifest.json</code>, and is in the list of settings that register callbacks.</li>
+<li>The text is still made on the client thread, and a <code>Bad</code> node still never shows a number.</li>
+<li>Nothing else about the values, the log or the event changed.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The app logs this:
+&lt;paste the lines&gt;</code></pre></div>
+<h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
+<details>
+<summary><code>Can't reach the OPC UA server at ...: BadConnectionRejected</code></summary><p>The log has an open62541 line before it, <code>Could not open a TCP connection to the Endpoint</code>. Nothing answers at that address and port: the wrong port answers at once, and a wrong address after a few seconds. Check that <code>plant.sh&nbsp;opcua-plc</code> runs, that <code>Endpoint</code> has your computer&#39;s address on the network, not <code>localhost</code> (on the camera, that means the camera itself), and that your firewall lets in port 4840.</p>
+</details><details>
+<summary><code>Can't watch ...: BadNodeIdUnknown</code></summary><p>The server has no node with that ID. Check the namespace number (<code>ns=2</code>) and the spelling: a string ID is case sensitive. Browse the server with an OPC UA client such as UaExpert to see the IDs.</p>
+</details><details>
+<summary><code>'...' is not a node ID</code></summary><p>The text after <code>=</code> isn&#39;t an OPC UA node ID. Write it like <code>ns=2;s=Tank/Level</code>, or <code>ns=2;i=1234</code> for a numeric ID.</p>
+</details><details>
+<summary><code>Nodes setting: Skipped '...': write each node as label=nodeid</code></summary><p>An entry has no label, or no <code>=</code>. Separate entries with <code>|</code>, not <code>;</code>.</p>
+</details><details>
+<summary>The log says <code>... has status Bad...</code> for a node that works in another client</summary><p>Look at the name of the status code. <code>BadNodeIdUnknown</code> is a wrong ID. A code such as <code>BadSensorFailure</code> comes from the server itself: ask who runs it. This lesson uses no login, so a server that wants one refuses.</p>
+</details><details>
+<summary>The overlay call works, but no text shows</summary><p>The camera has no text overlay that contains <code>#D1</code> (or <code>#D&lt;TextIndex&gt;</code>). See <a href="../08-plc-overlay/#make-the-overlay">lesson 8</a>.</p>
+</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<p>Axis&#39;s own example code for the parts, to compare with:</p>
+<ul>
+<li>The VAPIX <a href="https://developer.axis.com/vapix/network-video/overlay-api/" target="_blank" rel="noopener">Overlay API</a>: the dynamic text call.</li>
+<li>open62541&#39;s <a href="https://github.com/open62541/open62541/tree/v1.5.11/examples" target="_blank" rel="noopener">client examples</a>: <code>client_connect.c</code> and <code>tutorial_client_firststeps.c</code> show a connection and a read, and <code>client_subscription_loop.c</code> a subscription like this one.</li>
+</ul>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<p>The camera reads a PLC over Modbus and over OPC UA, and shows the values on the video. Rockwell PLCs speak neither: in <a href="../10-enip-tags/">lesson 10</a> your Axis device reads a ControlLogix PLC&#39;s tags by name, over EtherNet/IP.</p>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a class="prev" href="../08-plc-overlay/"><small>Previous</small>PLC values on the video</a>
+        <a class="next" href="../10-enip-tags/"><small>Next</small>EtherNet/IP tags</a>
+      </nav>
+    </article>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://mo3he.github.io/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="../assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>

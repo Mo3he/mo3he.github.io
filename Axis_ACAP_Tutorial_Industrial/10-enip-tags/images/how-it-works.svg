@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 310" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="1, the settings PlcAddress, PlcPort, Path and Tags go to the main loop, which hands them to the polling thread. 2, every PollSeconds the polling thread asks the simulated ControlLogix from plant.sh enip, or a real PLC, for each tag by name with libplctag, over EtherNet/IP on port 44818, and gets the value and its type back. 3, the thread writes the values to the system log whenever one has changed.">
+  <style>
+    .frame { fill: #eef1f6; stroke: #c9cfd8; stroke-width: 1.5; }
+    .box { fill: #ffffff; stroke: #c9cfd8; stroke-width: 1.5; }
+    .t { fill: #1a1d27; font-weight: 700; font-size: 16px; }
+    .s { fill: #5f6577; font-size: 13.5px; }
+    .k { fill: #5f6577; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+    .c { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    .route-page { stroke: #15803d; fill: none; stroke-width: 2.5; }
+    .route-api { stroke: #2563eb; fill: none; stroke-width: 2.5; }
+    .wire { stroke: #5f6577; fill: none; stroke-width: 2; stroke-dasharray: 7 5; }
+    .page-text { fill: #15803d; font-weight: 600; }
+    .api-text { fill: #2563eb; font-weight: 600; }
+    .head-page { fill: #15803d; }
+    .head-api { fill: #2563eb; }
+  </style>
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="185" height="286" rx="18"/>
+  <text class="k" x="32" y="40">YOUR COMPUTER</text>
+  <rect class="box" x="30" y="100" width="145" height="120" rx="12"/>
+  <text class="t" x="102.5" y="129" text-anchor="middle">Simulated</text>
+  <text class="t" x="102.5" y="148" text-anchor="middle">ControlLogix</text>
+  <text class="s c" x="102.5" y="167" text-anchor="middle">plant.sh enip</text>
+  <text class="s" x="102.5" y="185" text-anchor="middle">Tank_Level, Temp,</text>
+  <text class="s" x="102.5" y="202" text-anchor="middle">Pump, Counter</text>
+  <rect class="frame" x="275" y="12" width="595" height="286" rx="18"/>
+  <text class="k" x="297" y="40">AXIS DEVICE</text>
+  <rect class="box" x="295" y="100" width="140" height="120" rx="12"/>
+  <text class="t" x="365" y="138" text-anchor="middle">Polling</text>
+  <text class="t" x="365" y="157" text-anchor="middle">thread</text>
+  <text class="s" x="365" y="176" text-anchor="middle">libplctag reads</text>
+  <text class="s" x="365" y="193" text-anchor="middle">each tag</text>
+  <rect class="box" x="510" y="100" width="140" height="120" rx="12"/>
+  <text class="t" x="580" y="147" text-anchor="middle">System log</text>
+  <text class="s" x="580" y="166" text-anchor="middle">a line when</text>
+  <text class="s" x="580" y="183" text-anchor="middle">a value changes</text>
+  <rect class="box" x="720" y="100" width="135" height="120" rx="12"/>
+  <text class="t" x="787.5" y="138" text-anchor="middle">Settings</text>
+  <text class="s" x="787.5" y="162" text-anchor="middle">PlcAddress, Path,</text>
+  <text class="s" x="787.5" y="179" text-anchor="middle">Tags, ...</text>
+  <text class="s" x="787.5" y="196" text-anchor="middle">(main loop)</text>
+  <path class="route-api" d="M177 160 H293" marker-start="url(#m2)" marker-end="url(#m2)"/>
+  <text class="s api-text" x="235" y="116" text-anchor="middle">2. ask for</text>
+  <text class="s api-text" x="235" y="133" text-anchor="middle">a tag by</text>
+  <text class="s api-text" x="235" y="150" text-anchor="middle">name</text>
+  <path class="route-page" d="M437 160 H508" marker-end="url(#m1)"/>
+  <text class="s page-text" x="472" y="128" text-anchor="middle">3. log</text>
+  <text class="s page-text" x="472" y="145" text-anchor="middle">changes</text>
+  <path class="route-page" d="M787 222 V262 H365 V222" marker-end="url(#m1)"/>
+  <text class="s page-text" x="580" y="254" text-anchor="middle">1. hand over the settings</text>
+</svg>

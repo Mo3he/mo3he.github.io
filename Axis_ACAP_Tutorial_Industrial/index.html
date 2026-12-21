@@ -59,7 +59,7 @@
 </ol>
 <h2 id="before-you-start"><a class="anchor" href="#before-you-start" aria-hidden="true">#</a>Before you start</h2>
 <p>Do <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/">Foundations lessons</a> 0 to 3 first (lesson 5, debugging, and lesson 6, coding with an AI assistant, are recommended too). This track uses the same computer setup, <code>build.sh</code>, <code>cam.sh</code> and <code>camera.env</code>, and builds on settings and events. Lessons 4 and 5 reuse the <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_OpenCV/">OpenCV track</a>, and look at the track&#39;s <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_Industrial/panel/">control panel</a> if you have no machine in view.</p>
-<p>You don&#39;t need a PLC. <code>tools/plant.sh</code> runs the plant side, a Modbus client, a simulated PLC and an OPC UA client, in a container with the Docker or Podman you already have.</p>
+<p>You don&#39;t need a PLC. <code>tools/plant.sh</code> runs the plant side, a Modbus client, simulated PLCs (Modbus, OPC UA and EtherNet/IP) and an OPC UA client, in a container with the Docker or Podman you already have.</p>
 <p>Any Axis device with AXIS OS 11.11 up to 13 works. If your camera only accepts HTTPS, as new AXIS OS 13 cameras do, use <code>https://</code> and <code>-k</code> in the <code>curl</code> commands, as <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/00-setup/">Foundations lesson 0</a> explains.</p>
 <h2 id="try-it-first"><a class="anchor" href="#try-it-first" aria-hidden="true">#</a>Try it first</h2>
 <p>Every lesson in this track is also published as a <strong>signed, ready-to-install package</strong> on the <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/releases" target="_blank" rel="noopener">releases page</a>. Install one from the camera&#39;s web interface (<strong>Apps -&gt; Add app</strong>) to see what the lesson does before you build it yourself. Signed packages install on AXIS OS 12 and 13 without Developer Mode. Before you install your own build of the same lesson, remove the signed one (<strong>Apps -&gt; (app menu) -&gt; Delete</strong>): the two have different vendor IDs, and the camera won&#39;t replace one with the other (<code>Error:&nbsp;27</code>).</p>
@@ -68,8 +68,8 @@
 <thead>
 <tr>
 <th></th>
-<th>Modbus TCP (lessons 1, 2, 6)</th>
-<th>OPC UA (lessons 3 to 5, 7)</th>
+<th>Modbus TCP (lessons 1, 2, 6, 8)</th>
+<th>OPC UA (lessons 3 to 5, 7, 9)</th>
 </tr>
 </thead>
 <tbody><tr>
@@ -107,6 +107,8 @@
 <li><a href="06-alarms/"><span class="num">6</span><strong>Camera alarms over Modbus</strong><span>Serve any event of an Axis device, such as an input, tampering or a failed disk, to a PLC as Modbus discrete inputs and counters, chosen on a settings page that lists the device&#39;s own events.</span><small>1 to 2 hours</small></a></li>
 <li><a href="07-opcua-alarms/"><span class="num">7</span><strong>Camera alarms over OPC UA</strong><span>Serve an Axis device&#39;s events as real OPC UA alarms, with a time, a severity and a message, that stay on a SCADA system&#39;s alarm list until an operator acknowledges them.</span><small>1 to 2 hours</small></a></li>
 <li><a href="08-plc-overlay/"><span class="num">8</span><strong>PLC values on the video</strong><span>The camera reads several PLC values in one Modbus request and shows them as one line of text on the video, with the camera&#39;s dynamic text, once a second.</span><small>60 to 90 minutes</small></a></li>
+<li><a href="09-opcua-client/"><span class="num">9</span><strong>An OPC UA client</strong><span>The camera connects to an OPC UA server, subscribes to named nodes, shows their values as text on the video, and never shows a value the server says is bad.</span><small>60 to 90 minutes</small></a></li>
+<li><a href="10-enip-tags/"><span class="num">10</span><strong>EtherNet/IP tags</strong><span>Your Axis device reads named tags, such as Tank_Level and Temp, from a ControlLogix PLC over EtherNet/IP, with the libplctag library, and logs the values when they change.</span><small>60 to 90 minutes</small></a></li>
       </ol>
     </section>
     

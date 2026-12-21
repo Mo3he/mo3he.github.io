@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en" style="--hue:15">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EtherNet/IP tags | Industrial</title>
+  <meta name="description" content="Your Axis device reads named tags, such as Tank_Level and Temp, from a ControlLogix PLC over EtherNet/IP, with the libplctag library, and logs the values when they change.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/10-enip-tags/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/10-enip-tags/">
+  <meta property="og:title" content="EtherNet/IP tags | Industrial">
+  <meta property="og:description" content="Your Axis device reads named tags, such as Tank_Level and Temp, from a ControlLogix PLC over EtherNet/IP, with the libplctag library, and logs the values when they change.">
+  <meta property="og:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/10-enip-tags/images/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/10-enip-tags/images/og-image.jpg">
+  <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=9826775b06">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="../">&larr; Industrial</a>
+    <div class="links">
+      <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="lesson-hero">
+    <div class="kicker"><span class="k">Industrial &middot; Lesson 10</span></div>
+    <h1>EtherNet/IP tags</h1>
+    <p>Your Axis device reads named tags, such as Tank_Level and Temp, from a ControlLogix PLC over EtherNet/IP, with the libplctag library, and logs the values when they change.</p>
+    <div class="facts"><span>&#9201; 60 to 90 minutes</span><span>Needs: Lesson 2</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/tree/main/lessons/10-enip-tags" target="_blank" rel="noopener">Code on GitHub</a></div>
+  </header>
+  </div></div>
+  <main class="wrap lesson">
+    <aside class="lesson-nav" aria-label="Lessons">
+      <a class="track-home" href=".././">Industrial</a>
+      <ol><li><a href="../01-modbus-server/"><span class="num">1</span>A Modbus TCP server</a></li><li><a href="../02-modbus-client/"><span class="num">2</span>A Modbus client</a></li><li><a href="../03-opcua-server/"><span class="num">3</span>An OPC UA server</a></li><li><a href="../04-stack-light/"><span class="num">4</span>A stack light over OPC UA</a></li><li><a href="../05-gauge/"><span class="num">5</span>A gauge over OPC UA</a></li><li><a href="../06-alarms/"><span class="num">6</span>Camera alarms over Modbus</a></li><li><a href="../07-opcua-alarms/"><span class="num">7</span>Camera alarms over OPC UA</a></li><li><a href="../08-plc-overlay/"><span class="num">8</span>PLC values on the video</a></li><li><a href="../09-opcua-client/"><span class="num">9</span>An OPC UA client</a></li><li class="current"><a href="../10-enip-tags/" aria-current="page"><span class="num">10</span>EtherNet/IP tags</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#1-start-the-plc">1. Start the PLC</a></li><li><a href="#2-build-install-and-run">2. Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#3-make-it-fail-on-purpose">3. Make it fail on purpose</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li></ol>
+    </aside>
+    <article class="prose">
+<h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
+<ul>
+<li>How a <strong>ControlLogix</strong> PLC keeps its values in named <strong>tags</strong> with a <strong>data type</strong> (DINT, REAL, BOOL), and how to ask for a tag by name</li>
+<li>What <strong>EtherNet/IP</strong> and <strong>CIP</strong> are, and what the <strong>path</strong> <code>1,0</code> is</li>
+<li>How to build a library from source in the <code>Dockerfile</code>, at a fixed version, and link it into the app</li>
+<li>How to tell a problem with one tag from a problem with the PLC</li>
+</ul>
+<h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
+<p>In lesson 2 you asked a PLC for a register by its number. Rockwell&#39;s ControlLogix PLCs don&#39;t work that way. A programmer gives each value a <strong>name</strong> and a <strong>type</strong>, such as <code>Tank_Level</code> (a DINT, a 32-bit whole number), <code>Temp</code> (a REAL, a floating-point number) or <code>Pump</code> (a BOOL, on or off), and a SCADA system asks for the tag by its name. The protocol is <strong>CIP</strong>, carried over <strong>EtherNet/IP</strong> on TCP port <strong>44818</strong>. It has many parts, and unlike Modbus in lessons 1 and 2, it isn&#39;t practical to write from the specification. So this lesson uses a library, <strong>libplctag</strong>, which speaks the protocol for you.</p>
+<p>The app reads the tags named in its <code>Tags</code> setting every <code>PollSeconds</code>, and writes one line to the log when a value has changed. It only reads. It never writes a tag.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>PlcAddress</code></td>
+<td>The PLC&#39;s IP address</td>
+</tr>
+<tr>
+<td><code>PlcPort</code></td>
+<td>44818, the EtherNet/IP port</td>
+</tr>
+<tr>
+<td><code>Path</code></td>
+<td>The route to the PLC&#39;s CPU. <code>1,0</code> means: through the backplane (<code>1</code>) to slot 0 (<code>0</code>), where a ControlLogix&#39;s CPU usually sits</td>
+</tr>
+<tr>
+<td><code>Tags</code></td>
+<td><code>NAME:TYPE</code> entries, separated by <code>;</code>. TYPE is <code>DINT</code>, <code>REAL</code> or <code>BOOL</code></td>
+</tr>
+<tr>
+<td><code>PollSeconds</code></td>
+<td>How often to ask, 1 to 60</td>
+</tr>
+</tbody></table>
+<p>You don&#39;t need a PLC: <code>tools/plant.sh&nbsp;enip</code> runs libplctag&#39;s own test program, <code>ab_server</code>, which answers like a ControlLogix, with four tags. A small script plays the PLC&#39;s program by changing them once a second, the same tank as in lesson 2:</p>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>Type</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Tank_Level</code></td>
+<td>DINT</td>
+<td>The tank&#39;s level in %. It fills by 1 % a second; the pump empties it by 2 % a second</td>
+</tr>
+<tr>
+<td><code>Temp</code></td>
+<td>REAL</td>
+<td>The temperature in degrees C</td>
+</tr>
+<tr>
+<td><code>Pump</code></td>
+<td>BOOL</td>
+<td>The pump. The program switches it on at 90 % and off at 20 %</td>
+</tr>
+<tr>
+<td><code>Counter</code></td>
+<td>DINT</td>
+<td>Goes up once a second</td>
+</tr>
+</tbody></table>
+<div class="callout important"><strong>Important</strong><p>This lesson was run only against that simulated PLC, not against a real ControlLogix. A real PLC has its own tag names, its own security settings and its own limits on how many connections it accepts. Test on a spare PLC or with the plant&#39;s owners before you point the device at a real one.</p>
+</div>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 310" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="1, the settings PlcAddress, PlcPort, Path and Tags go to the main loop, which hands them to the polling thread. 2, every PollSeconds the polling thread asks the simulated ControlLogix from plant.sh enip, or a real PLC, for each tag by name with libplctag, over EtherNet/IP on port 44818, and gets the value and its type back. 3, the thread writes the values to the system log whenever one has changed.">
+  
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-api" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="10" y="12" width="185" height="286" rx="18"/>
+  <text class="k" x="32" y="40">YOUR COMPUTER</text>
+  <rect class="box" x="30" y="100" width="145" height="120" rx="12"/>
+  <text class="t" x="102.5" y="129" text-anchor="middle">Simulated</text>
+  <text class="t" x="102.5" y="148" text-anchor="middle">ControlLogix</text>
+  <text class="s c" x="102.5" y="167" text-anchor="middle">plant.sh enip</text>
+  <text class="s" x="102.5" y="185" text-anchor="middle">Tank_Level, Temp,</text>
+  <text class="s" x="102.5" y="202" text-anchor="middle">Pump, Counter</text>
+  <rect class="frame" x="275" y="12" width="595" height="286" rx="18"/>
+  <text class="k" x="297" y="40">AXIS DEVICE</text>
+  <rect class="box" x="295" y="100" width="140" height="120" rx="12"/>
+  <text class="t" x="365" y="138" text-anchor="middle">Polling</text>
+  <text class="t" x="365" y="157" text-anchor="middle">thread</text>
+  <text class="s" x="365" y="176" text-anchor="middle">libplctag reads</text>
+  <text class="s" x="365" y="193" text-anchor="middle">each tag</text>
+  <rect class="box" x="510" y="100" width="140" height="120" rx="12"/>
+  <text class="t" x="580" y="147" text-anchor="middle">System log</text>
+  <text class="s" x="580" y="166" text-anchor="middle">a line when</text>
+  <text class="s" x="580" y="183" text-anchor="middle">a value changes</text>
+  <rect class="box" x="720" y="100" width="135" height="120" rx="12"/>
+  <text class="t" x="787.5" y="138" text-anchor="middle">Settings</text>
+  <text class="s" x="787.5" y="162" text-anchor="middle">PlcAddress, Path,</text>
+  <text class="s" x="787.5" y="179" text-anchor="middle">Tags, ...</text>
+  <text class="s" x="787.5" y="196" text-anchor="middle">(main loop)</text>
+  <path class="route-api" d="M177 160 H293" marker-start="url(#m2)" marker-end="url(#m2)"/>
+  <text class="s api-text" x="235" y="116" text-anchor="middle">2. ask for</text>
+  <text class="s api-text" x="235" y="133" text-anchor="middle">a tag by</text>
+  <text class="s api-text" x="235" y="150" text-anchor="middle">name</text>
+  <path class="route-page" d="M437 160 H508" marker-end="url(#m1)"/>
+  <text class="s page-text" x="472" y="128" text-anchor="middle">3. log</text>
+  <text class="s page-text" x="472" y="145" text-anchor="middle">changes</text>
+  <path class="route-page" d="M787 222 V262 H365 V222" marker-end="url(#m1)"/>
+  <text class="s page-text" x="580" y="254" text-anchor="middle">1. hand over the settings</text>
+</svg>
+</figure>
+<h2 id="1-start-the-plc"><a class="anchor" href="#1-start-the-plc" aria-hidden="true">#</a>1. Start the PLC</h2>
+<p>In a terminal, start the simulated ControlLogix and leave it running. The first run builds libplctag&#39;s test program from source, which takes a few minutes. After that it starts at once.</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Industrial
+tools/plant.sh enip</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>A simulated ControlLogix on port 44818, path 1,0: Tank_Level (DINT), Temp (REAL), Pump (BOOL), Counter (DINT). Ctrl+C stops.
+Tank_Level  51   Temp 25.0   Pump off   Counter 0
+Tank_Level  52   Temp 25.2   Pump off   Counter 1</code></pre></div>
+<p>It listens on port <strong>44818</strong> of your computer, and the device reaches it there. Find your computer&#39;s address as in <a href="../02-modbus-client/#your-computers-address">lesson 2</a>. The examples use <code>192.168.2.14</code>; use yours.</p>
+<h2 id="2-build-install-and-run"><a class="anchor" href="#2-build-install-and-run" aria-hidden="true">#</a>2. Build, install and run</h2>
+<p>In a second terminal, load your camera settings, build the lesson, and tell the app where the PLC is:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env
+cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/10-enip-tags
+./build.sh
+cam.sh install build/Industrial_10_EtherNet-IP_tags_1_0_0_aarch64.eap
+cam.sh start ind_enip
+cam.sh set ind_enip PlcAddress 192.168.2.14
+cam.sh follow ind_enip</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env
+cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/10-enip-tags
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Industrial_10_EtherNet-IP_tags_1_0_0_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ind_enip&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/param.cgi?action=update&amp;root.Ind_enip.PlcAddress=192.168.2.14&quot;
+# cam.sh follow repeats this every 2 seconds and prints only new lines
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ind_enip</code></pre></div>
+</div></div><p>The first build also builds libplctag, so it takes a few minutes. The other settings keep their defaults: port 44818, path <code>1,0</code>, the four tags, once a second.</p>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<p>The app logs this:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_enip[322770]: PLC (not set):44818, path 1,0, 4 tag(s) every 1 s
+ind_enip[322770]: Set PlcAddress to the PLC&#39;s address
+ind_enip[322770]: PLC 192.168.2.12:44818, path 1,0, 4 tag(s) every 1 s
+ind_enip[322770]: Connected to the PLC at 192.168.2.12:44818
+ind_enip[322770]: Tank_Level 56, Temp 26, Pump off, Counter 5
+ind_enip[322770]: Tank_Level 57, Temp 26.2, Pump off, Counter 6
+ind_enip[322770]: Tank_Level 58, Temp 26.4, Pump off, Counter 7
+ind_enip[322770]: Tank_Level 59, Temp 26.6, Pump off, Counter 8
+ind_enip[322770]: Tank_Level 60, Temp 26.7, Pump off, Counter 9</code></pre></div>
+<p>The app logs its settings, and tells you that <code>PlcAddress</code> isn&#39;t set yet. Once it is, the app connects and logs one line with all four tags. The next line comes when a value has changed. Here <code>Counter</code> goes up every second, so you get a line every second. Real tags don&#39;t all change like that: with only <code>Tank_Level</code> in <code>Tags</code>, the app logs only when the level moves. Note that <code>Temp</code> is logged as <code>26</code>, not <code>26.0</code>: the app prints the number with the shortest text that keeps its value.</p>
+<h2 id="3-make-it-fail-on-purpose"><a class="anchor" href="#3-make-it-fail-on-purpose" aria-hidden="true">#</a>3. Make it fail on purpose</h2>
+<p>PLCs don&#39;t have the tag you ask for, and PLCs go away. Try both. First ask for a tag the PLC doesn&#39;t have, and for a type the app doesn&#39;t know:</p>
+<div class="tabs" data-group="fail"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set ind_enip Tags &#39;Tank_Level:DINT;Nope:DINT;Pump:BOOL;Level:INT&#39;</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/param.cgi?action=update&amp;root.Ind_enip.Tags=Tank_Level:DINT;Nope:DINT;Pump:BOOL;Level:INT&quot;</code></pre></div>
+</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_enip[322770]: Tags: Level has type &quot;INT&quot;; use DINT, REAL or BOOL
+ind_enip[322770]: PLC 192.168.2.12:44818, path 1,0, 3 tag(s) every 1 s
+ind_enip[322770]: Can&#39;t open tag Nope: PLCTAG_ERR_BAD_PARAM
+ind_enip[322770]: Connected to the PLC at 192.168.2.12:44818
+ind_enip[322770]: Tank_Level 56, Pump on
+ind_enip[322770]: Tank_Level 55, Pump on
+ind_enip[322770]: Tank_Level 54, Pump on
+ind_enip[322770]: Tank_Level 53, Pump on
+ind_enip[322770]: Tank_Level 52, Pump on</code></pre></div>
+<p><code>Level:INT</code> is refused when the setting is read, because the app knows DINT, REAL and BOOL only. <code>Nope</code> is a valid entry, but the PLC says no. The other tags carry on: the app logs <code>Can&#39;t&nbsp;open&nbsp;tag&nbsp;Nope</code> once, tries it again every 5 seconds, and reads <code>Tank_Level</code> and <code>Pump</code> every second. The line has no <code>Nope</code>, because there is no value to show.</p>
+<p>Then stop the simulated PLC with Ctrl+C, wait a few seconds, and start it again:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_enip[322770]: Tank_Level 74, Pump on
+ind_enip[322770]: Tank_Level 73, Pump on
+ind_enip[322770]: Tank_Level 72, Pump on
+ind_enip[322770]: Lost the PLC: PLCTAG_ERR_TIMEOUT
+ind_enip[322770]: Can&#39;t reach the PLC at 192.168.2.12:44818: PLCTAG_ERR_TIMEOUT; trying again every 5 s
+ind_enip[322770]: Connected to the PLC at 192.168.2.12:44818
+ind_enip[322770]: Tank_Level 0, Pump off
+ind_enip[322770]: Tank_Level 51, Pump off
+ind_enip[322770]: Tank_Level 52, Pump off
+ind_enip[322770]: Tank_Level 53, Pump off
+ind_enip[322770]: Tank_Level 54, Pump off</code></pre></div>
+<p>The app notices the PLC is gone (<code>Lost&nbsp;the&nbsp;PLC</code>), then tries to connect again and logs the problem once, not every 5 seconds. When the PLC is back, the app carries on by itself. The simulated PLC starts with all its tags at 0 for a moment, which is why you see <code>Tank_Level&nbsp;0</code> before its script writes the first value. Put <code>Tags</code> back to its default when you are done:</p>
+<div class="tabs" data-group="restore"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set ind_enip Tags &#39;Tank_Level:DINT;Temp:REAL;Pump:BOOL;Counter:DINT&#39;</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/param.cgi?action=update&amp;root.Ind_enip.Tags=Tank_Level:DINT;Temp:REAL;Pump:BOOL;Counter:DINT&quot;</code></pre></div>
+</div></div><h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
+<p>The app is <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/10-enip-tags/app/main.cpp" target="_blank" rel="noopener"><code>app/main.cpp</code></a>, built on the same plan as lesson 2: a polling thread that may wait on the network, and settings that arrive on the main loop. This lesson keeps the parts that are the same short, and shows what is new.</p>
+<h3 id="1-building-libplctag"><a class="anchor" href="#1-building-libplctag" aria-hidden="true">#</a>1. Building libplctag</h3>
+<p>The ACAP SDK has no EtherNet/IP library, so the <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/10-enip-tags/Dockerfile" target="_blank" rel="noopener"><code>Dockerfile</code></a> builds libplctag from source: a fixed version, checked against its SHA-256 checksum, so you always get the code that was tested. The result is a static library, <code>libplctag_static.a</code>, which the linker copies into the app. Nothing extra is installed on the device.</p>
+<div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ARG LIBPLCTAG_VERSION=2.7.3
+ARG LIBPLCTAG_SHA256=e7d4b6571c1e71ab64daecb933a053feb3f898a5397b80e72363b9dc90e7aae4
+RUN curl -fsSL -o libplctag.tar.gz &quot;https://github.com/libplctag/libplctag/archive/refs/tags/v$LIBPLCTAG_VERSION.tar.gz&quot; &amp;&amp; \
+    echo &quot;$LIBPLCTAG_SHA256  libplctag.tar.gz&quot; | sha256sum -c - &amp;&amp; \
+    tar -xzf libplctag.tar.gz</code></pre></div>
+<p>libplctag can be used under either of two licenses. This package uses the Mozilla Public License 2.0, and the <code>Dockerfile</code> adds its text to the package&#39;s <code>LICENSE</code> file, after the app&#39;s own, because the device shows only that file. The <code>Makefile</code> links the library with <code>-lplctag_static</code>.</p>
+<h3 id="2-a-tag-is-a-text-with-attributes"><a class="anchor" href="#2-a-tag-is-a-text-with-attributes" aria-hidden="true">#</a>2. A tag is a text with attributes</h3>
+<p>In libplctag, you describe a tag with one string of <code>name=value</code> pairs, separated by <code>&amp;</code>, and ask the library to create it:</p>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>std::string attributes = &quot;protocol=ab-eip&amp;plc=controllogix&amp;gateway=&quot; + config.address + &quot;:&quot; +
+                         std::to_string(config.port) + &quot;&amp;path=&quot; + config.path + &quot;&amp;name=&quot; + tag.spec.name;
+int32_t handle = plc_tag_create(attributes.c_str(), TIMEOUT_MS);</code></pre></div>
+<p><code>protocol=ab-eip</code> and <code>plc=controllogix</code> say which protocol and which kind of PLC. <code>gateway</code> is where to connect, <code>path</code> is the route to the CPU, and <code>name</code> is the tag. <code>plc_tag_create()</code> waits up to <code>TIMEOUT_MS</code> (2 seconds) for the connection and the tag, and returns a <strong>handle</strong>, a number that stands for the tag in the other calls, or a negative error code.</p>
+<p>Because <code>&amp;</code> and <code>=</code> mean something in this string, the app refuses them in the address and the path, and accepts only letters, digits, <code>_</code>, <code>.</code>, <code>:</code>, <code>[</code> and <code>]</code> in a tag name (<code>valid_name()</code>). Otherwise a setting like <code>Tank_Level&amp;path=9,9</code> could change where the app connects.</p>
+<h3 id="3-read-then-ask-for-the-value"><a class="anchor" href="#3-read-then-ask-for-the-value" aria-hidden="true">#</a>3. Read, then ask for the value</h3>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>int status = plc_tag_read(tag.handle, TIMEOUT_MS);
+...
+plc_tag_get_int32(tag.handle, 0)    // a DINT
+plc_tag_get_float32(tag.handle, 0)  // a REAL
+plc_tag_get_uint8(tag.handle, 0)    // a BOOL: 0 is off</code></pre></div>
+<p><code>plc_tag_read()</code> asks the PLC and waits for the answer. The data then sits in the tag&#39;s buffer in your app, and the <code>plc_tag_get_...()</code> functions read it. The second argument is the offset in bytes, 0 for a single value. The type isn&#39;t sent by the PLC for you to check: you must ask for the type the tag has. That is why <code>Tags</code> has <code>NAME:TYPE</code>.</p>
+<h3 id="4-a-tag-problem-or-a-plc-problem"><a class="anchor" href="#4-a-tag-problem-or-a-plc-problem" aria-hidden="true">#</a>4. A tag problem, or a PLC problem</h3>
+<p>libplctag gives a negative status for every problem, and <code>plc_tag_decode_error()</code> turns it into text such as <code>PLCTAG_ERR_TIMEOUT</code>. Some statuses mean this tag is wrong, and others that the PLC or the network is:</p>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>static bool is_tag_problem(int status) {
+    return status == PLCTAG_ERR_NOT_FOUND || status == PLCTAG_ERR_BAD_PARAM || status == PLCTAG_ERR_BAD_DATA;
+}</code></pre></div>
+<p>A tag problem is logged once, and that tag is skipped and tried again every <code>RETRY_S</code>; the other tags keep their one-second rhythm. Any other problem means the PLC is gone: the app closes every tag with <code>plc_tag_destroy()</code>, logs it once, and starts again from the connection after <code>RETRY_S</code>. Our simulated PLC answers a missing tag with <code>PLCTAG_ERR_BAD_PARAM</code>. A real PLC may use another status, such as <code>PLCTAG_ERR_NOT_FOUND</code>; the app treats both as a tag problem.</p>
+<h3 id="5-the-thread-and-the-settings"><a class="anchor" href="#5-the-thread-and-the-settings" aria-hidden="true">#</a>5. The thread and the settings</h3>
+<p>As in lesson 2, <code>poll_plc()</code> runs on a thread of its own, and <code>SharedConfig</code> hands it the settings with a mutex. When a setting changes, the thread closes its tags and opens them again with the new ones. Unlike lesson 2, this thread only writes to the log: there is no event, so nothing is handed to the main loop. <code>syslog()</code> can be called from any thread.</p>
+<h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
+<ol>
+<li><strong>Confirm.</strong> Set <code>Tags</code> to <code>Tank_Level:DINT</code> only. The app now logs only when the level changes. Then set <code>PollSeconds</code> to 5: how often does the log change now?</li>
+<li><strong>Wrong type.</strong> Set <code>Tags</code> to <code>Tank_Level:REAL</code>. The simulated PLC holds a DINT. On our camera, the app logged tiny numbers such as <code>Tank_Level&nbsp;6.02558e-44</code>, and no error: libplctag doesn&#39;t check the type for you, so the same bytes are read as the wrong type. Set it back to DINT.</li>
+<li><strong>Deadband.</strong> <code>Temp</code> changes a little all the time. Add a setting <code>Deadband</code>, and log a REAL tag again only when it moves by more than that from the value last logged.</li>
+<li><strong>Show it on the video.</strong> Lesson 8 puts PLC values on the video as text. Replace its Modbus reading with this lesson&#39;s tag reading.</li>
+</ol>
+<div class="callout warning"><strong>Warning</strong><p>This app only reads tags. A device that <em>writes</em> tags in a real PLC can start pumps, motors and valves. Do that only on equipment you are allowed to control, as in the warning in lesson 2.</p>
+</div>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how lessons/10-enip-tags/app/main.cpp reads a tag from the PLC with libplctag, and how it tells a problem with one tag from a problem with the PLC. Name the functions involved.</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 3 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/10-enip-tags, add a setting Deadband, a number with decimals that defaults to 0. A REAL tag is logged again only when it differs from the value last logged by more than Deadband. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>The new setting is in <code>manifest.json</code> and in the list of settings that call <code>on_param_changed()</code>, and the thread gets it through <code>SharedConfig</code>, not from <code>ax_parameter_get()</code>.</li>
+<li>With <code>Deadband</code> 0 the app logs exactly as before.</li>
+<li>Set <code>Tags</code> to <code>Temp:REAL;Pump:BOOL</code> and <code>Deadband</code> to 0.5: the log line for <code>Temp</code> changes in steps of about 0.5, not every second.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The build fails with this error:
+&lt;paste the lines&gt;</code></pre></div>
+<h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
+<details>
+<summary><code>Can't reach the PLC at ...: PLCTAG_ERR_TIMEOUT</code></summary><p>Nothing answers at that address and port, or something drops the connection. Check that <code>plant.sh&nbsp;enip</code> runs, that <code>PlcAddress</code> is your computer&#39;s address on the network, not <code>localhost</code> or <code>127.0.0.1</code> (on the Axis device, those mean the device itself), and that your firewall allows incoming connections on port 44818.</p>
+</details><details>
+<summary><code>Can't open tag ...: PLCTAG_ERR_BAD_PARAM</code> or <code>PLCTAG_ERR_NOT_FOUND</code></summary><p>The PLC has no tag with that name. Check the name in the PLC&#39;s programming software, letter for letter. A tag that belongs to one program, not to the whole PLC, has a longer name, such as <code>Program:MainProgram.Tank_Level</code>. The app accepts that form, and splits the entry at the last colon: <code>Program:MainProgram.Tank_Level:DINT</code>. We haven&#39;t tried program tags, because the simulated PLC has only global ones.</p>
+</details><details>
+<summary><code>Tags: ... has type "INT"; use DINT, REAL or BOOL</code></summary><p>The app knows three types. Add one in <code>parse_tags()</code> and <code>read_tags()</code>: INT, for example, is read with <code>plc_tag_get_int16()</code>.</p>
+</details><details>
+<summary>The values look wrong, such as huge or tiny numbers</summary><p>The type in <code>Tags</code> isn&#39;t the tag&#39;s real type. libplctag gives you the bytes as the type you ask for. Check the tag&#39;s type in the PLC&#39;s programming software.</p>
+</details><details>
+<summary>The build stops with an error from libplctag's own code</summary><p>The <code>Dockerfile</code> builds libplctag with the SDK&#39;s compiler, which warns about one line in its <code>debug.c</code>. The build turns that one warning back into a warning (<code>-Wno-error=format-security</code>). If a newer SDK stops the build for another warning, check that line in the <code>Dockerfile</code> first.</p>
+</details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<p>Your Axis device now reads a PLC in three ways: registers by number over Modbus, nodes over OPC UA, and tags by name over EtherNet/IP. This is the last lesson of the track so far. To show tag values on the video, take the app from <a href="../08-plc-overlay/">lesson 8</a> and replace its Modbus reading with this lesson&#39;s tag reading (exercise 4 in <em>Try it yourself</em>).</p>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a class="prev" href="../09-opcua-client/"><small>Previous</small>An OPC UA client</a>
+        <span></span>
+      </nav>
+    </article>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://mo3he.github.io/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="../assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>

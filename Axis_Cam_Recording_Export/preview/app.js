@@ -20,7 +20,8 @@ const state = {
   rates: new Map(), // codec|resolution -> sampled bytes per second
   recRates: new Map(), // recording id -> measured bytes per second from an export
   exportState: new Map(), // recording id -> { text, kind }
-  camera: { name: location.hostname, model: "", serial: "" },
+  camera: { name: location.hostname, model: "", serial: "", firmware: "" },
+  mp4: true, // false on AXIS OS 11.11, whose export makes MKV only
   anchor: null,
   sortDesc: true,
   abort: null,
@@ -178,7 +179,12 @@ function parseRecording(el) {
 
 // Viewers may not be allowed to read every group, so each is optional.
 async function loadCamera() {
-  const groups = { name: "root.Network.HostName", model: "root.Brand.ProdShortName", serial: "root.Properties.System.SerialNumber" };
+  const groups = {
+    name: "root.Network.HostName",
+    model: "root.Brand.ProdShortName",
+    serial: "root.Properties.System.SerialNumber",
+    firmware: "root.Properties.Firmware.Version",
+  };
   await Promise.all(
     Object.entries(groups).map(async ([key, group]) => {
       try {
@@ -192,7 +198,20 @@ async function loadCamera() {
       }
     }),
   );
+  setupFormats();
   updateTemplatePreview();
+}
+
+// AXIS OS 11.11 answers an MP4 export with HTTP 400 and exports MKV only.
+function setupFormats() {
+  const major = parseInt(state.camera.firmware, 10);
+  if (!(major < 12)) return;
+  state.mp4 = false;
+  const option = $("format").querySelector('option[value="mp4"]');
+  if (option) option.remove();
+  $("format").value = "matroska";
+  $("format-hint").textContent = `This camera runs AXIS OS ${state.camera.firmware}, which exports MKV only. MP4 needs AXIS OS 12 or later.`;
+  $("format-hint").hidden = false;
 }
 
 async function loadDisks() {
@@ -917,7 +936,7 @@ async function loadAt(offset, autoplay) {
     base = actual ? Math.max(0, (actual - rec.start) / 1000) : offset;
   }
   player.base = base;
-  video.src = exportUrl(rec, "mp4", range);
+  video.src = exportUrl(rec, state.mp4 ? "mp4" : "matroska", range);
   video.playbackRate = Number($("speed").value);
   if (autoplay) video.play().catch(() => {});
 }
@@ -1124,9 +1143,10 @@ async function init() {
   $("retry").addEventListener("click", () => state.failed.length && runExport(state.failed, false));
   $("report").addEventListener("click", saveReport);
 
-  loadCamera();
+  const camera = loadCamera();
   try {
     await loadDisks();
+    await camera; // the formats must be known before recordings can be exported
     await loadRecordings();
   } catch (error) {
     setStatus(`Could not load recordings: ${error.message}`, true);
