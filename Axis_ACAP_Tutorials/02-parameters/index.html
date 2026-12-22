@@ -53,6 +53,7 @@
 <li>How to react the moment someone changes a setting, without restarting the app</li>
 <li>How to run code on a timer with a <strong>GLib main loop</strong>, the backbone of almost every ACAP</li>
 <li>What happens to settings when the app is upgraded, and which accounts can read and change them</li>
+<li>How an app keeps something of its own, in a parameter or a file</li>
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p>Most apps need some configuration: a server address, a threshold, an on/off switch. ACAP <strong>parameters</strong> handle this for you. You list them in the manifest; the Axis device stores their values, keeps them across reboots and upgrades, shows them in the web interface, and lets scripts change them through its API.</p>
@@ -252,6 +253,56 @@ g_main_loop_run(loop);</code></pre></div>
 </tr>
 </tbody></table>
 <p>So an operator account can read every value your app stores. Keep that in mind before you put a password or an API key in a parameter.</p>
+<h3 id="5-things-the-app-itself-wants-to-remember"><a class="anchor" href="#5-things-the-app-itself-wants-to-remember" aria-hidden="true">#</a>5. Things the app itself wants to remember</h3>
+<p>The manifest is the place for settings that people change. Sometimes the app has something of its own to keep, such as a counter. It isn&#39;t in this lesson&#39;s app, but you can add either of these two ways in a few lines.</p>
+<p><strong>A parameter the app makes itself.</strong> <code>ax_parameter_add()</code> adds one while the app runs:</p>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>// Count how often the app has started, in a setting the app makes itself.
+static void count_start(App* app) {
+    GError* error = NULL;
+    if (!ax_parameter_add(app-&gt;params, &quot;Starts&quot;, &quot;0&quot;, &quot;hidden:int&quot;, &amp;error)) {
+        // Normal from the second start on: the setting is already there.
+        syslog(LOG_INFO, &quot;%s&quot;, error-&gt;message);
+        g_clear_error(&amp;error);
+    }
+    gchar* value = get_param(app, &quot;Starts&quot;);
+    gchar* next  = g_strdup_printf(&quot;%d&quot;, atoi(value) + 1);
+    if (!ax_parameter_set(app-&gt;params, &quot;Starts&quot;, next, TRUE, &amp;error)) {
+        syslog(LOG_WARNING, &quot;Could not store Starts: %s&quot;, error-&gt;message);
+        g_clear_error(&amp;error);
+    }
+    syslog(LOG_INFO, &quot;Start number %s&quot;, next);
+    g_free(value);
+    g_free(next);
+}</code></pre></div>
+<p>Call <code>count_start(&amp;app)</code> in <code>main()</code>, before <code>apply_settings(&amp;app)</code>. The arguments of <code>ax_parameter_add()</code> are the name, the first value and the type, written as in the manifest. <code>hidden:</code> in front of the type leaves the setting out of the app&#39;s settings form. The call fails if the parameter exists, so that isn&#39;t an error here: it&#39;s how every start but the first goes. <code>ax_parameter_set()</code> stores the new value; <code>TRUE</code> means at once.</p>
+<p><code>ax_parameter_remove(app-&gt;params, &quot;Starts&quot;, &amp;error)</code> takes a parameter away again, for example one that an older version of your app made and the new one doesn&#39;t use.</p>
+<p><strong>A file.</strong> Each app has its own folder on the camera, <code>localdata</code>, where it may write. Use it for anything longer than a short value:</p>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>#define NOTE_FILE &quot;/usr/local/packages/&quot; APP_NAME &quot;/localdata/note.txt&quot;
+
+static void read_and_write_note(void) {
+    GError* error = NULL;
+    gchar* text   = NULL;
+    if (g_file_get_contents(NOTE_FILE, &amp;text, NULL, &amp;error)) {
+        syslog(LOG_INFO, &quot;The note says: %s&quot;, text);
+        g_free(text);
+    } else {
+        syslog(LOG_INFO, &quot;%s&quot;, error-&gt;message);
+        g_clear_error(&amp;error);
+    }
+    if (!g_file_set_contents(NOTE_FILE, &quot;Written at an earlier start&quot;, -1, &amp;error)) {
+        syslog(LOG_WARNING, &quot;%s&quot;, error-&gt;message);
+        g_clear_error(&amp;error);
+    }
+}</code></pre></div>
+<p>With both added, this is the log of the first start, and of a start later on:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_params[870525]: Start number 1
+tut_params[870525]: Failed to open file “/usr/local/packages/tut_params/localdata/note.txt”: No such file or directory
+tut_params[870525]: Settings: Enabled=yes IntervalSeconds=10 Message=&#39;Hello from parameters&#39;</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tut_params[871506]: The parameter is already added: Starts
+tut_params[871506]: Start number 2
+tut_params[871506]: The note says: Written at an earlier start
+tut_params[871506]: Settings: Enabled=yes IntervalSeconds=10 Message=&#39;Hello from parameters&#39;</code></pre></div>
+<p>Both last as long as the values in the table above: they are kept when the app restarts or a new version is installed, and deleted when the app is uninstalled. Don&#39;t write either of them every second: they are stored in the device&#39;s flash memory, which wears out.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>Add a setting.</strong> Add <code>{ &quot;name&quot;: &quot;Prefix&quot;, &quot;default&quot;: &quot;[tut]&quot;, &quot;type&quot;: &quot;string&quot; }</code> to the manifest and log it in front of the message. Register a callback for it too. Reinstall and change it from the web page.</li>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="1: a browser or script sends a request to the camera's web server. 2: the web server checks the login and the access level from the manifest. 3: it passes the request to the app through a socket file. 4: the app checks the request and answers with JSON, which goes back the same way.">
+  <style>
+    .frame { fill: #eef1f6; stroke: #c9cfd8; stroke-width: 1.5; }
+    .box { fill: #ffffff; stroke: #c9cfd8; stroke-width: 1.5; }
+    .t { fill: #1a1d27; font-weight: 700; font-size: 16px; }
+    .s { fill: #5f6577; font-size: 13.5px; }
+    .k { fill: #5f6577; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+    .c { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    .route { stroke: #2563eb; fill: none; stroke-width: 2.5; }
+    .label { fill: #2563eb; font-weight: 600; font-size: 13.5px; }
+    .head { fill: #2563eb; }
+  </style>
+  <defs>
+    <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="270" y="12" width="600" height="276" rx="18"/>
+  <text class="k" x="292" y="42">AXIS DEVICE</text>
+  <rect class="box" x="10" y="70" width="140" height="190" rx="12"/>
+  <text class="t" x="80.0" y="160.0" text-anchor="middle">Browser</text>
+  <text class="s" x="80.0" y="180.0" text-anchor="middle">or a script</text>
+  <rect class="box" x="290" y="70" width="200" height="190" rx="12"/>
+  <text class="t" x="390.0" y="140.0" text-anchor="middle">Web server</text>
+  <text class="s" x="390.0" y="160.0" text-anchor="middle">2. checks the login</text>
+  <text class="s" x="390.0" y="180.0" text-anchor="middle">and the access level</text>
+  <text class="s" x="390.0" y="200.0" text-anchor="middle">from the manifest</text>
+  <rect class="box" x="690" y="70" width="165" height="190" rx="12"/>
+  <text class="t" x="772.5" y="150.0" text-anchor="middle">Your app</text>
+  <text class="s c" x="772.5" y="170.0" text-anchor="middle">web_fcgi</text>
+  <text class="s" x="772.5" y="190.0" text-anchor="middle">checks the request</text>
+  <path class="route" d="M152 125 H287" marker-end="url(#m)"/>
+  <text class="label" x="219.5" y="115" text-anchor="middle">1. request</text>
+  <path class="route" d="M287 205 H152" marker-end="url(#m)"/>
+  <text class="label" x="219.5" y="195" text-anchor="middle">JSON</text>
+  <path class="route" d="M492 125 H687" marker-end="url(#m)"/>
+  <text class="label" x="589.5" y="115" text-anchor="middle">3. socket file</text>
+  <path class="route" d="M687 205 H492" marker-end="url(#m)"/>
+  <text class="label" x="589.5" y="195" text-anchor="middle">4. JSON</text>
+</svg>

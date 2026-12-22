@@ -198,7 +198,7 @@ ind_enip[322770]: Tank_Level 57, Temp 26.2, Pump off, Counter 6
 ind_enip[322770]: Tank_Level 58, Temp 26.4, Pump off, Counter 7
 ind_enip[322770]: Tank_Level 59, Temp 26.6, Pump off, Counter 8
 ind_enip[322770]: Tank_Level 60, Temp 26.7, Pump off, Counter 9</code></pre></div>
-<p>The app logs its settings, and tells you that <code>PlcAddress</code> isn&#39;t set yet. Once it is, the app connects and logs one line with all four tags. The next line comes when a value has changed. Here <code>Counter</code> goes up every second, so you get a line every second. Real tags don&#39;t all change like that: with only <code>Tank_Level</code> in <code>Tags</code>, the app logs only when the level moves. Note that <code>Temp</code> is logged as <code>26</code>, not <code>26.0</code>: the app prints the number with the shortest text that keeps its value.</p>
+<p>The app logs its settings, and tells you that <code>PlcAddress</code> isn&#39;t set yet. Once it is, the app connects and logs one line with all four tags. The next line comes when a value has changed. Here <code>Counter</code> goes up every second, so you get a line every second. Real tags don&#39;t all change like that: with only <code>Tank_Level</code> in <code>Tags</code>, the app logs only when the level moves. Note that <code>Temp</code> is logged as <code>26</code>, not <code>26.0</code>: the app prints up to 7 digits, about what a REAL holds, and leaves out zeros at the end.</p>
 <h2 id="3-make-it-fail-on-purpose"><a class="anchor" href="#3-make-it-fail-on-purpose" aria-hidden="true">#</a>3. Make it fail on purpose</h2>
 <p>PLCs don&#39;t have the tag you ask for, and PLCs go away. Try both. First ask for a tag the PLC doesn&#39;t have, and for a type the app doesn&#39;t know:</p>
 <div class="tabs" data-group="fail"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set ind_enip Tags &#39;Tank_Level:DINT;Nope:DINT;Pump:BOOL;Level:INT&#39;</code></pre></div>
@@ -253,19 +253,30 @@ int32_t handle = plc_tag_create(attributes.c_str(), TIMEOUT_MS);</code></pre></d
 plc_tag_get_int32(tag.handle, 0)    // a DINT
 plc_tag_get_float32(tag.handle, 0)  // a REAL
 plc_tag_get_uint8(tag.handle, 0)    // a BOOL: 0 is off</code></pre></div>
-<p><code>plc_tag_read()</code> asks the PLC and waits for the answer. The data then sits in the tag&#39;s buffer in your app, and the <code>plc_tag_get_...()</code> functions read it. The second argument is the offset in bytes, 0 for a single value. The type isn&#39;t sent by the PLC for you to check: you must ask for the type the tag has. That is why <code>Tags</code> has <code>NAME:TYPE</code>.</p>
+<p><code>plc_tag_read()</code> asks the PLC and waits for the answer. The data then sits in the tag&#39;s buffer in your app, and the <code>plc_tag_get_...()</code> functions read it. The second argument is the offset in bytes, 0 for a single value.</p>
+<p>You must call the function for the type the tag has, which is why <code>Tags</code> has <code>NAME:TYPE</code>. libplctag doesn&#39;t stop you from calling the wrong one: the same bytes then make another number, which looks real and is wrong. But the PLC sends the type along, as a number, and libplctag keeps it. So <code>type_matches()</code> compares it with the type in <code>Tags</code> first:</p>
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>plc_tag_get_byte_array_attribute(tag.handle, &quot;raw_tag_type_bytes&quot;, type, sizeof(type))
+...
+return type[0] == 0xC4;  // a DINT</code></pre></div>
 <h3 id="4-a-tag-problem-or-a-plc-problem"><a class="anchor" href="#4-a-tag-problem-or-a-plc-problem" aria-hidden="true">#</a>4. A tag problem, or a PLC problem</h3>
 <p>libplctag gives a negative status for every problem, and <code>plc_tag_decode_error()</code> turns it into text such as <code>PLCTAG_ERR_TIMEOUT</code>. Some statuses mean this tag is wrong, and others that the PLC or the network is:</p>
-<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>static bool is_tag_problem(int status) {
-    return status == PLCTAG_ERR_NOT_FOUND || status == PLCTAG_ERR_BAD_PARAM || status == PLCTAG_ERR_BAD_DATA;
+<div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>static bool is_connection_problem(int status) {
+    switch (status) {
+        case PLCTAG_ERR_TIMEOUT:
+        case PLCTAG_ERR_BAD_CONNECTION:
+        ...
+            return true;
+        default:
+            return false;
+    }
 }</code></pre></div>
-<p>A tag problem is logged once, and that tag is skipped and tried again every <code>RETRY_S</code>; the other tags keep their one-second rhythm. Any other problem means the PLC is gone: the app closes every tag with <code>plc_tag_destroy()</code>, logs it once, and starts again from the connection after <code>RETRY_S</code>. Our simulated PLC answers a missing tag with <code>PLCTAG_ERR_BAD_PARAM</code>. A real PLC may use another status, such as <code>PLCTAG_ERR_NOT_FOUND</code>; the app treats both as a tag problem.</p>
+<p>A tag problem is logged once, and that tag is skipped and tried again every <code>RETRY_S</code>; the other tags keep their one-second rhythm. A connection problem means the PLC is gone: the app closes every tag with <code>plc_tag_destroy()</code>, logs it once, and starts again from the connection after <code>RETRY_S</code>. Our simulated PLC answers a missing tag with <code>PLCTAG_ERR_BAD_PARAM</code>. A real PLC may use another status, such as <code>PLCTAG_ERR_NOT_FOUND</code>, or <code>PLCTAG_ERR_OUT_OF_BOUNDS</code> for an array index past the end. That is why the function lists the connection&#39;s problems and not the tag&#39;s: whatever else the PLC says about a tag, it did answer.</p>
 <h3 id="5-the-thread-and-the-settings"><a class="anchor" href="#5-the-thread-and-the-settings" aria-hidden="true">#</a>5. The thread and the settings</h3>
 <p>As in lesson 2, <code>poll_plc()</code> runs on a thread of its own, and <code>SharedConfig</code> hands it the settings with a mutex. When a setting changes, the thread closes its tags and opens them again with the new ones. Unlike lesson 2, this thread only writes to the log: there is no event, so nothing is handed to the main loop. <code>syslog()</code> can be called from any thread.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>Confirm.</strong> Set <code>Tags</code> to <code>Tank_Level:DINT</code> only. The app now logs only when the level changes. Then set <code>PollSeconds</code> to 5: how often does the log change now?</li>
-<li><strong>Wrong type.</strong> Set <code>Tags</code> to <code>Tank_Level:REAL</code>. The simulated PLC holds a DINT. On our camera, the app logged tiny numbers such as <code>Tank_Level&nbsp;6.02558e-44</code>, and no error: libplctag doesn&#39;t check the type for you, so the same bytes are read as the wrong type. Set it back to DINT.</li>
+<li><strong>Wrong type.</strong> Set <code>Tags</code> to <code>Tank_Level:REAL</code>. The simulated PLC holds a DINT. What does the app log? Now let <code>type_matches()</code> always return <code>true</code>, build and install again. On our camera, the app then logged tiny numbers such as <code>Tank_Level&nbsp;6.02558e-44</code>, and no error: the same bytes, read as the wrong type. Undo the change, and set the tag back to DINT.</li>
 <li><strong>Deadband.</strong> <code>Temp</code> changes a little all the time. Add a setting <code>Deadband</code>, and log a REAL tag again only when it moves by more than that from the value last logged.</li>
 <li><strong>Show it on the video.</strong> Lesson 8 puts PLC values on the video as text. Replace its Modbus reading with this lesson&#39;s tag reading.</li>
 </ol>
@@ -291,10 +302,11 @@ plc_tag_get_uint8(tag.handle, 0)    // a BOOL: 0 is off</code></pre></div>
 <summary><code>Can't reach the PLC at ...: PLCTAG_ERR_TIMEOUT</code></summary><p>Nothing answers at that address and port, or something drops the connection. Check that <code>plant.sh&nbsp;enip</code> runs, that <code>PlcAddress</code> is your computer&#39;s address on the network, not <code>localhost</code> or <code>127.0.0.1</code> (on the Axis device, those mean the device itself), and that your firewall allows incoming connections on port 44818.</p>
 </details><details>
 <summary><code>Can't open tag ...: PLCTAG_ERR_BAD_PARAM</code> or <code>PLCTAG_ERR_NOT_FOUND</code></summary><p>The PLC has no tag with that name. Check the name in the PLC&#39;s programming software, letter for letter. A tag that belongs to one program, not to the whole PLC, has a longer name, such as <code>Program:MainProgram.Tank_Level</code>. The app accepts that form, and splits the entry at the last colon: <code>Program:MainProgram.Tank_Level:DINT</code>. We haven&#39;t tried program tags, because the simulated PLC has only global ones.</p>
+<p>If every tag has this problem, check <code>Path</code> too: libplctag uses <code>PLCTAG_ERR_BAD_PARAM</code> also when the PLC says that the slot isn&#39;t there.</p>
 </details><details>
 <summary><code>Tags: ... has type "INT"; use DINT, REAL or BOOL</code></summary><p>The app knows three types. Add one in <code>parse_tags()</code> and <code>read_tags()</code>: INT, for example, is read with <code>plc_tag_get_int16()</code>.</p>
 </details><details>
-<summary>The values look wrong, such as huge or tiny numbers</summary><p>The type in <code>Tags</code> isn&#39;t the tag&#39;s real type. libplctag gives you the bytes as the type you ask for. Check the tag&#39;s type in the PLC&#39;s programming software.</p>
+<summary><code>Can't read tag ...: it has another type in the PLC</code></summary><p>The type in <code>Tags</code> isn&#39;t the tag&#39;s real type. Check it in the PLC&#39;s programming software.</p>
 </details><details>
 <summary>The build stops with an error from libplctag's own code</summary><p>The <code>Dockerfile</code> builds libplctag with the SDK&#39;s compiler, which warns about one line in its <code>debug.c</code>. The build turns that one warning back into a warning (<code>-Wno-error=format-security</code>). If a newer SDK stops the build for another warning, check that line in the <code>Dockerfile</code> first.</p>
 </details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>

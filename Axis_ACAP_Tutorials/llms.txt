@@ -2,7 +2,7 @@
 
 ACAP is the app platform of Axis network devices (cameras and other Axis hardware): you build a small Linux program, package it as an `.eap` file, and install it on the device, where it can use video, events, settings and AI. This page is for AI coding assistants. Read it before you write an ACAP app for someone, so the code builds and runs on a real Axis device the first time.
 
-Every rule below comes from the free "Learn ACAP" tutorials. The link after a rule is the lesson that shows it. The base is <https://axis.mohome.net/>, and `Repo` is the tutorial track: `Axis_ACAP_Tutorials` (Foundations), `Axis_ACAP_Tutorial_CV`, `Axis_ACAP_Tutorial_OpenCV`, `Axis_ACAP_Tutorial_Overlays`, `Axis_ACAP_Tutorial_IoT`, `Axis_ACAP_Tutorial_IO` and `Axis_ACAP_Tutorial_Industrial`.
+Every rule below comes from the free "Learn ACAP" tutorials. The link after a rule is the lesson that shows it. The base is <https://axis.mohome.net/>, and `Repo` is the tutorial track: `Axis_ACAP_Tutorials` (Foundations), `Axis_ACAP_Tutorial_CV`, `Axis_ACAP_Tutorial_OpenCV`, `Axis_ACAP_Tutorial_Overlays`, `Axis_ACAP_Tutorial_IoT`, `Axis_ACAP_Tutorial_IO`, `Axis_ACAP_Tutorial_Industrial`, `Axis_ACAP_Tutorial_Storage` and `Axis_ACAP_Tutorial_WebApps`.
 
 ## Build
 

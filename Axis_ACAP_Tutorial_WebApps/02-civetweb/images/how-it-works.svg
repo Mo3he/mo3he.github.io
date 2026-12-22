@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 322" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="1: browsers send requests to the camera's web server, which checks the login. 2: it passes requests that start with api to CivetWeb in the app, on 127.0.0.1 port 2311. 3: the main loop measures every second, and wakes the threads that send live values. 4: each new measurement goes to every browser that watches.">
+  <style>
+    .frame { fill: #eef1f6; stroke: #c9cfd8; stroke-width: 1.5; }
+    .box { fill: #ffffff; stroke: #c9cfd8; stroke-width: 1.5; }
+    .t { fill: #1a1d27; font-weight: 700; font-size: 16px; }
+    .s { fill: #5f6577; font-size: 13.5px; }
+    .k { fill: #5f6577; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+    .c { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    .route { stroke: #2563eb; fill: none; stroke-width: 2.5; }
+    .label { fill: #2563eb; font-weight: 600; font-size: 13.5px; }
+    .head { fill: #2563eb; }
+  </style>
+  <defs>
+    <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="270" y="12" width="600" height="298" rx="18"/>
+  <text class="k" x="292" y="42">AXIS DEVICE</text>
+  <rect class="box" x="10" y="70" width="140" height="230" rx="12"/>
+  <text class="t" x="80.0" y="180.0" text-anchor="middle">Browsers</text>
+  <text class="s" x="80.0" y="200.0" text-anchor="middle">several at once</text>
+  <rect class="box" x="290" y="70" width="150" height="230" rx="12"/>
+  <text class="t" x="365.0" y="180.0" text-anchor="middle">Web server</text>
+  <text class="s" x="365.0" y="200.0" text-anchor="middle">checks the login</text>
+  <rect class="box" x="620" y="70" width="235" height="100" rx="12"/>
+  <text class="t" x="737.5" y="105.0" text-anchor="middle">CivetWeb</text>
+  <text class="s c" x="737.5" y="125.0" text-anchor="middle">127.0.0.1:2311</text>
+  <text class="s" x="737.5" y="145.0" text-anchor="middle">a thread for each request</text>
+  <rect class="box" x="620" y="220" width="235" height="80" rx="12"/>
+  <text class="t" x="737.5" y="255.0" text-anchor="middle">Main loop</text>
+  <text class="s" x="737.5" y="275.0" text-anchor="middle">3. measures every second</text>
+  <path class="route" d="M737 220 V172" marker-end="url(#m)"/>
+  <text class="label" x="778" y="201" text-anchor="middle">wakes</text>
+  <path class="route" d="M152 120 H287" marker-end="url(#m)"/>
+  <text class="label" x="219.5" y="110" text-anchor="middle">1. request</text>
+  <path class="route" d="M442 105 H617" marker-end="url(#m)"/>
+  <text class="label" x="529.5" y="95" text-anchor="middle">2. api/...</text>
+  <path class="route" d="M617 155 H442" marker-end="url(#m)"/>
+  <text class="label" x="529.5" y="145" text-anchor="middle">4. live values</text>
+  <path class="route" d="M287 190 H152" marker-end="url(#m)"/>
+  <text class="label" x="219.5" y="180" text-anchor="middle">4. live values</text>
+</svg>

@@ -154,7 +154,7 @@ cam.sh logs iot_mqtt</code></pre></div>
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i iot_mqtt</code></pre></div>
 </div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
-<div class="callout note"><strong>Note</strong><p>Right after you install an app, the camera can take a minute or two to pass the first setting changes on to it. If the log still says <code>Set BrokerHost to connect to a broker</code>, wait a little. Later changes arrive within seconds.</p>
+<div class="callout note"><strong>Note</strong><p>Right after you install an app, the camera can take a minute or two to pass the first setting changes on to it. If the log still says <code>Set BrokerHost to connect to a broker</code>, wait a little. If nothing happens, restart the app: it reads all its settings when it starts. Later changes arrive within seconds.</p>
 </div>
 <p>The app&#39;s log:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>iot_mqtt[3475055]: Settings: BrokerHost=&#39;192.168.1.20&#39; BrokerPort=1883 Username=&#39;camera&#39; TopicPrefix=&#39;camera1&#39; IntervalSeconds=10

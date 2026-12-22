@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en" style="--hue:90">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A web server in your app | Web apps</title>
+  <meta name="description" content="Put the CivetWeb library in your app, behind the camera&#39;s login, and send live values to many browsers at once.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_WebApps/02-civetweb/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_WebApps/02-civetweb/">
+  <meta property="og:title" content="A web server in your app | Web apps">
+  <meta property="og:description" content="Put the CivetWeb library in your app, behind the camera&#39;s login, and send live values to many browsers at once.">
+  <meta property="og:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_WebApps/02-civetweb/images/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_WebApps/02-civetweb/images/og-image.jpg">
+  <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=9826775b06">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="../">&larr; Web apps</a>
+    <div class="links">
+      <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_WebApps" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="lesson-hero">
+    <div class="kicker"><span class="k">Web apps &middot; Lesson 2</span></div>
+    <h1>A web server in your app</h1>
+    <p>Put the CivetWeb library in your app, behind the camera&#39;s login, and send live values to many browsers at once.</p>
+    <div class="facts"><span>&#9201; 45 to 90 minutes</span><span>Needs: Lesson 1</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_WebApps/tree/main/lessons/02-civetweb" target="_blank" rel="noopener">Code on GitHub</a></div>
+  </header>
+  </div></div>
+  <main class="wrap lesson">
+    <aside class="lesson-nav" aria-label="Lessons">
+      <a class="track-home" href=".././">Web apps</a>
+      <ol><li><a href="../01-fastcgi/"><span class="num">1</span>A web API with FastCGI</a></li><li class="current"><a href="../02-civetweb/" aria-current="page"><span class="num">2</span>A web server in your app</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#see-it-in-a-browser">See it in a browser</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#server-sent-events-or-websockets">Server-sent events or WebSockets?</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../03-settings-page/"><span class="num">3</span>A settings page</a></li></ol>
+    </aside>
+    <article class="prose">
+<h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
+<ul>
+<li>How to add a <strong>library from GitHub</strong> to your app, here the web server CivetWeb</li>
+<li>How the camera&#39;s web server passes requests on to it, with a <strong>reverse proxy</strong></li>
+<li>How to send <strong>live values</strong> to a browser with <strong>server-sent events</strong></li>
+<li>How threads share data safely, and how the app still stops at once</li>
+</ul>
+<h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
+<p>In lesson 1, each request waited for the one before. That&#39;s fine for short questions, but not for live values, where an answer goes on for as long as somebody watches.</p>
+<p><strong>CivetWeb</strong> is a small web server in C that you build into your own app. It answers each request on its own thread, so many browsers can be served at once. You write one function per address, and the library does the rest.</p>
+<p>The app measures the camera&#39;s load and available memory every second, and has three addresses:</p>
+<table>
+<thead>
+<tr>
+<th>Address</th>
+<th>What it answers</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>api/values</code></td>
+<td>The newest measurement</td>
+</tr>
+<tr>
+<td><code>api/history</code></td>
+<td>The last minute</td>
+</tr>
+<tr>
+<td><code>api/live</code></td>
+<td>Each new measurement, the moment it&#39;s there</td>
+</tr>
+</tbody></table>
+<p>The server listens on <code>127.0.0.1</code>, an address that only programs on the camera itself can reach. The camera&#39;s own web server stays in front: it checks the login, and passes on every request that starts with <code>/local/web_civet/api</code>. That&#39;s called a <strong>reverse proxy</strong>, and it&#39;s three words in the manifest:</p>
+<div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>&quot;reverseProxy&quot;: [
+  { &quot;apiPath&quot;: &quot;api&quot;, &quot;target&quot;: &quot;http://localhost:2311&quot;, &quot;access&quot;: &quot;viewer&quot; }
+]</code></pre></div>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 322" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="1: browsers send requests to the camera's web server, which checks the login. 2: it passes requests that start with api to CivetWeb in the app, on 127.0.0.1 port 2311. 3: the main loop measures every second, and wakes the threads that send live values. 4: each new measurement goes to every browser that watches.">
+  
+  <defs>
+    <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="270" y="12" width="600" height="298" rx="18"/>
+  <text class="k" x="292" y="42">AXIS DEVICE</text>
+  <rect class="box" x="10" y="70" width="140" height="230" rx="12"/>
+  <text class="t" x="80.0" y="180.0" text-anchor="middle">Browsers</text>
+  <text class="s" x="80.0" y="200.0" text-anchor="middle">several at once</text>
+  <rect class="box" x="290" y="70" width="150" height="230" rx="12"/>
+  <text class="t" x="365.0" y="180.0" text-anchor="middle">Web server</text>
+  <text class="s" x="365.0" y="200.0" text-anchor="middle">checks the login</text>
+  <rect class="box" x="620" y="70" width="235" height="100" rx="12"/>
+  <text class="t" x="737.5" y="105.0" text-anchor="middle">CivetWeb</text>
+  <text class="s c" x="737.5" y="125.0" text-anchor="middle">127.0.0.1:2311</text>
+  <text class="s" x="737.5" y="145.0" text-anchor="middle">a thread for each request</text>
+  <rect class="box" x="620" y="220" width="235" height="80" rx="12"/>
+  <text class="t" x="737.5" y="255.0" text-anchor="middle">Main loop</text>
+  <text class="s" x="737.5" y="275.0" text-anchor="middle">3. measures every second</text>
+  <path class="route" d="M737 220 V172" marker-end="url(#m)"/>
+  <text class="label" x="778" y="201" text-anchor="middle">wakes</text>
+  <path class="route" d="M152 120 H287" marker-end="url(#m)"/>
+  <text class="label" x="219.5" y="110" text-anchor="middle">1. request</text>
+  <path class="route" d="M442 105 H617" marker-end="url(#m)"/>
+  <text class="label" x="529.5" y="95" text-anchor="middle">2. api/...</text>
+  <path class="route" d="M617 155 H442" marker-end="url(#m)"/>
+  <text class="label" x="529.5" y="145" text-anchor="middle">4. live values</text>
+  <path class="route" d="M287 190 H152" marker-end="url(#m)"/>
+  <text class="label" x="219.5" y="180" text-anchor="middle">4. live values</text>
+</svg>
+</figure>
+<h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<p>If you opened a new terminal, load <code>camera.env</code> first. Then go to this lesson&#39;s folder, and build, install and start the app:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_WebApps/lessons/02-civetweb
+./build.sh
+cam.sh install build/Web_2_CivetWeb_1_0_0_aarch64.eap
+cam.sh start web_civet
+cam.sh logs web_civet</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_WebApps/lessons/02-civetweb
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Web_2_CivetWeb_1_0_0_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=web_civet&quot;
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i web_civet</code></pre></div>
+</div></div><p>The first build takes a little longer, because it also downloads and compiles CivetWeb.</p>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<p>The app logs that it listens:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>web_civet[687070]: Listening on 127.0.0.1:2311</code></pre></div>
+<p>Ask for the newest measurement:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/local/web_civet/api/values&quot;</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>{&quot;time&quot;:1797912141,&quot;load&quot;:1.96,&quot;memory&quot;:345}</code></pre></div>
+<p><code>time</code> is in seconds since 1970, <code>load</code> is the number of programs that want the processor, averaged over a minute, and <code>memory</code> is in MB.</p>
+<p>Now the live values. <code>-N</code> makes curl show each line at once. Stop it with Ctrl+C:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl -sN --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/local/web_civet/api/live&quot;</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>data: {&quot;time&quot;:1797912144,&quot;load&quot;:1.96,&quot;memory&quot;:347}
+
+data: {&quot;time&quot;:1797912145,&quot;load&quot;:1.96,&quot;memory&quot;:345}
+
+data: {&quot;time&quot;:1797912146,&quot;load&quot;:1.8,&quot;memory&quot;:344}</code></pre></div>
+<p>A new line comes every second, and the log counts who is watching:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>web_civet[687070]: Live viewers: 1
+web_civet[687070]: Live viewers: 0</code></pre></div>
+<p>It can take a few seconds after you stop curl before the count goes down: the app only notices when it can&#39;t write anymore.</p>
+<h2 id="see-it-in-a-browser"><a class="anchor" href="#see-it-in-a-browser" aria-hidden="true">#</a>See it in a browser</h2>
+<p>Open <code>http://&lt;camera address&gt;/local/web_civet/api/values</code> in your browser and log in. Then open the browser&#39;s developer tools (F12), and paste this in the <strong>Console</strong>:</p>
+<div class="code"><span class="lang">js</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>const events = new EventSource(&quot;live&quot;);
+events.onmessage = (event) =&gt; console.log(event.data);</code></pre></div>
+<p>The measurements appear one by one. <code>EventSource</code> is built into every browser. Close it with <code>events.close()</code>, or close the tab.</p>
+<h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
+<p>The app is <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_WebApps/blob/main/lessons/02-civetweb/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>, in C.</p>
+<h3 id="1-build-a-library-into-the-app"><a class="anchor" href="#1-build-a-library-into-the-app" aria-hidden="true">#</a>1. Build a library into the app</h3>
+<div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>RUN git clone --quiet --depth 1 --branch &quot;$CIVETWEB_VERSION&quot; https://github.com/civetweb/civetweb.git /opt/civetweb &amp;&amp; \
+    . /opt/axis/acapsdk/environment-setup* &amp;&amp; \
+    make -C /opt/civetweb lib COPT=&quot;-DNO_SSL -DNO_CGI -DNO_FILES&quot;</code></pre></div>
+<p>CivetWeb isn&#39;t in the SDK, so the <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_WebApps/blob/main/lessons/02-civetweb/Dockerfile" target="_blank" rel="noopener"><code>Dockerfile</code></a> gets it from GitHub, always the same version. <code>environment-setup</code> selects the compiler for the camera&#39;s processor. The options leave out what the app doesn&#39;t need: encryption, which the camera&#39;s web server already does, running scripts, and serving files. Less code means less that can go wrong.</p>
+<p>The result is <code>libcivetweb.a</code>, a <strong>static library</strong>: the <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_WebApps/blob/main/lessons/02-civetweb/app/Makefile" target="_blank" rel="noopener"><code>Makefile</code></a> links it into the program, so nothing extra has to be installed on the camera. Its license asks you to pass the license text on, so the <code>Dockerfile</code> adds it to the <code>LICENSE</code> file in the package.</p>
+<h3 id="2-start-the-server"><a class="anchor" href="#2-start-the-server" aria-hidden="true">#</a>2. Start the server</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>const char* options[] = {&quot;listening_ports&quot;, &quot;127.0.0.1:&quot; PORT, &quot;num_threads&quot;, &quot;15&quot;,
+                         &quot;request_timeout_ms&quot;, &quot;10000&quot;,
+                         // Empty: no other website may use this API. CivetWeb
+                         // allows all of them unless you say so.
+                         &quot;access_control_allow_origin&quot;, &quot;&quot;, &quot;access_control_allow_methods&quot;, &quot;&quot;,
+                         &quot;access_control_allow_headers&quot;, &quot;&quot;, NULL};
+...
+mg_set_request_handler(server, API &quot;/values$&quot;, on_values, &amp;app);</code></pre></div>
+<p><code>127.0.0.1:</code> in front of the port matters. Without it, the server listens on every address of the camera, and anyone on the network can use it <strong>without a login</strong>.</p>
+<p>The three <code>access_control_allow_...</code> options matter too. Normally, a browser doesn&#39;t let a page from another website read your app&#39;s answers. CivetWeb&#39;s standard setting tells the browser that every website may. Empty values switch that off. When you add a library, look at what it allows by itself.</p>
+<p><code>mg_set_request_handler()</code> connects an address to a function. The app gets the full address, <code>/local/web_civet/api/values</code>, not only the last part.</p>
+<div class="callout important"><strong>Important</strong><p>Other apps on the same camera can also reach <code>127.0.0.1</code>, and they don&#39;t pass the camera&#39;s web server. Don&#39;t offer something there that another app must never do, and pick a port that other apps are unlikely to use.</p>
+</div>
+<h3 id="3-share-data-between-threads"><a class="anchor" href="#3-share-data-between-threads" aria-hidden="true">#</a>3. Share data between threads</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>g_mutex_lock(&amp;app-&gt;lock);
+Values newest = app-&gt;history[app-&gt;count - 1];
+g_mutex_unlock(&amp;app-&gt;lock);</code></pre></div>
+<p>The main loop writes measurements while CivetWeb&#39;s threads read them. Without protection, a thread could read a measurement that&#39;s only half written. The <strong>mutex</strong> is a lock that only one thread can hold at a time. Hold it for as short as possible: here the code copies the values, and sends them after it has let go.</p>
+<h3 id="4-send-live-values"><a class="anchor" href="#4-send-live-values" aria-hidden="true">#</a>4. Send live values</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>while (written &gt; 0 &amp;&amp; next_values(app, &amp;sent, &amp;values)) {
+    char* text = to_text(to_json(&amp;values));
+    written    = mg_printf(connection, &quot;data: %s\n\n&quot;, text);
+    free(text);
+}</code></pre></div>
+<p><strong>Server-sent events</strong> are a normal HTTP answer that doesn&#39;t end. Its type is <code>text/event-stream</code>, each message is a line that starts with <code>data:</code>, and an empty line ends the message. When the connection breaks, the browser connects again by itself. Only when the answer is an error, such as <code>503</code>, it gives up; the page in lesson 3 handles that.</p>
+<p><code>next_values()</code> waits with <code>g_cond_wait()</code> until the main loop calls <code>g_cond_broadcast()</code>. So the threads sleep between measurements, and all wake up at once when there is a new one.</p>
+<p>Each viewer keeps a thread busy. The server has 15 threads and the app allows 10 viewers, so there are always threads left for short questions. The eleventh viewer gets the status <code>503</code>.</p>
+<h3 id="5-stop-at-once"><a class="anchor" href="#5-stop-at-once" aria-hidden="true">#</a>5. Stop at once</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>app.stopping = TRUE;
+g_cond_broadcast(&amp;app.changed);
+...
+mg_stop(server);</code></pre></div>
+<p><code>mg_stop()</code> waits until every thread is done, and a live answer is never done by itself. So the app first tells them to stop, and wakes them up. Without this, the app would hang when you stop it while somebody is watching.</p>
+<h2 id="server-sent-events-or-websockets"><a class="anchor" href="#server-sent-events-or-websockets" aria-hidden="true">#</a>Server-sent events or WebSockets?</h2>
+<p>You may have heard of <strong>WebSockets</strong>, which also send live data. They work through the camera&#39;s reverse proxy too, and CivetWeb supports them when you build it with <code>WITH_WEBSOCKET=1</code>. The difference:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Server-sent events</th>
+<th>WebSockets</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Direction</td>
+<td>From the app to the browser</td>
+<td>Both ways</td>
+</tr>
+<tr>
+<td>Connects again by itself</td>
+<td>Yes, except after an error answer</td>
+<td>No, your code must do it</td>
+</tr>
+<tr>
+<td>Kind of request</td>
+<td>A normal one</td>
+<td>A special one, that changes to another protocol</td>
+</tr>
+<tr>
+<td>Other websites</td>
+<td>The browser keeps the answer from them</td>
+<td>Your app must check the <code>Origin</code> header itself</td>
+</tr>
+</tbody></table>
+<p>For values that only go to the browser, server-sent events are simpler and safer. To send something back, use a normal <code>POST</code>, as the next lesson does.</p>
+<h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
+<ol>
+<li><strong>One more value.</strong> Add the camera&#39;s uptime in whole seconds to each measurement. The first number in the file <code>/proc/uptime</code> has it.</li>
+<li><strong>Ten minutes.</strong> Keep ten minutes of history instead of one. How large does the answer of <code>api/history</code> get?</li>
+<li><strong>Too many.</strong> Set <code>MAX_VIEWERS</code> to 1, and open two live connections. What does the second one get?</li>
+</ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> shows how. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/02-civetweb/app/main.c, which code runs on the main loop and which on CivetWeb&#39;s threads? Follow one measurement from on_second() to a browser, and say where each lock is taken.</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/02-civetweb, add the camera&#39;s uptime in whole seconds, from /proc/uptime, to every measurement, so all three addresses show it. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>The value is in <code>Values</code> and in <code>to_json()</code>, so it shows up in all three addresses.</li>
+<li>The uptime is a whole number (<code>json_int_t</code>, with <code>s:I</code>), as <code>time</code> is. The app writes numbers with a point in 4 digits only, which is too few for an uptime.</li>
+<li>The file is read in <code>measure()</code>, before the lock is taken.</li>
+<li>The app still answers when the file can&#39;t be read.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The live values stop after a while. Here is the app&#39;s log:
+&lt;paste the log lines&gt;</code></pre></div>
+<h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
+<details>
+<summary><code>Could not listen on port 2311</code></summary><p>Another program uses the port. Choose another number, and change it in both places: <code>PORT</code> in <code>main.c</code> and <code>target</code> in <code>manifest.json</code>.</p>
+</details><details>
+<summary>The camera answers 503</summary><p>The app isn&#39;t running, or ten others are watching <code>api/live</code> already.</p>
+</details><details>
+<summary>The camera answers 404</summary><p>The request reached the app, but it has no function for that address. Compare the address with the <code>mg_set_request_handler()</code> lines, and remember that <code>$</code> means the end of the address.</p>
+</details><details>
+<summary>The build stops at <code>git clone</code></summary><p>The build needs the internet to get CivetWeb. Behind a company proxy, Docker needs the proxy&#39;s address too.</p>
+</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<p>Axis&#39;s own example code for the parts, to compare with:</p>
+<ul>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/web-server/reverse-proxy-using-fixed-port" target="_blank" rel="noopener"><code>reverse-proxy-using-fixed-port</code></a>: CivetWeb behind the reverse proxy, with one page and no live values.</li>
+</ul>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<p>The app has an API now, but nobody wants to read JSON. <a href="../03-settings-page/">Lesson 3</a> puts a page on top, with a chart and settings.</p>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a class="prev" href="../01-fastcgi/"><small>Previous</small>A web API with FastCGI</a>
+        <a class="next" href="../03-settings-page/"><small>Next</small>A settings page</a>
+      </nav>
+    </article>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_WebApps" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_WebApps/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://mo3he.github.io/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="../assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>

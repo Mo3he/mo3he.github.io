@@ -119,6 +119,16 @@ export function resolve(catalogue, selection) {
     }
   }
 
+  // Two parts can't use one I/O port: a port is an input or an output.
+  const ports = new Map();
+  for (const c of ordered) {
+    for (const p of c.json.params.filter((x) => x.uses === "io-port")) {
+      const other = ports.get(p.default);
+      if (other) clash(`${other.json.title} and ${c.json.title} both use I/O port ${p.default}: give one of them another port.`);
+      else ports.set(p.default, c);
+    }
+  }
+
   // Compatibility: the newest minimum, the oldest maximum, the chips all support.
   let min = catalogue.runtime.json.compat.os.min;
   let max = catalogue.runtime.json.compat.os.max;
@@ -235,7 +245,7 @@ function mainCpp(sel, all) {
     L.push("");
     L.push("    // Sources: results made on the main loop.");
     for (const c of sources) {
-      L.push(`    ${c.json.class} ${varName(c)}(app, "${c.json.instance}");`);
+      L.push(`    ${c.json.class} ${varName(c)}${c.json.ctor ? ctorArgs(c, all) : `(app, "${c.json.instance}")`};`);
       L.push(`    auto ${varName(c)}_registration = app.add_source(${varName(c)});`);
     }
   }
@@ -341,13 +351,20 @@ function makefile(catalogue, sel, included) {
   ].join("\n");
 }
 
+// The SDK to build with: the newest one a part asks for. An app built with a
+// newer SDK needs a newer AXIS OS (the part's compat.os.min).
+function sdkOf(included) {
+  const versions = ["12.10.0", ...included.map((c) => c.json.sdk).filter(Boolean)];
+  return versions.reduce((a, b) => (versionKey(b) > versionKey(a) ? b : a));
+}
+
 function dockerfile(catalogue, sel, included) {
   const deps = depsOf(included).map((d) => catalogue.deps[d]);
   const L = [
     `# ${sel.title}`,
     "# Build it with ./build.sh in this folder.",
     "ARG ARCH=aarch64",
-    "ARG SDK_VERSION=12.10.0",
+    `ARG SDK_VERSION=${sdkOf(included)}`,
     "ARG UBUNTU_VERSION=24.04",
     "",
     "FROM docker.io/axisecp/acap-native-sdk:${SDK_VERSION}-${ARCH}-ubuntu${UBUNTU_VERSION}",
@@ -409,6 +426,7 @@ function manifest(catalogue, sel, included, step) {
   // The AI accelerator, if the camera has one; without it the model runs on the CPU.
   if (included.some((c) => c.json.resources?.deepLearningProcessor)) resources.deepLearningProcessor = { enabled: true, required: false };
   const dbus = unique(included.flatMap((c) => c.json.resources?.dbus ?? []));
+  if (included.some((c) => c.json.resources?.deviceDataHub)) resources.deviceDataHub = { enabled: true };
   if (dbus.length) resources.dbus = { requiredMethods: dbus };
   const m = { schemaVersion: "2.0.0" };
   if (Object.keys(resources).length) m.resources = resources;

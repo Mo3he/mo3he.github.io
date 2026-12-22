@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 352" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="1: the browser gets the page's files, HTML, CSS and JavaScript, from the camera's web server. 2: the page asks the app's API for the settings and the last measurements. 3: the app sends each new measurement to the page. 4: when you save, the page sends the settings, and the app checks them and stores them as parameters.">
+  <style>
+    .frame { fill: #eef1f6; stroke: #c9cfd8; stroke-width: 1.5; }
+    .box { fill: #ffffff; stroke: #c9cfd8; stroke-width: 1.5; }
+    .t { fill: #1a1d27; font-weight: 700; font-size: 16px; }
+    .s { fill: #5f6577; font-size: 13.5px; }
+    .k { fill: #5f6577; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+    .c { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    .route { stroke: #2563eb; fill: none; stroke-width: 2.5; }
+    .label { fill: #2563eb; font-weight: 600; font-size: 13.5px; }
+    .head { fill: #2563eb; }
+  </style>
+  <defs>
+    <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="270" y="12" width="600" height="328" rx="18"/>
+  <text class="k" x="292" y="42">AXIS DEVICE</text>
+  <rect class="box" x="10" y="70" width="140" height="260" rx="12"/>
+  <text class="t" x="80.0" y="185.0" text-anchor="middle">Browser</text>
+  <text class="s" x="80.0" y="205.0" text-anchor="middle">the page runs</text>
+  <text class="s" x="80.0" y="225.0" text-anchor="middle">here</text>
+  <rect class="box" x="290" y="70" width="200" height="260" rx="12"/>
+  <text class="t" x="390.0" y="195.0" text-anchor="middle">Web server</text>
+  <text class="s" x="390.0" y="215.0" text-anchor="middle">checks the login</text>
+  <rect class="box" x="690" y="70" width="165" height="60" rx="12"/>
+  <text class="t" x="772.5" y="95.0" text-anchor="middle">html/</text>
+  <text class="s" x="772.5" y="115.0" text-anchor="middle">the page's files</text>
+  <rect class="box" x="690" y="150" width="165" height="110" rx="12"/>
+  <text class="t" x="772.5" y="190.0" text-anchor="middle">Your app</text>
+  <text class="s c" x="772.5" y="210.0" text-anchor="middle">web_page</text>
+  <text class="s" x="772.5" y="230.0" text-anchor="middle">checks the settings</text>
+  <rect class="box" x="690" y="285" width="165" height="45" rx="12"/>
+  <text class="t" x="772.5" y="312.5" text-anchor="middle">Parameters</text>
+  <path class="route" d="M772 260 V283" marker-end="url(#m)"/>
+  <path class="route" d="M287 105 H152" marker-end="url(#m)"/>
+  <text class="label" x="219.5" y="95" text-anchor="middle">1. the page</text>
+  <path class="route" d="M687 105 H492" marker-end="url(#m)"/>
+  <text class="label" x="589.5" y="95" text-anchor="middle">1. files</text>
+  <path class="route" d="M152 175 H287" marker-end="url(#m)"/>
+  <text class="label" x="219.5" y="165" text-anchor="middle">2. api/...</text>
+  <path class="route" d="M492 175 H687" marker-end="url(#m)"/>
+  <text class="label" x="589.5" y="165" text-anchor="middle">2. settings, history</text>
+  <path class="route" d="M287 220 H152" marker-end="url(#m)"/>
+  <text class="label" x="219.5" y="210" text-anchor="middle">3. live</text>
+  <path class="route" d="M687 210 H492" marker-end="url(#m)"/>
+  <text class="label" x="589.5" y="200" text-anchor="middle">3. live values</text>
+  <path class="route" d="M152 275 H287" marker-end="url(#m)"/>
+  <text class="label" x="219.5" y="265" text-anchor="middle">4. save</text>
+  <path class="route" d="M492 245 H687" marker-end="url(#m)"/>
+  <text class="label" x="589.5" y="235" text-anchor="middle">4. new settings</text>
+</svg>

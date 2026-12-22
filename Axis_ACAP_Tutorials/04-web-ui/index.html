@@ -52,6 +52,7 @@
 <li>How to add a live <strong>API</strong> to your app with the device&#39;s <strong>reverse proxy</strong>, so the device handles login and HTTPS for you</li>
 <li>How the page and the app talk to each other with <code>fetch</code> and JSON</li>
 <li>Why your app should never open a port to the network itself</li>
+<li>How to stop another website from using your login to change something in your app</li>
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p>Parameters (lesson 2) get you a settings form for free. When you want more, like live status, buttons, charts or a custom layout, your app ships its own web page.</p>
@@ -152,21 +153,26 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <p>Click <strong>Click me</strong> and the counter goes up; type a new message and click <strong>Save</strong>. The page refreshes itself every two seconds.</p>
 <p>Try the API directly, too:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/local/tut_webui/api/status&quot;
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -X POST &quot;http://$CAM/local/tut_webui/api/click&quot;
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -X POST --data &#39;Saved from curl&#39; \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -X POST -H &#39;X-Tut-Action: 1&#39; \
+  &quot;http://$CAM/local/tut_webui/api/click&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -X POST -H &#39;X-Tut-Action: 1&#39; --data &#39;Saved from curl&#39; \
   &quot;http://$CAM/local/tut_webui/api/message&quot;</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>{&quot;uptime&quot;: 3, &quot;clicks&quot;: 0, &quot;message&quot;: &quot;Hello from the web UI lesson&quot;}
 {&quot;uptime&quot;: 3, &quot;clicks&quot;: 1, &quot;message&quot;: &quot;Hello from the web UI lesson&quot;}
 {&quot;ok&quot;: true}</code></pre></div>
-<p>And without logging in:</p>
+<p>The two <code>POST</code> requests carry an extra header, <code>X-Tut-Action</code>. Leave it out, and the app refuses the request:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -X POST &quot;http://$CAM/local/tut_webui/api/click&quot;</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>missing X-Tut-Action header</code></pre></div>
+<p><a href="#stop-other-websites">Stop other websites</a> below explains why. And without logging in:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl -s -o /dev/null -w &#39;%{http_code}\n&#39; &quot;http://$CAM/local/tut_webui/api/status&quot;</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>401</code></pre></div>
 <p>The camera refused the request before it ever reached your app. That&#39;s the reverse proxy doing its job.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <h3 id="the-page"><a class="anchor" href="#the-page" aria-hidden="true">#</a>The page</h3>
 <p><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/04-web-ui/app/html/index.html" target="_blank" rel="noopener"><code>app/html/index.html</code></a> is plain HTML and JavaScript, with no framework. The important detail is that it uses <strong>relative</strong> URLs:</p>
-<div class="code"><span class="lang">js</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>const response = await fetch(&quot;api/&quot; + path, options);</code></pre></div>
-<p>The page lives at <code>/local/tut_webui/index.html</code>, so <code>api/status</code> resolves to <code>/local/tut_webui/api/status</code>, which the camera forwards to the app. The browser already has the login session, so <code>fetch</code> needs no credentials. <code>fetch</code> returns a promise (a value that arrives later), and <code>await</code> waits for it.</p>
+<div class="code"><span class="lang">js</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>const headers = { &quot;X-Tut-Action&quot;: &quot;1&quot; };
+const response = await fetch(&quot;api/&quot; + path, { ...options, headers });</code></pre></div>
+<p>The page lives at <code>/local/tut_webui/index.html</code>, so <code>api/status</code> resolves to <code>/local/tut_webui/api/status</code>, which the camera forwards to the app. The browser already has the login session, so <code>fetch</code> needs no credentials. <code>fetch</code> returns a promise (a value that arrives later), and <code>await</code> waits for it. <code>{&nbsp;...options,&nbsp;headers&nbsp;}</code> is a copy of <code>options</code> with the header added; <a href="#stop-other-websites">Stop other websites</a> says what it is for.</p>
 <h3 id="the-server"><a class="anchor" href="#the-server" aria-hidden="true">#</a>The server</h3>
 <p><a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/lessons/04-web-ui/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a> uses GLib&#39;s <code>GSocketService</code>, which plugs into the same main loop as the timers and callbacks from lesson 2:</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>GSocketService* service = g_socket_service_new();
@@ -178,7 +184,9 @@ g_signal_connect(service, &quot;incoming&quot;, G_CALLBACK(on_request), &amp;app
 g_socket_service_start(service);</code></pre></div>
 <p>A <strong>signal</strong> is a named notification that a GLib object sends when something happens. <code>g_signal_connect</code> says which function to call each time the object sends it. Here the <code>GSocketService</code> sends <code>incoming</code> for every new connection, and that calls <code>on_request</code>.</p>
 <p>For each connection, <code>on_request</code> reads the request, looks at the method and path, and writes a response:</p>
-<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>if (g_str_equal(method, &quot;GET&quot;) &amp;&amp; g_str_has_suffix(path, &quot;/status&quot;)) {
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>if (g_str_equal(method, &quot;POST&quot;) &amp;&amp; !has_action_header) {
+    respond(out, &quot;403 Forbidden&quot;, &quot;text/plain&quot;, &quot;missing X-Tut-Action header\n&quot;);
+} else if (g_str_equal(method, &quot;GET&quot;) &amp;&amp; g_str_has_suffix(path, &quot;/status&quot;)) {
     send_status(app, out);
 } else if (g_str_equal(method, &quot;POST&quot;) &amp;&amp; g_str_has_suffix(path, &quot;/click&quot;)) {
     app-&gt;clicks++;
@@ -186,6 +194,14 @@ g_socket_service_start(service);</code></pre></div>
 }</code></pre></div>
 <p>Matching on the <em>end</em> of the path keeps it working whatever prefix the proxy forwards.</p>
 <div class="callout note"><strong>Note</strong><p>This hand-written server is deliberately small so you can read all of it. It handles one short request at a time, which is plenty for a settings page. For bigger APIs, use an HTTP library; the official examples use <a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/web-server" target="_blank" rel="noopener">CivetWeb</a>.</p>
+</div>
+<h3 id="stop-other-websites"><a class="anchor" href="#stop-other-websites" aria-hidden="true">#</a>Stop other websites</h3>
+<p>While you are logged in to the camera, your browser adds your login to <em>every</em> request it sends there, also when another website makes the request. A page somewhere on the internet could hold a hidden form that posts to <code>http://&lt;camera address&gt;/local/tut_webui/api/message</code>, and the camera would let it through to your app. This is <strong>cross-site request forgery</strong>.</p>
+<p>That&#39;s why the app refuses a <code>POST</code> without the header <code>X-Tut-Action</code>:</p>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>has_action_header = strstr(headers, &quot;\r\nx-tut-action:&quot;) != NULL;</code></pre></div>
+<p>A form can&#39;t add a header of its own. A script on another website can try, but then the browser first asks the camera whether that website may do so, and the camera doesn&#39;t say yes. The name and value of the header don&#39;t matter and aren&#39;t a secret: what counts is that it is there. Use a name of your own in your own app.</p>
+<p>A <code>GET</code> isn&#39;t checked, so it must never change anything.</p>
+<div class="callout note"><strong>Note</strong><p>The header protects your app&#39;s API only. It changes nothing for the camera&#39;s own APIs, so it&#39;s still wise not to visit other websites while you&#39;re logged in to a camera as an administrator.</p>
 </div>
 <h3 id="saving-a-message-as-a-parameter"><a class="anchor" href="#saving-a-message-as-a-parameter" aria-hidden="true">#</a>Saving a message as a parameter</h3>
 <p><code>save_message</code> stores the text with <code>ax_parameter_set</code>, so it survives restarts and also shows up in the regular <strong>Settings</strong> form. It replaces line breaks with spaces first, because a parameter with a line break makes the next app upgrade fail.</p>
@@ -215,8 +231,8 @@ g_socket_service_start(service);</code></pre></div>
 <details><summary>Hint</summary><p>GET .../status above already shows how to check the method and the end of the path, and send_status() writes the answer.</p>
 </details>
 </li>
-<li><p><code>app/html/index.html</code>: Fetch &quot;api/&quot; + path with options, throw an Error if the answer isn&#39;t ok (say its status), and return the answer&#39;s JSON.</p>
-<details><summary>Hint</summary><p>fetch() returns a promise: await it. response.ok is false for a 4xx or 5xx answer, and response.json() is a promise too.</p>
+<li><p><code>app/html/index.html</code>: Fetch &quot;api/&quot; + path with options and the header X-Tut-Action (any value), throw an Error if the answer isn&#39;t ok (say its status), and return the answer&#39;s JSON.</p>
+<details><summary>Hint</summary><p>{ ...options, headers: { &quot;X-Tut-Action&quot;: &quot;1&quot; } } is a copy of options with the header added. fetch() returns a promise: await it. response.ok is false for a 4xx or 5xx answer, and response.json() is a promise too.</p>
 </details></li>
 </ol>
 <!-- /exercise-steps --><p>The app builds with the TODOs still open, but the page only works once all four are done. TODO 1 is in the manifest, so reinstall the app after changing it. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorials/tree/main/lessons/04-web-ui/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
@@ -229,6 +245,7 @@ g_socket_service_start(service);</code></pre></div>
 <p><strong>Check its work</strong> before you keep it:</p>
 <ul>
 <li>The page calls <code>api/reset</code>, without a leading slash. Behind the camera&#39;s reverse proxy, <code>/api/reset</code> would go to the camera&#39;s own web server, not to your app.</li>
+<li>The button uses the page&#39;s <code>call()</code>, which sends the <code>X-Tut-Action</code> header. With a <code>fetch</code> of its own and no header, the app answers 403.</li>
 <li>Only <code>POST</code> resets the counter. A <code>GET</code> of <code>api/reset</code> should answer 404.</li>
 </ul>
 <p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
@@ -241,6 +258,8 @@ g_socket_service_start(service);</code></pre></div>
 <summary>The page says "The app did not answer: 503"</summary><p>The camera couldn&#39;t reach your app on port 2300. Check that the app is running, and look for <code>Could not listen on 127.0.0.1:2300</code> in its log: another app may already use that port. Pick a different port in both <code>main.c</code> and the manifest.</p>
 </details><details>
 <summary>The page shows, but the API returns 404</summary><p>The <code>apiPath</code> in the manifest and the path in <code>fetch</code> must match (<code>api</code> here). Check also that the app handles the path: it answers <code>404&nbsp;not&nbsp;found</code> for anything else.</p>
+</details><details>
+<summary>The API returns 403 and "missing X-Tut-Action header"</summary><p>A <code>POST</code> needs the header <code>X-Tut-Action</code>. In the page, send requests with <code>call()</code>, which adds it. With curl, add <code>-H&nbsp;&#39;X-Tut-Action:&nbsp;1&#39;</code>.</p>
 </details><details>
 <summary>There's no Open button</summary><p><code>settingPage</code> must name a file that exists in <code>app/html/</code>. Rebuild after adding it.</p>
 </details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>

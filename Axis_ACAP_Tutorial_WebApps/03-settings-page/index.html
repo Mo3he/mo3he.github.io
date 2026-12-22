@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en" style="--hue:90">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A settings page | Web apps</title>
+  <meta name="description" content="Build a page with live values, a chart and a form, and the API behind it that checks and saves the settings.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_WebApps/03-settings-page/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_WebApps/03-settings-page/">
+  <meta property="og:title" content="A settings page | Web apps">
+  <meta property="og:description" content="Build a page with live values, a chart and a form, and the API behind it that checks and saves the settings.">
+  <meta property="og:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_WebApps/03-settings-page/images/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_WebApps/03-settings-page/images/og-image.jpg">
+  <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=9826775b06">
+</head>
+<body>
+  <div class="top"><div class="wrap">
+  <nav>
+    <a class="crumb" href="../">&larr; Web apps</a>
+    <div class="links">
+      <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/" class="opt">All tutorials</a>
+      <a href="/about/" class="opt">About &amp; contact</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_WebApps" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <header class="lesson-hero">
+    <div class="kicker"><span class="k">Web apps &middot; Lesson 3</span></div>
+    <h1>A settings page</h1>
+    <p>Build a page with live values, a chart and a form, and the API behind it that checks and saves the settings.</p>
+    <div class="facts"><span>&#9201; 60 to 90 minutes</span><span>Needs: Lesson 2</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_WebApps/tree/main/lessons/03-settings-page" target="_blank" rel="noopener">Code on GitHub</a></div>
+  </header>
+  </div></div>
+  <main class="wrap lesson">
+    <aside class="lesson-nav" aria-label="Lessons">
+      <a class="track-home" href=".././">Web apps</a>
+      <ol><li><a href="../01-fastcgi/"><span class="num">1</span>A web API with FastCGI</a></li><li><a href="../02-civetweb/"><span class="num">2</span>A web server in your app</a></li><li class="current"><a href="../03-settings-page/" aria-current="page"><span class="num">3</span>A settings page</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#use-the-api-without-the-page">Use the API without the page</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li></ol>
+    </aside>
+    <article class="prose">
+<h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
+<ul>
+<li>How to replace the camera&#39;s standard settings window with <strong>your own page</strong></li>
+<li>How to split a page in small <strong>JavaScript modules</strong>, without a framework or a build step</li>
+<li>How to save a form without loading the page again, and show what&#39;s wrong</li>
+<li>How to check settings in the app, and save <strong>none of them</strong> when one is wrong</li>
+<li>How to show text from others without running it</li>
+</ul>
+<h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
+<p>The settings window that the camera makes for you, as in <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/02-parameters/">Foundations lesson 2</a>, is quick, but it&#39;s a plain list. It can&#39;t show whether a value makes sense, explain a mistake, or show what the app is doing. Your own page can.</p>
+<p>This app is the load monitor of lesson 2, now with a page. It shows the load as it changes, draws a line at a limit you choose, and has three settings:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Meaning</th>
+<th>Allowed</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Name</td>
+<td>The title of the page</td>
+<td>1 to 40 characters</td>
+</tr>
+<tr>
+<td>Load limit</td>
+<td>Above it, the load turns red</td>
+<td>0.1 to 100, with one decimal</td>
+</tr>
+<tr>
+<td>Seconds between measurements</td>
+<td>How often the app measures</td>
+<td>1 to 10</td>
+</tr>
+</tbody></table>
+<p>Two parts work together. The <strong>page</strong> in <code>app/html/</code> runs in your browser, and the <strong>API</strong> in <code>app/main.c</code> runs on the camera:</p>
+<table>
+<thead>
+<tr>
+<th>Address</th>
+<th>Method</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>api/history</code></td>
+<td><code>GET</code></td>
+<td>The last measurements, for the chart</td>
+</tr>
+<tr>
+<td><code>api/live</code></td>
+<td><code>GET</code></td>
+<td>Each new measurement, as in lesson 2</td>
+</tr>
+<tr>
+<td><code>api/settings</code></td>
+<td><code>GET</code></td>
+<td>The settings</td>
+</tr>
+<tr>
+<td><code>api/settings</code></td>
+<td><code>POST</code></td>
+<td>Saves new settings, and answers with them</td>
+</tr>
+</tbody></table>
+<p>Only administrators may open an app&#39;s settings, so the whole API has the access level <code>admin</code>.</p>
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 352" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="1: the browser gets the page's files, HTML, CSS and JavaScript, from the camera's web server. 2: the page asks the app's API for the settings and the last measurements. 3: the app sends each new measurement to the page. 4: when you save, the page sends the settings, and the app checks them and stores them as parameters.">
+  
+  <defs>
+    <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <rect class="frame" x="270" y="12" width="600" height="328" rx="18"/>
+  <text class="k" x="292" y="42">AXIS DEVICE</text>
+  <rect class="box" x="10" y="70" width="140" height="260" rx="12"/>
+  <text class="t" x="80.0" y="185.0" text-anchor="middle">Browser</text>
+  <text class="s" x="80.0" y="205.0" text-anchor="middle">the page runs</text>
+  <text class="s" x="80.0" y="225.0" text-anchor="middle">here</text>
+  <rect class="box" x="290" y="70" width="200" height="260" rx="12"/>
+  <text class="t" x="390.0" y="195.0" text-anchor="middle">Web server</text>
+  <text class="s" x="390.0" y="215.0" text-anchor="middle">checks the login</text>
+  <rect class="box" x="690" y="70" width="165" height="60" rx="12"/>
+  <text class="t" x="772.5" y="95.0" text-anchor="middle">html/</text>
+  <text class="s" x="772.5" y="115.0" text-anchor="middle">the page's files</text>
+  <rect class="box" x="690" y="150" width="165" height="110" rx="12"/>
+  <text class="t" x="772.5" y="190.0" text-anchor="middle">Your app</text>
+  <text class="s c" x="772.5" y="210.0" text-anchor="middle">web_page</text>
+  <text class="s" x="772.5" y="230.0" text-anchor="middle">checks the settings</text>
+  <rect class="box" x="690" y="285" width="165" height="45" rx="12"/>
+  <text class="t" x="772.5" y="312.5" text-anchor="middle">Parameters</text>
+  <path class="route" d="M772 260 V283" marker-end="url(#m)"/>
+  <path class="route" d="M287 105 H152" marker-end="url(#m)"/>
+  <text class="label" x="219.5" y="95" text-anchor="middle">1. the page</text>
+  <path class="route" d="M687 105 H492" marker-end="url(#m)"/>
+  <text class="label" x="589.5" y="95" text-anchor="middle">1. files</text>
+  <path class="route" d="M152 175 H287" marker-end="url(#m)"/>
+  <text class="label" x="219.5" y="165" text-anchor="middle">2. api/...</text>
+  <path class="route" d="M492 175 H687" marker-end="url(#m)"/>
+  <text class="label" x="589.5" y="165" text-anchor="middle">2. settings, history</text>
+  <path class="route" d="M287 220 H152" marker-end="url(#m)"/>
+  <text class="label" x="219.5" y="210" text-anchor="middle">3. live</text>
+  <path class="route" d="M687 210 H492" marker-end="url(#m)"/>
+  <text class="label" x="589.5" y="200" text-anchor="middle">3. live values</text>
+  <path class="route" d="M152 275 H287" marker-end="url(#m)"/>
+  <text class="label" x="219.5" y="265" text-anchor="middle">4. save</text>
+  <path class="route" d="M492 245 H687" marker-end="url(#m)"/>
+  <text class="label" x="589.5" y="235" text-anchor="middle">4. new settings</text>
+</svg>
+</figure>
+<h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<p>If you opened a new terminal, load <code>camera.env</code> first. Then go to this lesson&#39;s folder, and build, install and start the app:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_WebApps/lessons/03-settings-page
+./build.sh
+cam.sh install build/Web_3_Settings_page_1_0_0_aarch64.eap
+cam.sh start web_page
+cam.sh logs web_page</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_WebApps/lessons/03-settings-page
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Web_3_Settings_page_1_0_0_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=web_page&quot;
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i web_page</code></pre></div>
+</div></div><p>Then open the page: on the camera&#39;s web page, go to <strong>Apps</strong>, and open the app&#39;s settings. Or go straight to <code>http://&lt;camera address&gt;/local/web_page/index.html</code>.</p>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<figure><img src="images/page.webp?v=ddc0333130" alt="The page: the name Hallway camera, the load now with a chart and a dashed line at the limit, and a form with the name, the load limit and the seconds between measurements. Below the Save button it says Saved." loading="lazy"></figure>
+<p>The chart moves with every measurement. Change the name and the limit, and select <strong>Save</strong>: the title and the line follow at once, without loading the page again. The log says who did it:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>web_page[692535]: admin changed the settings</code></pre></div>
+<p>On AXIS OS 11.11, the line starts with <code>Somebody</code>: that version doesn&#39;t tell an app behind the reverse proxy who logged in.</p>
+<p>Three things to try:</p>
+<ul>
+<li><strong>Restart the app</strong> while the page is open. The page says <em>No connection to the app</em>, and <em>Live</em> again a moment later. What you typed is still there.</li>
+<li><strong>Name it</strong> <code>&lt;b&gt;Hall&lt;/b&gt;</code>. The page shows exactly those characters.</li>
+<li><strong>Open the page on your phone</strong>, or switch your computer to dark mode.</li>
+</ul>
+<h2 id="use-the-api-without-the-page"><a class="anchor" href="#use-the-api-without-the-page" aria-hidden="true">#</a>Use the API without the page</h2>
+<p>The page has no special rights. A script can use the same API:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -H &#39;Content-Type: application/json&#39; \
+  -d &#39;{&quot;name&quot;: &quot;Load monitor&quot;, &quot;limit&quot;: 2, &quot;every&quot;: 0}&#39; &quot;http://$CAM/local/web_page/api/settings&quot;</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>{&quot;error&quot;:&quot;The time between measurements must be 1 to 10 whole seconds&quot;}</code></pre></div>
+<p>The form in the page doesn&#39;t let you type a 0 there. But as you see, a request doesn&#39;t have to come from the page. That&#39;s why the app checks everything itself. The checks in the page are only there to help you.</p>
+<h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
+<p>The page is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_WebApps/blob/main/lessons/03-settings-page/app/html" target="_blank" rel="noopener"><code>app/html/</code></a>, and the API is <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_WebApps/blob/main/lessons/03-settings-page/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>, in C.</p>
+<ul class="tree" aria-label="Folder structure"><li class="folder" style="--d:0"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>app/</code></span><span class="tree-desc"></span></li><li class="file" style="--d:1"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>manifest.json</code></span><span class="tree-desc">settingPage: which page opens as the app&#39;s settings</span></li><li class="file" style="--d:1"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>main.c</code></span><span class="tree-desc">the API</span></li><li class="folder" style="--d:1"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.1l2 2h8.9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><code>html/</code></span><span class="tree-desc"></span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>index.html</code></span><span class="tree-desc">what is on the page</span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>style.css</code></span><span class="tree-desc">how it looks, light and dark</span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>app.js</code></span><span class="tree-desc">connects everything</span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>server.js</code></span><span class="tree-desc">talks to the app</span></li><li class="file" style="--d:2"><span class="tree-name"><span class="tree-indent"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 1.5V8h3.5"/></svg><code>chart.js</code></span><span class="tree-desc">draws the chart</span></li></ul>
+<h3 id="1-your-own-settings-page"><a class="anchor" href="#1-your-own-settings-page" aria-hidden="true">#</a>1. Your own settings page</h3>
+<div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>&quot;settingPage&quot;: &quot;index.html&quot;,
+&quot;reverseProxy&quot;: [
+  { &quot;apiPath&quot;: &quot;api&quot;, &quot;target&quot;: &quot;http://localhost:2312&quot;, &quot;access&quot;: &quot;admin&quot; }
+]</code></pre></div>
+<p><code>settingPage</code> names a file in <code>html/</code>, which the camera opens as the app&#39;s settings. The camera&#39;s web server sends these files itself; only the addresses under <code>api</code> go to the app.</p>
+<div class="callout warning"><strong>Warning</strong><p>The camera passes on every address that <strong>starts with</strong> <code>api</code>, not only those with a slash after it. A file with the name <code>api.js</code> never reaches the browser: the request goes to the app, which answers <code>404</code>. That&#39;s why the file here is called <code>server.js</code>.</p>
+</div>
+<p>The parameters have the type <code>hidden:string</code>, so the camera doesn&#39;t show them in a list of its own. The app stores them, and checks them first.</p>
+<h3 id="2-modules"><a class="anchor" href="#2-modules" aria-hidden="true">#</a>2. Modules</h3>
+<div class="code"><span class="lang">html</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>&lt;script type=&quot;module&quot; src=&quot;app.js&quot;&gt;&lt;/script&gt;</code></pre></div>
+<div class="code"><span class="lang">js</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>import { getHistory, getSettings, saveSettings, watch } from &quot;./server.js&quot;;</code></pre></div>
+<p>With <code>type=&quot;module&quot;</code>, a script can import functions from other files. Every current browser can do this by itself, so there is nothing to build. <code>server.js</code> knows the addresses, <code>chart.js</code> knows how to draw, and <code>app.js</code> connects them to the page.</p>
+<p>All scripts are files of their own, and the page says that nothing else may run:</p>
+<div class="code"><span class="lang">html</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#39;self&#39;&quot; /&gt;</code></pre></div>
+<p>This rule, the <strong>Content-Security-Policy</strong>, tells the browser to use scripts, styles and data only from the camera. A script written inside the page doesn&#39;t run, so even if somebody gets HTML into it, it stays harmless. It also means that the page loads nothing from the internet, which would fail on a camera without internet anyway. The camera sends such a rule with the answers of your app, but not with the files in <code>html/</code>, so the page needs its own.</p>
+<h3 id="3-talk-to-the-app"><a class="anchor" href="#3-talk-to-the-app" aria-hidden="true">#</a>3. Talk to the app</h3>
+<div class="code"><span class="lang">js</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>const response = await fetch(`api/${path}`, options);
+const answer = await response.json().catch(() =&gt; ({}));
+if (!response.ok) throw new Error(answer.error ?? `The camera answered ${response.status}`);</code></pre></div>
+<p>The address is relative, without a slash in front, so it belongs to the folder the page is in. <code>fetch()</code> doesn&#39;t fail when the app answers with an error, so the code looks at <code>response.ok</code> itself, and turns the app&#39;s own message into an error that the page can show.</p>
+<h3 id="4-save-without-loading-again"><a class="anchor" href="#4-save-without-loading-again" aria-hidden="true">#</a>4. Save without loading again</h3>
+<div class="code"><span class="lang">js</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>form.addEventListener(&quot;submit&quot;, async (event) =&gt; {
+  event.preventDefault(); // no page load: the script sends the settings
+  if (saving) return;
+  saving = button.disabled = true;
+  typed = false;</code></pre></div>
+<p>While the request is on its way, <code>saving</code> and the button make sure that a double click doesn&#39;t save twice. You can go on typing: <code>typed</code> remembers that, and then the answer doesn&#39;t overwrite the form. When it works, the page uses the settings that the app sent back, not the ones it sent: what you see is what is stored. When it fails, the text stays in the form and the button comes back, so you can correct it.</p>
+<h3 id="5-text-is-text"><a class="anchor" href="#5-text-is-text" aria-hidden="true">#</a>5. Text is text</h3>
+<div class="code"><span class="lang">js</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>$(&quot;name&quot;).textContent = document.title = settings.name;</code></pre></div>
+<p><code>textContent</code> shows the name as it is. With <code>innerHTML</code>, the browser would read it as HTML, and a name such as <code>&lt;img&nbsp;src=x&nbsp;onerror=...&gt;</code> would run a script in the browser of every administrator who opens the page.</p>
+<h3 id="6-none-of-them-when-one-is-wrong"><a class="anchor" href="#6-none-of-them-when-one-is-wrong" aria-hidden="true">#</a>6. None of them when one is wrong</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>const char* wrong = json ? read_settings(json, &amp;settings) : &quot;Send the settings as JSON&quot;;
+json_decref(json);
+if (wrong) {
+    return send_error(connection, 400, wrong);
+}</code></pre></div>
+<p><code>read_settings()</code> checks all three settings before anything changes, and returns the reason when one is wrong. So a mistake in one never leaves you with half of the new settings.</p>
+<p><code>store()</code> then saves them with <code>ax_parameter_set()</code>, one after the other. If that goes wrong halfway, the app writes the old ones back. Storing can take a while, so it has a lock of its own, and the live values go on. At the next start, <code>load_settings()</code> runs the same checks on the stored values, and uses the standard ones if somebody has put something else there.</p>
+<h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
+<ol>
+<li><strong>Highest.</strong> Show the highest load in the chart next to the memory. The page has everything it needs, so the app doesn&#39;t change.</li>
+<li><strong>Another setting.</strong> Add a memory limit: in the manifest, in <code>Settings</code>, in the form, and in everything that reads, checks, stores or sends the settings: search for <code>every</code> in <code>main.c</code> and <code>app.js</code> to find all the places.</li>
+<li><strong>Standard values.</strong> Add a button that fills the form with the standard settings, but doesn&#39;t save them yet.</li>
+</ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> shows how. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/03-settings-page, what happens from the moment I select Save until the page says Saved? Name each function in app.js, server.js and main.c, and say what happens when one setting is wrong.</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/03-settings-page, show the highest load of the measurements in the chart next to the available memory, for example &quot;highest 2.31&quot;. Change only the files in app/html. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>It uses <code>textContent</code>, not <code>innerHTML</code>.</li>
+<li>It uses the measurements the page already has, and doesn&#39;t ask the app for them again.</li>
+<li>It adds no library, and nothing that comes from the internet.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them. For a page, the browser&#39;s console (F12) often says more than the app&#39;s log:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The chart stays empty. Here is the browser&#39;s console, and the app&#39;s log:
+&lt;paste the lines&gt;</code></pre></div>
+<h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
+<details>
+<summary>The page stays at <code>Connecting</code></summary><p>A script didn&#39;t load. Open the browser&#39;s developer tools (F12) and look for a red line in the <strong>Console</strong>. A <code>404</code> for a <code>.js</code> file means that its name is wrong, or that it starts with <code>api</code>.</p>
+</details><details>
+<summary><code>No connection to the app</code></summary><p>The page is open, but the app doesn&#39;t answer. Check that it runs, and read its log. Ten others watching at the same time also gives this message. The page keeps trying by itself.</p>
+</details><details>
+<summary>Your change in the page doesn't show</summary><p>The page&#39;s files are in the package: build and install the app again, and then reload the page.</p>
+</details><details>
+<summary><code>Using the standard settings: ...</code></summary><p>A stored parameter has a value the app doesn&#39;t accept. The rest of the line says which one. Save the settings once in the page to replace it.</p>
+</details><details>
+<summary><code>Could not listen on port 2312</code></summary><p>Another program uses the port. Change it in both places: <code>PORT</code> in <code>main.c</code> and <code>target</code> in <code>manifest.json</code>.</p>
+</details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<p>This is the last lesson of this track so far. For more ideas, look at the <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/">other tracks</a>.</p>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a class="prev" href="../02-civetweb/"><small>Previous</small>A web server in your app</a>
+        <span></span>
+      </nav>
+    </article>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_WebApps" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_WebApps/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://mo3he.github.io/">All projects</a>
+      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
+      <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
+    <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
+  </footer>
+  <script src="../assets/tutorial.js?v=db54ca3d60"></script>
+</body>
+</html>
