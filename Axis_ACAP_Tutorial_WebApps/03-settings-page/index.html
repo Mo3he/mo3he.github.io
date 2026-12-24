@@ -250,6 +250,8 @@ if (wrong) {
 <p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them. For a page, the browser&#39;s console (F12) often says more than the app&#39;s log:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The chart stays empty. Here is the browser&#39;s console, and the app&#39;s log:
 &lt;paste the lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Claude changed only <code>app.js</code>, and the page worked without a fix from us. With the load above the limit, our page said <code>above the limit, highest 3.64, 525 MB memory available</code>, next to a current load of 2.40. The code takes the highest value from <code>history</code>, the measurements the chart draws, and writes it with <code>textContent</code>. The build doesn&#39;t check JavaScript: <code>./build.sh</code> also succeeds with a mistake in <code>app.js</code>. So open the page after a change like this one.</p>
+</div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary>The page stays at <code>Connecting</code></summary><p>A script didn&#39;t load. Open the browser&#39;s developer tools (F12) and look for a red line in the <strong>Console</strong>. A <code>404</code> for a <code>.js</code> file means that its name is wrong, or that it starts with <code>api</code>.</p>

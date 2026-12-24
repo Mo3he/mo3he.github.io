@@ -297,6 +297,8 @@ return type[0] == 0xC4;  // a DINT</code></pre></div>
 <p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The build fails with this error:
 &lt;paste the lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Claude&#39;s change built and worked without a fix from us. With <code>Temp:REAL;Pump:BOOL</code> and a <code>Deadband</code> of 0.5, our camera logged a falling <code>Temp</code> as 28.7, 28.1, 27.4, 26.7 and 26.1, every three to six seconds instead of every second. The deadband counts from the value last logged, so a slow drift still shows. When the pump switched on, the line had the new <code>Temp</code> too, although it had moved by only 0.1: all tags share one line, and Claude explained that it chose this so the log never shows an old value. <code>Deadband</code> is a <code>string</code> in the manifest, because the <code>int</code> type has no decimals, so the app itself checks that it is a number.</p>
+</div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary><code>Can't reach the PLC at ...: PLCTAG_ERR_TIMEOUT</code></summary><p>Nothing answers at that address and port, or something drops the connection. Check that <code>plant.sh&nbsp;enip</code> runs, that <code>PlcAddress</code> is your computer&#39;s address on the network, not <code>localhost</code> or <code>127.0.0.1</code> (on the Axis device, those mean the device itself), and that your firewall allows incoming connections on port 44818.</p>

@@ -245,6 +245,8 @@ if (length &gt; MAX_BODY) {
 <p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>status.cgi doesn&#39;t answer. Here is the app&#39;s log:
 &lt;paste the log lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Claude&#39;s change built and worked without a fix from us. On our camera, <code>status.cgi</code> answered with <code>&quot;available_mb&quot;:&nbsp;520</code> next to the other values, and <code>label.cgi</code> worked as before. The prompt doesn&#39;t name the new value, so your assistant may choose another name. When <code>/proc/meminfo</code> can&#39;t be read, the code sends <code>-1</code> and logs a warning. We didn&#39;t see that happen on a camera.</p>
+</div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary><code>Could not start FastCGI</code></summary><p><code>FCGI_SOCKET_NAME</code> isn&#39;t set. The camera sets it only when the manifest has an <code>httpConfig</code> entry with the type <code>fastCgi</code>, and only when it starts the app itself.</p>

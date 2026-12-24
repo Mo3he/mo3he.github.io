@@ -1,122 +1,123 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>InfluxDB Data Collector</title>
-    <link rel="stylesheet" href="css/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InfluxDB Data Collector</title>
+<link rel="stylesheet" href="style.css">
+<script src="page.js"></script>
+<style>
+  .single .state + #theme { margin-left: 0; }
+</style>
 </head>
-<body>
-    <div style="max-width:680px;margin:12px auto 0;padding:10px 14px;border:1px solid #b7791f;border-radius:6px;background:#fff7e6;color:#633f0c">
-        Offline preview · connection details and collection settings are fictional; changes are kept only in this page.
+<body class="single">
+  <header>
+    <span class="app">InfluxDB Data Collector</span>
+    <span id="app-state" class="state connecting" role="status"><span class="dot"></span><span id="app-state-text" class="text">Checking...</span></span>
+    <button id="theme" type="button" title="Light or dark" aria-label="Light or dark"></button>
+  </header>
+
+  <main class="page">
+  <div class="notice">Offline preview. Connection details and collection settings are fictional; changes are kept only in this page.</div>
+  <div class="notice" id="writeStatus" role="status" hidden></div>
+    <div class="toolbar sticky">
+      <button id="saveBtn" type="button" class="primary">Save</button>
+      <button id="testBtn" type="button">Test Connection</button>
+      <div id="toast" class="msg" role="status"></div>
     </div>
-    <header>
-        <h1>InfluxDB Data Collector</h1>
-    </header>
+    <div class="card">
+      <h2>InfluxDB connection</h2>
+      <div class="row">
+        <label for="influxdbUrl">URL</label>
+        <div class="help"></div>
+        <div class="field"><input id="influxdbUrl" type="text" placeholder="http://192.168.1.100:8086" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <label for="influxdbOrg">Organization</label>
+        <div class="help"></div>
+        <div class="field"><input id="influxdbOrg" type="text" placeholder="my-org" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <label for="influxdbBucket">Bucket</label>
+        <div class="help"></div>
+        <div class="field"><input id="influxdbBucket" type="text" placeholder="my-bucket" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <label for="influxdbToken">API Token</label>
+        <div class="help"></div>
+        <div class="field"><input id="influxdbToken" type="password" placeholder="your-api-token" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <label for="pollInterval">Poll Interval (seconds)</label>
+        <div class="help"></div>
+        <div class="field"><input id="pollInterval" type="number" min="10" max="3600" value="30" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <label for="influxdbEnabled">Enable data collection</label>
+        <div class="help"></div>
+        <div class="field"><input type="checkbox" id="influxdbEnabled"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>System metrics</h2>
+      <div class="row">
+        <label for="cpu">CPU Usage</label>
+        <div class="help"></div>
+        <div class="field"><input type="checkbox" id="cpu" name="cpu"></div>
+      </div>
+      <div class="row">
+        <label for="memory">Memory Usage</label>
+        <div class="help"></div>
+        <div class="field"><input type="checkbox" id="memory" name="memory"></div>
+      </div>
+      <div class="row">
+        <label for="network">Network</label>
+        <div class="help"></div>
+        <div class="field"><input type="checkbox" id="network" name="network"></div>
+      </div>
+      <div class="row">
+        <label for="temperature">CPU Temperature</label>
+        <div class="help"></div>
+        <div class="field"><input type="checkbox" id="temperature" name="temperature"></div>
+      </div>
+      <div class="row">
+        <label for="uptime">Uptime</label>
+        <div class="help"></div>
+        <div class="field"><input type="checkbox" id="uptime" name="uptime"></div>
+      </div>
+      <div class="row">
+        <label for="storage">SD Card Usage</label>
+        <div class="help"></div>
+        <div class="field"><input type="checkbox" id="storage" name="storage"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Sensors</h2>
+      <div class="row">
+        <label for="thermometry">Thermal Zone Temps</label>
+        <div class="help">Thermometry.</div>
+        <div class="field"><input type="checkbox" id="thermometry" name="thermometry"></div>
+      </div>
+      <div class="row">
+        <label for="spot_temperature">Spot Temperature</label>
+        <div class="help">Thermometry.</div>
+        <div class="field"><input type="checkbox" id="spot_temperature" name="spot_temperature"></div>
+      </div>
+      <div class="row">
+        <label for="air_quality">Air Quality Metrics</label>
+        <div class="help">AXIS D6310.</div>
+        <div class="field"><input type="checkbox" id="air_quality" name="air_quality"></div>
+      </div>
+      <div class="row">
+        <label for="people_counter">Occupancy &amp; Foot Traffic</label>
+        <div class="help">People Counter, P8815-2.</div>
+        <div class="field"><input type="checkbox" id="people_counter" name="people_counter"></div>
+      </div>
+    </div>
+  <p><a href="https://github.com/Mo3he/acap_influxdb_data_collector" class="source" target="_blank" rel="noopener">Source and licenses</a></p>
+  </main>
 
-    <main>
-        <section class="card">
-            <h2>InfluxDB Connection</h2>
-            <div class="form-group">
-                <label for="influxdbUrl">URL</label>
-                <input type="text" id="influxdbUrl" placeholder="http://192.168.1.100:8086">
-            </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="influxdbOrg">Organisation</label>
-                    <input type="text" id="influxdbOrg" placeholder="my-org">
-                </div>
-                <div class="form-group">
-                    <label for="influxdbBucket">Bucket</label>
-                    <input type="text" id="influxdbBucket" placeholder="my-bucket">
-                </div>
-            </div>
-            <div class="form-group">
-                <label for="influxdbToken">API Token</label>
-                <input type="password" id="influxdbToken" placeholder="your-api-token">
-            </div>
-            <div class="form-group">
-                <label for="pollInterval">Poll Interval (seconds)</label>
-                <input type="number" id="pollInterval" min="10" max="3600" value="30">
-            </div>
-            <div class="toggle-row">
-                <span>Enable data collection</span>
-                <label class="toggle">
-                    <input type="checkbox" id="influxdbEnabled">
-                    <span class="slider"></span>
-                </label>
-            </div>
-        </section>
-
-        <section class="card">
-            <h2>Data Types</h2>
-
-            <p class="group-label">System Metrics</p>
-            <div class="checkbox-grid">
-                <label class="check-item">
-                    <input type="checkbox" name="cpu">
-                    <span>CPU Usage</span>
-                </label>
-                <label class="check-item">
-                    <input type="checkbox" name="memory">
-                    <span>Memory Usage</span>
-                </label>
-                <label class="check-item">
-                    <input type="checkbox" name="network">
-                    <span>Network</span>
-                </label>
-                <label class="check-item">
-                    <input type="checkbox" name="temperature">
-                    <span>CPU Temperature</span>
-                </label>
-                <label class="check-item">
-                    <input type="checkbox" name="uptime">
-                    <span>Uptime</span>
-                </label>
-                <label class="check-item">
-                    <input type="checkbox" name="storage">
-                    <span>SD Card Usage</span>
-                </label>
-            </div>
-
-            <p class="group-label">Thermometry</p>
-            <div class="checkbox-grid">
-                <label class="check-item">
-                    <input type="checkbox" name="thermometry">
-                    <span>Thermal Zone Temps</span>
-                </label>
-                <label class="check-item">
-                    <input type="checkbox" name="spot_temperature">
-                    <span>Spot Temperature</span>
-                </label>
-            </div>
-
-            <p class="group-label">Air Quality — AXIS D6310</p>
-            <div class="checkbox-grid">
-                <label class="check-item">
-                    <input type="checkbox" name="air_quality">
-                    <span>Air Quality Metrics</span>
-                </label>
-            </div>
-
-            <p class="group-label">People Counter — P8815-2</p>
-            <div class="checkbox-grid">
-                <label class="check-item">
-                    <input type="checkbox" name="people_counter">
-                    <span>Occupancy &amp; Foot Traffic</span>
-                </label>
-            </div>
-        </section>
-
-        <div class="actions">
-            <button id="saveBtn" class="btn primary">Save</button>
-            <button id="testBtn" class="btn secondary">Test Connection</button>
-        </div>
-
-        <div id="toast" class="toast"></div>
-    </main>
-
-    <script src="mock.js"></script>
-    <script src="js/app.js"></script>
+<script src="mock.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>

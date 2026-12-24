@@ -80,8 +80,8 @@ I-Have and UnconfirmedCOVNotification initiated.
 ## Data link layer options
 
 BACnet/IP (Annex J), UDP port 47808 by default and configurable. The device
-is not a BBMD and does not register as a foreign device. Other data link
-layers are not supported.
+is not a BBMD. It can register with one as a foreign device (off by default).
+Other data link layers are not supported.
 
 ## Device address binding
 
@@ -90,7 +90,7 @@ not needed, because the app initiates no confirmed requests.
 
 ## Networking options
 
-None: no routing, no BBMD, no foreign device registration, and no BACnet
+Foreign device registration with one BBMD. No routing, no BBMD, and no BACnet
 network security or BACnet/SC.
 
 ## Character sets supported

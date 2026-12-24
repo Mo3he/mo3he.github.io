@@ -297,7 +297,7 @@
     </div>
   </nav>
   <header class="hero">
-    <div class="kicker"><span class="k">BACnet Server &middot; ACAP</span><span class="pill beta">Beta</span><span class="pill adv">Advanced setup</span><span class="pill ver" id="heroVer">v0.1.4 &middot; Updated 14 Dec 2026</span></div>
+    <div class="kicker"><span class="k">BACnet Server &middot; ACAP</span><span class="pill beta">Beta</span><span class="pill adv">Advanced setup</span><span class="pill ver" id="heroVer">v0.1.5 &middot; Updated 24 Dec 2026</span></div>
     <h1>Put your Axis <span class="dev" id="heroWord">cameras</span> on the <span>building management system</span></h1>
     <p>Your BMS can read what Axis devices already know, such as inputs, tampering, people counts and air quality, as standard BACnet objects. No gateway or middleware needed.</p>
       <p class="devices">Works on Axis cameras, door stations, intercoms, speakers, radars and encoders.</p>
@@ -407,7 +407,7 @@
           <p>Free and open source. Pick the package for your device's processor.</p>
         </div>
         <div class="download-card">
-          <div class="row"><h3>BACnet Server</h3><span class="version" id="relVersion">v0.1.4 &middot; 14 Dec 2026</span></div>
+          <div class="row"><h3>BACnet Server</h3><span class="version" id="relVersion">v0.1.5 &middot; 24 Dec 2026</span></div>
           <div class="arch-buttons">
             <a class="arch-btn" data-arch="aarch64" href="https://github.com/Mo3he/Axis_Cam_BACnet/releases" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> AARCH64</a>
             <a class="arch-btn" data-arch="armv7hf" href="https://github.com/Mo3he/Axis_Cam_BACnet/releases" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> ARMv7</a>
@@ -447,7 +447,7 @@
         </div>
         <div class="faq">
           <details><summary>Can the BMS control the device?</summary><p>No. This version is read-only: the BMS can read values and subscribe to changes, but it can't write anything.</p></details>
-          <details><summary>Does the BMS need to be on the same network?</summary><p>Yes, on the same subnet, or with a BACnet broadcast management device (BBMD) on the network. Foreign device registration isn't supported yet.</p></details>
+          <details><summary>Does the BMS need to be on the same network?</summary><p>Yes, on the same subnet, or with a BACnet broadcast management device (BBMD) on the network. For a BMS on another subnet, the camera can register with its BBMD as a foreign device.</p></details>
           <details><summary>Is it BTL certified?</summary><p>No. It's a beta built on the open-source bacnet-stack, and it uses that project's default vendor ID. Some projects require certification or a vendor ID of your own, which this beta doesn't provide.</p></details>
           <details><summary>Which devices has it been tested on?</summary><p>It passed device tests on an AXIS P7304 Video Encoder (AXIS OS 11.11), an AXIS P3288-LV camera (12.11), an AXIS D6310 Air Quality Sensor (13.0) and an AXIS M3098-LV camera (13.0). The P3288-LV and D6310 were also checked with standard BACnet tools.</p></details>
           <details><summary>How can I help?</summary><p>If you try it with a building management system, please share how it went in the <a href="https://github.com/Mo3he/Axis_Cam_BACnet/issues" target="_blank" rel="noopener">issues on GitHub</a>. Feedback from real installations is very welcome.</p></details>

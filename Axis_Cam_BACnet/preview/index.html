@@ -1,390 +1,210 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>BACnet Server</title>
-    <script src="mock.js"></script>
-    <style>
-      :root {
-        color-scheme: light;
-        --bg: #f5f6f8;
-        --card: #ffffff;
-        --text: #1c1f24;
-        --muted: #5b636e;
-        --border: #d8dce2;
-        --accent: #0b6ec4;
-        --ok: #1e8e3e;
-        --bad: #c0392b;
-      }
-      :root[data-theme="dark"] {
-        color-scheme: dark;
-        --bg: #16191d;
-        --card: #1e2228;
-        --text: #e7eaee;
-        --muted: #9aa3ae;
-        --border: #333a43;
-        --accent: #4da3ff;
-        --ok: #4cc46a;
-        --bad: #ff7262;
-      }
-      body {
-        margin: 0;
-        padding: 24px;
-        background: var(--bg);
-        color: var(--text);
-        font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      }
-      main {
-        max-width: 960px;
-        margin: 0 auto;
-      }
-      header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 16px;
-      }
-      h1 {
-        font-size: 18px;
-        margin: 0;
-      }
-      h2 {
-        font-size: 15px;
-        margin: 0 0 12px;
-      }
-      section {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        padding: 16px;
-        margin-bottom: 16px;
-      }
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-        gap: 0 16px;
-      }
-      label {
-        display: block;
-        margin-bottom: 12px;
-      }
-      label span {
-        display: block;
-        color: var(--muted);
-        margin-bottom: 4px;
-      }
-      label.inline {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      label.inline span {
-        display: inline;
-        margin: 0;
-        color: var(--text);
-      }
-      input[type="text"],
-      input[type="number"],
-      select,
-      textarea {
-        width: 100%;
-        box-sizing: border-box;
-        padding: 7px 8px;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        background: var(--bg);
-        color: var(--text);
-        font: inherit;
-      }
-      textarea {
-        min-height: 90px;
-      }
-      button {
-        padding: 7px 14px;
-        border: 0;
-        border-radius: 6px;
-        background: var(--accent);
-        color: #fff;
-        cursor: pointer;
-        font: inherit;
-      }
-      button.secondary {
-        background: transparent;
-        color: var(--text);
-        border: 1px solid var(--border);
-      }
-      button.danger {
-        background: transparent;
-        color: var(--bad);
-        border: 1px solid var(--border);
-      }
-      .actions {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        flex-wrap: wrap;
-      }
-      .hint {
-        color: var(--muted);
-        font-size: 12px;
-        margin-top: 2px;
-      }
-      .msg {
-        min-height: 20px;
-        color: var(--muted);
-      }
-      .msg.error {
-        color: var(--bad);
-      }
-      .object-list {
-        display: flex;
-        flex-direction: column;
-        border-top: 1px solid var(--border);
-      }
-      .object-row {
-        display: grid;
-        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto;
-        gap: 6px 20px;
-        align-items: center;
-        padding: 12px 4px;
-        border-bottom: 1px solid var(--border);
-      }
-      .object-title {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        min-width: 0;
-      }
-      .object-title strong {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .badge {
-        flex: none;
-        padding: 1px 8px;
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        font-size: 12px;
-        color: var(--muted);
-        white-space: nowrap;
-      }
-      .sub {
-        font-size: 12px;
-        color: var(--muted);
-        margin-top: 2px;
-        overflow-wrap: anywhere;
-      }
-      .value {
-        font-size: 16px;
-        font-weight: 600;
-      }
-      .row-actions {
-        display: flex;
-        gap: 6px;
-        white-space: nowrap;
-      }
-      .row-actions button {
-        padding: 5px 10px;
-      }
-      .empty {
-        padding: 16px 4px;
-        color: var(--muted);
-      }
-      @media (max-width: 600px) {
-        body {
-          padding: 12px;
-        }
-        .object-row {
-          grid-template-columns: minmax(0, 1fr);
-        }
-      }
-      .dot {
-        display: inline-block;
-        flex: none;
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        background: var(--muted);
-      }
-      .dot.ok {
-        background: var(--ok);
-      }
-      .dot.bad {
-        background: var(--bad);
-      }
-      .hidden {
-        display: none;
-      }
-      .status-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-        gap: 10px 20px;
-      }
-      .status-grid div span {
-        display: block;
-        font-size: 12px;
-        color: var(--muted);
-      }
-      .status-grid .state {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-      }
-      .wide {
-        grid-column: 1 / -1;
-      }
-    </style>
-  </head>
-  <body>
-    <main>
-      <header>
-        <h1>BACnet Server</h1>
-        <button class="secondary" id="theme" type="button">Theme</button>
-      </header>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BACnet Server</title>
+<link rel="stylesheet" href="style.css">
+<script src="mock.js"></script>
+<script src="page.js"></script>
+<script src="menu.js"></script>
+<style>
+  nav a[data-icon="status"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 11h4.300L9 4h2l4 12 2-5h5v2h-3.600L16 20h-2L10 8l-2.300 5H2z'/%3E%3C/svg%3E"); }
+  #status { margin: 0; font-size: 13px; color: var(--text); }
+  .card .toolbar { margin: 14px 0 0; }
+  .card > .help { max-width: 900px; margin: -6px 0 12px; }
+  .list { border-top: 1px solid var(--border); }
+  .list-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto; gap: 6px 24px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border); }
+  .list-row .sub { overflow-wrap: anywhere; }
+  .list-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  .badge { padding: 0 6px; font-size: 11.5px; color: var(--muted); border: 1px solid var(--border); border-radius: 9px; }
+  .value { font: 600 14px var(--mono); overflow-wrap: anywhere; }
+  .row-actions { display: flex; gap: 6px; }
+  #editor { scroll-margin-top: calc(var(--header-h) + 12px); }
+  #editor textarea, .pem { min-height: 90px; }
+  @media (max-width: 860px) { .list-row { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+  <header>
+    <span class="app">BACnet Server</span>
+    <span id="app-state" class="state connecting" role="status"><span class="dot"></span><span id="app-state-text" class="text">Checking...</span></span>
+    <button id="theme" type="button" title="Light or dark" aria-label="Light or dark"></button>
+  </header>
+  <nav>
+    <a href="#overview" data-icon="status">Status</a>
+    <a href="#settings" data-icon="settings">Settings</a>
+    <a href="https://github.com/Mo3he/Axis_Cam_BACnet" class="source" data-icon="source" target="_blank" rel="noopener">Source and licenses</a>
+  </nav>
 
-      <section>
-        <h2>Status</h2>
-        <div class="status-grid" id="status">Loading...</div>
-      </section>
+  <main class="page">
+  <section class="view" data-view="overview">
+    <div class="title"><h1>Status</h1><span class="sub">Refreshed every 5 seconds</span></div>
+    <div class="notice bad" id="status-error" role="alert" hidden></div>
+    <div class="card">
+      <h2>Device</h2>
+      <dl class="facts" id="status"></dl>
+    </div>
+    <div class="card">
+      <h2>Objects</h2>
+      <div class="help">Each object is read-only over BACnet and follows one field of a camera event. Stateful events (marked "state") give a value as soon as the object is saved.</div>
+      <div class="list" id="objects"></div>
+      <div class="toolbar">
+        <button type="button" class="primary" id="add">Add object</button>
+        <div class="msg" id="objects-msg" role="status"></div>
+      </div>
+    </div>
+    <div id="editor" class="hidden">
+    <form id="object-form" class="card">
+      <h2 id="editor-title">Object</h2>
+      <div class="row">
+        <label for="o-type">Type</label>
+        <div class="help"></div>
+        <div class="field"><select id="o-type"><option value="binary-value">Binary Value</option><option value="analog-value">Analog Value</option><option value="multistate-value">Multi-state Value</option></select></div>
+      </div>
+      <div class="row">
+        <label for="o-instance">Instance</label>
+        <div class="help"></div>
+        <div class="field"><input id="o-instance" type="number" min="0" max="4194302" required autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <label for="o-name">Name</label>
+        <div class="help"></div>
+        <div class="field"><input id="o-name" type="text" maxlength="64" required autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <label for="o-description">Description</label>
+        <div class="help"></div>
+        <div class="field"><input id="o-description" type="text" maxlength="128" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <label for="o-event">Camera event</label>
+        <div class="help"><span id="o-event-hint">Loading the camera's events...</span></div>
+        <div class="field"><select id="o-event"></select></div>
+      </div>
+      <div class="row">
+        <label for="o-source-key">Only when field</label>
+        <div class="help"></div>
+        <div class="field"><select id="o-source-key"></select></div>
+      </div>
+      <div class="row">
+        <label for="o-source-value">Equals</label>
+        <div class="help"></div>
+        <div class="field"><input id="o-source-value" type="text" list="o-source-values" autocomplete="off"><datalist id="o-source-values"></datalist></div>
+      </div>
+      <div class="row">
+        <label for="o-data-key">Value from field</label>
+        <div class="help"></div>
+        <div class="field"><select id="o-data-key"></select></div>
+      </div>
+      <div class="kind analog-value">
+      <div class="row">
+        <label for="o-units">Units</label>
+        <div class="help"></div>
+        <div class="field"><select id="o-units"></select></div>
+      </div>
+      <div class="row">
+        <label for="o-cov">COV increment</label>
+        <div class="help">Smallest change that is sent to COV subscribers. 0 sends every change.</div>
+        <div class="field"><input id="o-cov" type="number" min="0" step="any" autocomplete="off"></div>
+      </div>
+      </div>
+      <div class="kind binary-value">
+      <div class="row">
+        <label for="o-active-text">Active text</label>
+        <div class="help"></div>
+        <div class="field"><input id="o-active-text" type="text" placeholder="active" maxlength="32" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <label for="o-inactive-text">Inactive text</label>
+        <div class="help"></div>
+        <div class="field"><input id="o-inactive-text" type="text" placeholder="inactive" maxlength="32" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <label for="o-invert">Invert</label>
+        <div class="help">True means inactive.</div>
+        <div class="field"><input type="checkbox" id="o-invert"></div>
+      </div>
+      </div>
+      <div class="kind multistate-value">
+      <div class="row">
+        <label for="o-states">States, one per line (2 to 16)</label>
+        <div class="help">An event value matches a state by its text, or by its number starting at 1.</div>
+        <div class="field"><textarea id="o-states"></textarea></div>
+      </div>
+      </div>
+      <div class="toolbar">
+        <button type="submit" class="primary">Save object</button>
+        <button type="button" id="cancel">Cancel</button>
+        <div class="msg" id="editor-msg" role="status"></div>
+      </div>
+    </form>
+    </div>
+  </section>
 
-      <section>
-        <h2>Device</h2>
-        <form id="device-form">
-          <label class="inline"><input type="checkbox" id="Enabled" /><span>Enable the BACnet/IP device</span></label>
-          <div class="grid">
-            <label>
-              <span>Device instance</span>
-              <input type="number" id="DeviceInstance" min="0" max="4194302" />
-              <div class="hint">Unique on the BACnet network. Leave empty to derive it from the serial number.</div>
-            </label>
-            <label>
-              <span>Device name</span>
-              <input type="text" id="DeviceName" maxlength="64" />
-              <div class="hint">Unique on the BACnet network. Leave empty for model and serial number.</div>
-            </label>
-            <label>
-              <span>UDP port</span>
-              <input type="number" id="UdpPort" min="1024" max="65535" />
-              <div class="hint">47808 (0xBAC0) is the BACnet/IP default.</div>
-            </label>
-            <label>
-              <span>Location</span>
-              <input type="text" id="Location" maxlength="64" />
-            </label>
-            <label class="wide">
-              <span>Description</span>
-              <input type="text" id="Description" maxlength="64" />
-            </label>
-          </div>
-          <div class="actions">
-            <button type="submit">Save device settings</button>
-            <span class="msg" id="device-msg"></span>
-          </div>
-        </form>
-      </section>
+  <section class="view" data-view="settings" hidden>
+    <div class="title"><h1>Settings</h1><span class="sub">The camera as a BACnet/IP device</span></div>
+    <form id="device-form">
+    <div class="toolbar sticky">
+      <button type="submit" class="primary">Save device settings</button>
+      <div class="msg" id="device-msg" role="status"></div>
+    </div>
+    <div class="card">
+      <h2>Device</h2>
+      <div class="row">
+        <label for="Enabled">Enable the BACnet/IP device</label>
+        <div class="help"></div>
+        <div class="field"><input type="checkbox" id="Enabled"></div>
+      </div>
+      <div class="row">
+        <label for="DeviceInstance">Device instance</label>
+        <div class="help">Unique on the BACnet network. Leave empty to derive it from the serial number.</div>
+        <div class="field"><input id="DeviceInstance" type="number" min="0" max="4194302" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <label for="DeviceName">Device name</label>
+        <div class="help">Unique on the BACnet network. Leave empty for model and serial number.</div>
+        <div class="field"><input id="DeviceName" type="text" maxlength="64" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <label for="UdpPort">UDP port</label>
+        <div class="help">47808 (0xBAC0) is the BACnet/IP default.</div>
+        <div class="field"><input id="UdpPort" type="number" min="1024" max="65535" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <label for="Location">Location</label>
+        <div class="help"></div>
+        <div class="field"><input id="Location" type="text" maxlength="64" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <label for="Description">Description</label>
+        <div class="help"></div>
+        <div class="field"><input id="Description" type="text" maxlength="64" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>BMS on another subnet</h2>
+      <div class="row">
+        <label for="BBMDAddress">BBMD address</label>
+        <div class="help">Only when the BMS is on another subnet: the IPv4 address of its BBMD. The device then registers there as a foreign device, and is no longer found by Who-Is from its own subnet unless the BBMD covers it.</div>
+        <div class="field"><input id="BBMDAddress" type="text" placeholder="none" maxlength="15" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <label for="BBMDPort">BBMD port</label>
+        <div class="help"></div>
+        <div class="field"><input id="BBMDPort" type="number" min="1" max="65535" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <label for="BBMDLifetime">Registration lifetime (seconds)</label>
+        <div class="help">The device renews its registration at half this time, and at least every 5 minutes.</div>
+        <div class="field"><input id="BBMDLifetime" type="number" min="30" max="65535" autocomplete="off"></div>
+      </div>
+    </div>
+    </form>
+  </section>
+  </main>
 
-      <section>
-        <h2>Objects</h2>
-        <p class="hint">
-          Each object is read-only over BACnet and follows one field of a camera event. Stateful events (marked
-          "state") give a value as soon as the object is saved.
-        </p>
-        <div class="object-list" id="objects"></div>
-        <div class="actions" style="margin-top: 12px">
-          <button type="button" id="add">Add object</button>
-          <span class="msg" id="objects-msg"></span>
-        </div>
-      </section>
-
-      <section id="editor" class="hidden">
-        <h2 id="editor-title">Object</h2>
-        <form id="object-form">
-          <div class="grid">
-            <label>
-              <span>Type</span>
-              <select id="o-type">
-                <option value="binary-value">Binary Value</option>
-                <option value="analog-value">Analog Value</option>
-                <option value="multistate-value">Multi-state Value</option>
-              </select>
-            </label>
-            <label>
-              <span>Instance</span>
-              <input type="number" id="o-instance" min="0" max="4194302" required />
-            </label>
-            <label>
-              <span>Name</span>
-              <input type="text" id="o-name" maxlength="64" required />
-            </label>
-            <label>
-              <span>Description</span>
-              <input type="text" id="o-description" maxlength="128" />
-            </label>
-          </div>
-
-          <label>
-            <span>Camera event</span>
-            <select id="o-event"></select>
-            <div class="hint" id="o-event-hint">Loading the camera's events...</div>
-          </label>
-          <div class="grid">
-            <label>
-              <span>Only when field</span>
-              <select id="o-source-key"></select>
-            </label>
-            <label>
-              <span>equals</span>
-              <input type="text" id="o-source-value" list="o-source-values" />
-              <datalist id="o-source-values"></datalist>
-            </label>
-            <label>
-              <span>Value from field</span>
-              <select id="o-data-key"></select>
-            </label>
-          </div>
-
-          <div class="grid kind analog-value">
-            <label>
-              <span>Units</span>
-              <select id="o-units"></select>
-            </label>
-            <label>
-              <span>COV increment</span>
-              <input type="number" id="o-cov" min="0" step="any" />
-              <div class="hint">Smallest change that is sent to COV subscribers. 0 sends every change.</div>
-            </label>
-          </div>
-          <div class="grid kind binary-value">
-            <label>
-              <span>Active text</span>
-              <input type="text" id="o-active-text" maxlength="32" placeholder="active" />
-            </label>
-            <label>
-              <span>Inactive text</span>
-              <input type="text" id="o-inactive-text" maxlength="32" placeholder="inactive" />
-            </label>
-            <label class="inline"><input type="checkbox" id="o-invert" /><span>Invert (true means inactive)</span></label>
-          </div>
-          <div class="kind multistate-value">
-            <label>
-              <span>States, one per line (2 to 16)</span>
-              <textarea id="o-states"></textarea>
-              <div class="hint">An event value matches a state by its text, or by its number starting at 1.</div>
-            </label>
-          </div>
-
-          <div class="actions">
-            <button type="submit">Save object</button>
-            <button type="button" class="secondary" id="cancel">Cancel</button>
-            <span class="msg" id="editor-msg"></span>
-          </div>
-        </form>
-      </section>
-    </main>
-
-    <script>
+<script>
       "use strict";
       const APP = "BACnet_Server";
       const $ = (id) => document.getElementById(id);
@@ -404,22 +224,28 @@
       const WSTOP = "http://docs.oasis-open.org/wsn/t-1";
       const AEV = "http://www.axis.com/vapix/ws/event1";
 
+      const FIELDS = [
+        "DeviceInstance", "DeviceName", "UdpPort", "Location", "Description", "BBMDAddress", "BBMDPort", "BBMDLifetime",
+      ];
+
       let objects = [];
       let events = [];
       let editing = -1;
       let eventsReady = null;
 
-      const storedTheme = localStorage.getItem(APP + ".theme");
-      if (storedTheme) document.documentElement.setAttribute("data-theme", storedTheme);
-      $("theme").addEventListener("click", () => {
-        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        document.documentElement.setAttribute("data-theme", next);
-        localStorage.setItem(APP + ".theme", next);
-      });
-
       function setMsg(id, text, isError) {
         $(id).textContent = text;
-        $(id).classList.toggle("error", Boolean(isError));
+        $(id).classList.toggle("err", Boolean(isError));
+      }
+
+      function setState(cls, text) {
+        $("app-state").className = "state " + cls;
+        $("app-state-text").textContent = text;
+      }
+
+      function showError(text) {
+        $("status-error").textContent = text;
+        $("status-error").hidden = !text;
       }
 
       function el(tag, text, className) {
@@ -441,26 +267,29 @@
       async function loadDevice() {
         const s = await api("settings");
         $("Enabled").checked = s.Enabled === "yes";
-        for (const name of ["DeviceInstance", "DeviceName", "UdpPort", "Location", "Description"]) {
+        for (const name of FIELDS) {
           $(name).value = s[name] || "";
         }
         $("DeviceInstance").placeholder = `automatic (${s.effective.DeviceInstance})`;
         $("DeviceName").placeholder = s.effective.DeviceName;
+        return s;
       }
 
       $("device-form").addEventListener("submit", async (event) => {
         event.preventDefault();
         const values = { Enabled: $("Enabled").checked ? "yes" : "no" };
-        for (const name of ["DeviceInstance", "DeviceName", "UdpPort", "Location", "Description"]) {
+        for (const name of FIELDS) {
           values[name] = $(name).value.trim();
         }
         if (!values.UdpPort) values.UdpPort = "47808";
+        if (!values.BBMDPort) values.BBMDPort = "47808";
+        if (!values.BBMDLifetime) values.BBMDLifetime = "300";
         const body = new URLSearchParams(values).toString();
         setMsg("device-msg", "Saving...");
         try {
           await api("settings", {
             method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            headers: { "Content-Type": "application/x-www-form-urlencoded", "X-BACnet-Action": "save" },
             body,
           });
           setMsg("device-msg", "Saved. The device restarts with the new settings.");
@@ -478,23 +307,22 @@
         box.replaceChildren();
         const d = status.device;
         const stateText = status.running ? "Running" : status.enabled ? "Not running" : "Disabled";
-        const state = el("div");
-        const stateValue = el("div", undefined, "state");
-        stateValue.append(el("span", undefined, "dot " + (status.running ? "ok" : status.error ? "bad" : "")), stateText);
-        state.append(el("span", "Status"), stateValue);
-        box.append(state);
+        setState(status.running ? "connected" : status.error ? "disconnected" : "", stateText);
+        showError(status.error || "");
         const fields = [
           ["Instance", d.instance],
           ["Name", d.name],
           ["Address", d.address ? `${d.address}:${d.port}` : `UDP ${d.port}`],
           ["Version", d.version],
         ];
+        if (status.bbmd.state !== "off") {
+          fields.push(["BBMD", `${status.bbmd.address}:${status.bbmd.port}, ${status.bbmd.state}`]);
+        }
         for (const [label, value] of fields) {
           const item = el("div");
-          item.append(el("span", label), el("div", String(value)));
+          item.append(el("dt", label), el("dd", String(value)));
           box.append(item);
         }
-        if (status.error) box.append(el("div", status.error, "msg error wide"));
       }
 
       /* Readable event name from the camera's declarations, else the topic
@@ -514,10 +342,10 @@
         }
         objects.forEach((object, index) => {
           const live = (statusObjects || []).find((s) => s.type === object.type && s.instance === object.instance);
-          const row = el("div", undefined, "object-row");
+          const row = el("div", undefined, "list-row");
 
           const info = el("div");
-          const title = el("div", undefined, "object-title");
+          const title = el("div", undefined, "list-title");
           const health = !live ? "" : live.subscribed && !live.error ? "ok" : "bad";
           title.append(el("span", undefined, "dot " + health), el("span", `${TYPE_LABEL[object.type]} ${object.instance}`, "badge"),
             el("strong", object.name));
@@ -532,7 +360,7 @@
             ? `Last event ${new Date(live.last_event_time * 1000).toLocaleTimeString()}: ${live.last_event_value}`
             : "No event yet";
           value.append(el("div", last, "sub"));
-          if (live && live.error) value.append(el("div", live.error, "sub msg error"));
+          if (live && live.error) value.append(el("div", live.error, "sub err"));
 
           const actions = el("div", undefined, "row-actions");
           const edit = el("button", "Edit", "secondary");
@@ -554,7 +382,8 @@
           renderStatus(status);
           renderObjects(status.objects);
         } catch (error) {
-          $("status").textContent = "Could not load the status: " + error.message;
+          setState("disconnected", "No answer");
+          showError("Could not load the status: " + error.message);
         }
       }
 
@@ -565,7 +394,7 @@
       async function saveObjects(list) {
         await api("objects", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-BACnet-Action": "save" },
           body: JSON.stringify({ objects: list }),
         });
         objects = list;
@@ -858,7 +687,8 @@
 
       (async () => {
         try {
-          await Promise.all([loadDevice(), loadObjects()]);
+          const [saved] = await Promise.all([loadDevice(), loadObjects()]);
+          if (saved.Enabled !== "yes") openFirst("settings");
         } catch (error) {
           setMsg("device-msg", "Could not load the settings: " + error.message, true);
         }
@@ -867,5 +697,5 @@
         setInterval(refresh, 5000);
       })();
     </script>
-  </body>
+</body>
 </html>

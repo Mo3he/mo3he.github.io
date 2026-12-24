@@ -1,160 +1,138 @@
-<!doctype html>
-<html lang="en" data-preview-app="netbird">
+<!DOCTYPE html>
+<html lang="en" data-preview-app="netbird"
 <head>
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>NetBird VPN</title>
-	<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'">
-	<script src="mock.js"></script>
-	<style>
-		:root {
-			color-scheme: dark;
-			--bg: #0f1117;
-			--surface: #181b23;
-			--surface2: #1e2230;
-			--border: #262a35;
-			--text: #e4e6ed;
-			--muted: #8b8fa3;
-			--accent: #2e9cca;
-			--green: #22c55e;
-			--yellow: #f59e0b;
-			--red: #ef4444;
-			--mono: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
-			font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-		}
-		[data-theme="light"] {
-			color-scheme: light;
-			--bg: #f5f6f8;
-			--surface: #fff;
-			--surface2: #f0f1f4;
-			--border: #e0e3e8;
-			--text: #1a1a2e;
-			--muted: #6b7084;
-		}
-		* { box-sizing: border-box; }
-		body { max-width: 720px; margin: 0 auto; padding: 20px; color: var(--text); background: var(--bg); line-height: 1.5; }
-		header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
-		h1 { margin: 0; font-size: 18px; }
-		.theme-btn { padding: 7px; margin: 0; color: var(--muted); background: var(--surface); border: 1px solid var(--border); }
-		section { margin: 14px 0; padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
-		section h2 { margin: 0 0 12px; font-size: 14px; color: var(--muted); font-weight: 600; }
-		.row { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--border); }
-		.row:last-child { border-bottom: 0; }
-		.label { color: var(--muted); }
-		.value { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; text-align: right; word-break: break-word; }
-		.connected { color: var(--green); font-weight: 600; }
-		.offline { color: var(--red); font-weight: 600; }
-		label { display: block; margin: 12px 0 5px; color: var(--muted); }
-		input, select { width: 100%; box-sizing: border-box; padding: 9px; color: var(--text); background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; font: inherit; }
-		.hint { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
-		.route-list { white-space: pre-line; }
-		button { margin-top: 14px; padding: 9px 15px; border: 0; border-radius: 6px; color: #fff; background: var(--accent); cursor: pointer; font: inherit; }
-		#message { min-height: 1.3em; margin-top: 10px; color: var(--muted); }
-		.status-banner { display: flex; align-items: center; gap: 12px; padding: 14px 16px; margin-bottom: 14px; border-radius: 8px; }
-		.status-banner.connected { background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.2); }
-		.status-banner.connecting { background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.2); }
-		.status-banner.disconnected { background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.2); }
-		.status-dot { width: 10px; height: 10px; flex-shrink: 0; border-radius: 50%; }
-		.connected .status-dot { background: var(--green); box-shadow: 0 0 0 3px rgba(34,197,94,.2); }
-		.connecting .status-dot { background: var(--yellow); box-shadow: 0 0 0 3px rgba(245,158,11,.2); animation: pulse 1.5s infinite; }
-		.disconnected .status-dot { background: var(--red); box-shadow: 0 0 0 3px rgba(239,68,68,.2); }
-		.status-label { font-weight: 600; }
-		.connected .status-label { color: var(--green); }
-		.connecting .status-label { color: var(--yellow); }
-		.disconnected .status-label { color: var(--red); }
-		.status-time { margin-left: auto; color: var(--muted); font: 12px var(--mono); }
-		.log-controls { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-		.log-actions { display: flex; align-items: center; gap: 10px; }
-		.log-badge, .log-toggle { color: var(--muted); font: 12px var(--mono); }
-		.log-toggle { padding: 0; margin: 0; background: none; border: 0; cursor: pointer; }
-		.log-box { max-height: 400px; overflow-y: auto; padding: 14px; color: var(--muted); background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; font: 11.5px/1.7 var(--mono); white-space: pre-wrap; word-break: break-all; }
-		.log-line { display: block; }
-		.log-ts { opacity: .6; }
-		.log-info { color: var(--accent); }
-		.log-warn { color: var(--yellow); }
-		.log-error { color: var(--red); }
-		.log-ok { color: var(--green); }
-		.refresh-bar { padding: 8px; color: var(--muted); text-align: center; font-size: 11px; }
-		@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
-		@media (max-width: 480px) { body { padding: 14px; } .row { align-items: flex-start; flex-direction: column; gap: 2px; } .value { text-align: left; } }
-	</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetBird VPN</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src data:; media-src 'none'; object-src 'none'; base-uri 'none'">
+<link rel="stylesheet" href="style.css">
+<script src="mock.js"></script>
+<script src="page.js"></script>
+<script src="menu.js"></script>
+<style>
+  #served-routes, #peer-routes { white-space: pre-line; }
+</style>
 </head>
 <body>
-	<header>
-		<h1>NetBird VPN</h1>
-		<button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
-	</header>
-	<div id="status-banner" class="status-banner connecting" aria-live="polite">
-		<span class="status-dot"></span>
-		<span id="status-label" class="status-label">Checking...</span>
-		<span id="status-time" class="status-time"></span>
-	</div>
-	<section aria-live="polite">
-		<h2>Connection status</h2>
-		<div class="row"><span class="label">Connection</span><span id="connected" class="value">Checking...</span></div>
-		<div class="row"><span class="label">Overlay IP</span><span id="overlay" class="value">-</span></div>
-		<div class="row"><span class="label">Management</span><span id="management" class="value">-</span></div>
-		<div class="row"><span class="label">Signal</span><span id="signal" class="value">-</span></div>
-		<div class="row"><span class="label">HTTP proxy</span><span id="proxy" class="value">-</span></div>
-		<div class="row"><span class="label">SOCKS5 proxy</span><span id="socks5" class="value">-</span></div>
-		<div class="row"><span class="label">Forwarded ports</span><span id="forward-ports" class="value">-</span></div>
-		<div class="row"><span class="label">Inbound SOCKS5</span><span id="inbound-socks5" class="value">-</span></div>
-		<div id="message"></div>
-	</section>
-	<section aria-live="polite">
-		<h2>Routing</h2>
-		<div class="row"><span class="label">Routing peer</span><span id="routing-mode" class="value">-</span></div>
-		<div class="row"><span class="label">Served routes</span><span id="served-routes" class="value route-list">-</span></div>
-		<div class="row"><span class="label">Accept peer routes</span><span id="accept-routes" class="value">-</span></div>
-		<div class="row"><span class="label">Exit node in use</span><span id="exit-node" class="value">-</span></div>
-		<div class="row"><span class="label">Routes via peers</span><span id="peer-routes" class="value route-list">-</span></div>
-		<div class="row"><span class="label">Post-quantum (ML-KEM)</span><span id="post-quantum" class="value">-</span></div>
-	</section>
-	<section>
-		<h2>Settings</h2>
-		<label for="management-url">Management URL</label>
-		<input id="management-url" autocomplete="url">
-		<label for="setup-key">Setup key</label>
-		<input id="setup-key" type="password" autocomplete="off">
-		<label for="proxy-port">HTTP proxy port</label>
-		<input id="proxy-port" inputmode="numeric">
-		<label for="socks5-port">SOCKS5 proxy port</label>
-		<input id="socks5-port" inputmode="numeric">
-		<label for="forward-ports-input">Forwarded camera ports</label>
-		<input id="forward-ports-input" inputmode="numeric">
-		<label for="inbound-socks5-port">Inbound SOCKS5 port</label>
-		<input id="inbound-socks5-port" inputmode="numeric">
-		<label for="routing-mode-input">Routing peer</label>
-		<select id="routing-mode-input">
-			<option value="off">Off</option>
-			<option value="internet">On, except the camera's own subnets</option>
-			<option value="full">On, including the camera's own subnets</option>
-		</select>
-		<p class="hint">Serve the Network Routes, Networks resources or exit node assigned to this camera in the NetBird dashboard.</p>
-		<label for="accept-routes-input">Accept peer routes and exit nodes</label>
-		<select id="accept-routes-input">
-			<option value="no">No</option>
-			<option value="yes">Yes</option>
-		</select>
-		<p class="hint">Let the camera's outbound proxies reach networks behind other routing peers and use an exit node.</p>
-		<label for="post-quantum-input">Post-quantum key exchange (ML-KEM, experimental)</label>
-		<select id="post-quantum-input">
-			<option value="off">Off</option>
-			<option value="permissive">Permissive</option>
-			<option value="strict">Strict</option>
-		</select>
-		<p class="hint">Permissive uses a post-quantum key with peers that support it and plain WireGuard with the others. Strict blocks traffic to every peer until a post-quantum key is in place, so use it only when all peers run NetBird 0.85 or later with ML-KEM on. A minimum set in the NetBird account applies on top of this.</p>
-		<button id="save">Save and reconnect</button>
-	</section>
-	<section>
-		<div class="log-controls">
-			<h2>Service log</h2>
-			<div class="log-actions"><span id="log-count" class="log-badge"></span><button id="log-bottom" class="log-toggle" type="button">Scroll to bottom</button></div>
-		</div>
-		<div id="log-box" class="log-box">Loading logs...</div>
-	</section>
-	<div class="refresh-bar">Auto-refresh every 5 seconds</div>
-	<script>
+  <header>
+    <span class="app">NetBird VPN</span>
+    <span id="status-banner" class="state connecting" role="status"><span class="dot"></span><span id="status-label" class="text">Checking...</span><span id="status-time" class="time"></span></span>
+    <button id="theme" type="button" title="Light or dark" aria-label="Light or dark"></button>
+  </header>
+  <nav>
+    <a href="#connection" data-icon="connection">Connection</a>
+    <a href="#settings" data-icon="settings">Settings</a>
+    <a href="#log" data-icon="log">Log</a>
+    <a href="https://github.com/Mo3he/Axis_Cam_NetBird" class="source" data-icon="source" target="_blank" rel="noopener">Source and licenses</a>
+  </nav>
+
+  <main class="page">
+  <section class="view" data-view="connection">
+    <div class="title"><h1>Connection</h1><span class="sub">Refreshed every 5 seconds</span></div>
+    <div class="card">
+      <h2>State</h2>
+      <dl class="facts">
+        <div><dt>Connection</dt><dd id="connected">Checking...</dd></div>
+        <div><dt>Overlay IP</dt><dd id="overlay">-</dd></div>
+        <div><dt>Management</dt><dd id="management">-</dd></div>
+        <div><dt>Signal</dt><dd id="signal">-</dd></div>
+      </dl>
+      <div id="message" class="err"></div>
+    </div>
+    <div class="card">
+      <h2>Access</h2>
+      <dl class="facts">
+        <div><dt>Forwarded ports<small>The camera from other NetBird peers</small></dt><dd id="forward-ports">-</dd></div>
+        <div><dt>Inbound SOCKS5<small>From other NetBird peers</small></dt><dd id="inbound-socks5">-</dd></div>
+        <div><dt>HTTP proxy<small>For the camera's global proxy and MQTT</small></dt><dd id="proxy">-</dd></div>
+        <div><dt>SOCKS5 proxy<small>For ACAP apps</small></dt><dd id="socks5">-</dd></div>
+      </dl>
+    </div>
+    <div class="card">
+      <h2>Routing</h2>
+      <dl class="facts">
+        <div><dt>Routing peer</dt><dd id="routing-mode">-</dd></div>
+        <div><dt>Served routes</dt><dd id="served-routes">-</dd></div>
+        <div><dt>Accept peer routes</dt><dd id="accept-routes">-</dd></div>
+        <div><dt>Exit node in use</dt><dd id="exit-node">-</dd></div>
+        <div><dt>Routes via peers</dt><dd id="peer-routes">-</dd></div>
+        <div><dt>Post-quantum (ML-KEM)</dt><dd id="post-quantum">-</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="view" data-view="settings" hidden>
+    <div class="title"><h1>Settings</h1><span class="sub">The camera as a NetBird peer</span></div>
+    <div class="toolbar sticky">
+      <button class="primary" id="save" type="button">Save and reconnect</button>
+      <div class="msg" id="save-message" role="status"></div>
+    </div>
+    <div class="card">
+      <h2>Account</h2>
+      <div class="row">
+        <label for="management-url">Management URL</label>
+        <div class="help">The NetBird server.</div>
+        <div class="field"><input id="management-url" type="text" autocomplete="url"></div>
+      </div>
+      <div class="row">
+        <label for="setup-key">Setup key</label>
+        <div class="help">Leave empty to stay with the account the camera has joined.</div>
+        <div class="field"><input id="setup-key" type="password" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Ports</h2>
+      <div class="row">
+        <label for="forward-ports-input">Forwarded camera ports</label>
+        <div class="help">The camera's ports that other peers can reach.</div>
+        <div class="field"><input id="forward-ports-input" type="text" inputmode="numeric" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <label for="inbound-socks5-port">Inbound SOCKS5 port</label>
+        <div class="help">A proxy on the camera for other peers.</div>
+        <div class="field"><input id="inbound-socks5-port" type="text" inputmode="numeric" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <label for="proxy-port">HTTP proxy port</label>
+        <div class="help">For the camera's global proxy and MQTT.</div>
+        <div class="field"><input id="proxy-port" type="text" inputmode="numeric" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <label for="socks5-port">SOCKS5 proxy port</label>
+        <div class="help">For ACAP apps.</div>
+        <div class="field"><input id="socks5-port" type="text" inputmode="numeric" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Routing</h2>
+      <div class="row">
+        <label for="routing-mode-input">Routing peer</label>
+        <div class="help">Serve the Network Routes, Networks resources or exit node assigned to this camera in the NetBird dashboard.</div>
+        <div class="field"><select id="routing-mode-input"><option value="off">Off</option><option value="internet">On, except the camera's own subnets</option><option value="full">On, including the camera's own subnets</option></select></div>
+      </div>
+      <div class="row">
+        <label for="accept-routes-input">Accept peer routes and exit nodes</label>
+        <div class="help">Let the camera's outbound proxies reach networks behind other routing peers and use an exit node.</div>
+        <div class="field"><select id="accept-routes-input"><option value="no">No</option><option value="yes">Yes</option></select></div>
+      </div>
+      <div class="row">
+        <label for="post-quantum-input">Post-quantum key exchange</label>
+        <div class="help">ML-KEM, experimental. Permissive uses a post-quantum key with peers that support it and plain WireGuard with the others. Strict blocks traffic to every peer until a post-quantum key is in place, so use it only when all peers run NetBird 0.85 or later with ML-KEM on. A minimum set in the NetBird account applies on top of this.</div>
+        <div class="field"><select id="post-quantum-input"><option value="off">Off</option><option value="permissive">Permissive</option><option value="strict">Strict</option></select></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" data-view="log" hidden>
+    <div class="title"><h1>Log</h1><span class="sub" id="log-count"></span></div>
+    <div class="toolbar">
+      <button id="log-bottom" type="button">Scroll to bottom</button>
+    </div>
+    <div class="log-box" id="log-box" tabindex="0">Loading logs...</div>
+  </section>
+  </main>
+
+<script>
 		const group = 'root.NetBird_VPN.';
 		const PARAM_URL = '/axis-cgi/param.cgi';
 		// Fallback for devices without param.cgi (recorders, access control).
@@ -163,21 +141,6 @@
 		const PQ_LABELS = { off: 'Off', permissive: 'Permissive', strict: 'Strict' };
 		const ROUTING_LABELS = { off: 'Off', internet: 'On, except own subnets', full: 'On, including own subnets' };
 		const byId = id => document.getElementById(id);
-		const root = document.documentElement;
-		const themeToggle = byId('theme-toggle');
-		function applyTheme(theme) {
-			if (theme === 'light') root.setAttribute('data-theme', 'light');
-			else root.removeAttribute('data-theme');
-			themeToggle.textContent = theme === 'light' ? 'Dark' : 'Light';
-		}
-		const savedTheme = localStorage.getItem('netbird-theme');
-		applyTheme(savedTheme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
-		themeToggle.addEventListener('click', () => {
-			const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-			localStorage.setItem('netbird-theme', next);
-			applyTheme(next);
-		});
-
 		let autoScrollLogs = true;
 		const logBox = byId('log-box');
 		logBox.addEventListener('scroll', () => {
@@ -187,14 +150,16 @@
 			logBox.scrollTop = logBox.scrollHeight;
 			autoScrollLogs = true;
 		});
+		// A hidden box cannot scroll: go to the newest line when the log is opened.
+		document.querySelector('[data-view="log"]').addEventListener('viewshown', () => { logBox.scrollTop = logBox.scrollHeight; autoScrollLogs = true; });
 		function escapeHTML(value) {
 			return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 		}
 		function logClass(line) {
-			if (/error|fail|panic|fatal/i.test(line)) return 'log-error';
-			if (/warn|timeout|retry/i.test(line)) return 'log-warn';
-			if (/connected|success|cleared|listening/i.test(line)) return 'log-ok';
-			if (/starting|connecting|management|signal/i.test(line)) return 'log-info';
+			if (/error|fail|panic|fatal/i.test(line)) return 'msg-err';
+			if (/warn|timeout|retry/i.test(line)) return 'msg-warn';
+			if (/connected|success|cleared|listening/i.test(line)) return 'msg-ok';
+			if (/starting|connecting|management|signal/i.test(line)) return 'msg-info';
 			return '';
 		}
 		function renderLogs(text) {
@@ -203,7 +168,7 @@
 			logBox.innerHTML = lines.map(line => {
 				const match = line.match(/^(\S+\s+\d+\s+[\d:]+)\s+(.*)$/);
 				if (!match) return '<span class="log-line ' + logClass(line) + '">' + escapeHTML(line) + '</span>';
-				return '<span class="log-line"><span class="log-ts">' + escapeHTML(match[1]) + '</span> <span class="' + logClass(match[2]) + '">' + escapeHTML(match[2]) + '</span></span>';
+				return '<span class="log-line"><span class="ts">' + escapeHTML(match[1]) + '</span> <span class="' + logClass(match[2]) + '">' + escapeHTML(match[2]) + '</span></span>';
 			}).join('\n');
 			if (autoScrollLogs) logBox.scrollTop = logBox.scrollHeight;
 		}
@@ -300,21 +265,22 @@
 			byId('status-time').textContent = new Date().toLocaleTimeString();
 
 			if (!status) {
-				byId('status-banner').className = 'status-banner disconnected';
+				byId('status-banner').className = 'state disconnected';
 				byId('status-label').textContent = 'Not running';
 				byId('connected').textContent = 'Not running';
-				byId('connected').className = 'value offline';
+				byId('connected').className = 'offline';
 				for (const id of ['overlay', 'management', 'signal', 'proxy', 'socks5', 'forward-ports', 'inbound-socks5', 'routing-mode', 'served-routes', 'accept-routes', 'exit-node', 'peer-routes', 'post-quantum']) byId(id).textContent = '-';
-				byId('message').textContent = 'Enter a setup key below and save to connect.';
+				byId('message').textContent = 'Enter a setup key under Settings and save to connect.';
+				openFirst('settings');
 				return;
 			}
 
 			const connected = byId('connected');
 			const state = status.connected ? 'connected' : (status.management_connected || status.signal_connected ? 'connecting' : 'disconnected');
-			byId('status-banner').className = 'status-banner ' + state;
+			byId('status-banner').className = 'state ' + state;
 			byId('status-label').textContent = state === 'connected' ? 'Connected' : (state === 'connecting' ? 'Connecting...' : 'Stopped');
 			connected.textContent = status.connected ? 'Connected' : 'Disconnected';
-			connected.className = 'value ' + (status.connected ? 'connected' : 'offline');
+			connected.className = status.connected ? 'ok' : 'offline';
 			byId('overlay').textContent = status.overlay_ip || '-';
 			byId('management').textContent = status.management_connected ? 'Connected' : 'Disconnected';
 			byId('signal').textContent = status.signal_connected ? 'Connected' : 'Disconnected';
@@ -349,14 +315,14 @@
 				PostQuantum: byId('post-quantum-input').value
 			};
 			if (byId('setup-key').value) values.SetupKey = byId('setup-key').value;
-			byId('message').textContent = 'Saving...';
+			byId('save-message').textContent = 'Saving...';
 			try {
 				await saveParams(values);
 				byId('setup-key').value = '';
-				byId('message').textContent = 'Saved. Reconnecting...';
+				byId('save-message').textContent = 'Saved. Reconnecting...';
 				setTimeout(loadStatus, 1000);
 			} catch (error) {
-				byId('message').textContent = error.message;
+				byId('save-message').textContent = error.message;
 			}
 		});
 

@@ -38,7 +38,7 @@ const DEFAULT_TEMPLATE = "{camera}_{date}_{time}_{id}";
 
 function setStatus(message, isError) {
   $("status").textContent = message;
-  $("status").classList.toggle("error", Boolean(isError));
+  $("status").classList.toggle("err", Boolean(isError));
 }
 
 function log(message, kind) {
@@ -325,7 +325,6 @@ function render() {
 
     const play = document.createElement("button");
     play.type = "button";
-    play.className = "secondary";
     play.dataset.play = "1";
     play.textContent = "Play";
     row.insertCell().append(play);
@@ -1062,16 +1061,6 @@ function setupPlayer() {
 
 /* ------------------------------------------------------------------- init */
 
-function setupTheme() {
-  const stored = localStorage.getItem(`${APP}.theme`);
-  if (stored) document.documentElement.setAttribute("data-theme", stored);
-  $("theme").addEventListener("click", () => {
-    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
-    localStorage.setItem(`${APP}.theme`, next);
-  });
-}
-
 async function refresh() {
   try {
     await loadRecordings();
@@ -1081,7 +1070,6 @@ async function refresh() {
 }
 
 async function init() {
-  setupTheme();
   setupDestination();
   setupPlayer();
 

@@ -1,260 +1,157 @@
-<!doctype html>
-<html lang="en" data-preview-app="tailcat">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Tailcat</title>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'">
-    <script src="mock.js"></script>
-    <style>
-      :root {
-        color-scheme: light dark;
-        --bg: #f5f6f8;
-        --card: #ffffff;
-        --text: #1c1f24;
-        --muted: #5b636e;
-        --border: #d8dce2;
-        --accent: #0b6ec4;
-        --ok: #1f7a3d;
-        --warn: #8a5a00;
-        --warn-bg: #fff6e0;
-        --danger: #a32020;
-        --danger-bg: #fdeaea;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #16191d;
-          --card: #1e2228;
-          --text: #e7eaee;
-          --muted: #9aa3ae;
-          --border: #333a43;
-          --accent: #4da3ff;
-          --ok: #5ec27e;
-          --warn: #e0b055;
-          --warn-bg: #2e2617;
-          --danger: #f08080;
-          --danger-bg: #2e1a1a;
-        }
-      }
-      body {
-        margin: 0;
-        padding: 24px;
-        background: var(--bg);
-        color: var(--text);
-        font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      }
-      main { max-width: 720px; margin: 0 auto; }
-      h1 { font-size: 20px; margin: 0; }
-      h2 { font-size: 15px; margin: 0 0 12px; }
-      section {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        padding: 16px;
-        margin-bottom: 16px;
-      }
-      header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-      .pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
-      .pill.on { color: var(--ok); border-color: var(--ok); }
-      button {
-        font: inherit; padding: 7px 14px; border-radius: 6px;
-        border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer;
-      }
-      button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-      button:disabled { opacity: .5; cursor: default; }
-      label { display: block; margin-bottom: 12px; }
-      label > span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
-      input[type="text"], input[type="number"], select, textarea {
-        font: inherit; width: 100%; box-sizing: border-box; padding: 7px 9px;
-        border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text);
-      }
-      textarea { min-height: 62px; resize: vertical; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
-      .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-      .check { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 12px; }
-      .check input { margin-top: 3px; }
-      .check span { color: var(--muted); font-size: 13px; }
-      .addr {
-        font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px;
-        word-break: break-all; background: var(--bg); border: 1px solid var(--border);
-        border-radius: 6px; padding: 10px; margin-bottom: 10px; cursor: pointer;
-        user-select: all; -webkit-user-select: all;
-      }
-      .note { border-radius: 6px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; }
-      .note.warn { background: var(--warn-bg); color: var(--warn); }
-      .note.danger { background: var(--danger-bg); color: var(--danger); }
-      table { width: 100%; border-collapse: collapse; font-size: 13px; }
-      th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
-      th { color: var(--muted); font-weight: 500; }
-      .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; }
-      .muted { color: var(--muted); }
-      .hidden { display: none; }
-      footer { color: var(--muted); font-size: 12px; text-align: center; }
-    </style>
-  </head>
-  <body>
-    <main>
-      <header>
-        <h1>Tailcat</h1>
-        <span id="statePill" class="pill">checking…</span>
-      </header>
+<!DOCTYPE html>
+<html lang="en" data-preview-app="tailcat"
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tailcat</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src data:; media-src 'none'; object-src 'none'; base-uri 'none'">
+<link rel="stylesheet" href="style.css">
+<script src="mock.js"></script>
+<script src="page.js"></script>
+<script src="menu.js"></script>
+<style>
+  .card.flush h2 { margin: 0; padding: 14px 16px 6px; }
+  #addr { flex: 1; align-self: center; overflow-wrap: anywhere; cursor: pointer; }
+  #addrBlock .notice { margin: 12px 0 0; }
+  #relayNote, #exitWarn { margin: 12px 0 0; }
+  #exitNodeAllow, #allowedClients { min-height: 90px; }
+  .warn-text { color: var(--warning); }
+</style>
+</head>
+<body>
+  <header>
+    <span class="app">Tailcat</span>
+    <span id="statePill" class="state connecting" role="status"><span class="dot"></span><span id="stateText" class="text">Checking...</span></span>
+    <button id="theme" type="button" title="Light or dark" aria-label="Light or dark"></button>
+  </header>
+  <nav>
+    <a href="#connection" data-icon="connection">Connection</a>
+    <a href="#settings" data-icon="settings">Settings</a>
+    <a href="https://github.com/Mo3he/Axis_Cam_Tailcat" class="source" data-icon="source" target="_blank" rel="noopener">Source and licenses</a>
+  </nav>
 
-      <div id="alert" class="note danger hidden"></div>
+  <main class="page">
+  <div id="alert" class="notice bad hidden" role="alert"></div>
 
-      <section>
-        <h2>Tunnel</h2>
-        <div id="addrBlock" class="hidden">
-          <div id="addr" class="addr"></div>
-          <div class="row" style="margin-bottom:10px">
-            <button id="copyBtn">Copy address</button>
-            <span id="copyMsg" class="muted"></span>
-          </div>
-          <div class="note warn">
-            This address is the credential. Anyone who has it can reach the
-            forwarded ports. Share it over a private channel only.
-          </div>
-        </div>
-        <p id="stoppedMsg" class="muted">The tunnel is stopped. No address exists.</p>
-        <div id="relayNote" class="note warn hidden">
-          If NAT traversal fails, traffic falls back to a shared relay. Relays are
-          rate limited, so video may stutter or fail. RTSP in particular is
-          unlikely to be usable on a relayed path.
-        </div>
-        <div class="row">
-          <button id="startBtn" class="primary">Start</button>
-          <button id="stopBtn">Stop</button>
-          <span id="timing" class="muted"></span>
-        </div>
-      </section>
-
-      <section id="clientsSection" class="hidden">
+  <section class="view" data-view="connection">
+    <div class="title"><h1>Connection</h1><span class="sub">Refreshed every 5 seconds</span></div>
+    <div class="toolbar">
+      <button id="startBtn" class="primary" type="button">Start</button>
+      <button id="stopBtn" type="button">Stop</button>
+      <span id="timing" class="msg"></span>
+    </div>
+    <div class="card">
+      <h2>Address</h2>
+      <div id="addrBlock" class="hidden">
+        <div class="with-button"><div id="addr" class="mono"></div><button id="copyBtn" type="button">Copy address</button></div>
+        <div id="copyMsg" class="help" role="status"></div>
+        <div class="notice">This address is the credential. Anyone who has it can reach the forwarded ports. Share it over a private channel only.</div>
+      </div>
+      <div id="stoppedMsg" class="muted">The tunnel is stopped. No address exists.</div>
+      <div id="relayNote" class="notice hidden">If NAT traversal fails, traffic falls back to a shared relay. Relays are rate limited, so video may stutter or fail. RTSP in particular is unlikely to be usable on a relayed path.</div>
+    </div>
+    <div id="clientsSection" class="hidden">
+      <div class="card flush">
         <h2>Clients seen</h2>
-        <table>
+        <table class="rows">
           <thead><tr><th>Client address</th><th>Active</th><th>Total</th><th>Last activity</th></tr></thead>
           <tbody id="clients"></tbody>
         </table>
-        <p class="muted" style="margin-bottom:0">
-          A client appears once it opens a connection to a forwarded port, not at
-          the moment its tunnel comes up. More clients than you expect means the
-          address has been shared further than intended.
-        </p>
-      </section>
+      </div>
+      <div class="note">A client appears once it opens a connection to a forwarded port, not at the moment its tunnel comes up. More clients than you expect means the address has been shared further than intended.</div>
+    </div>
+    <div class="card flush">
+      <h2>Forwarded ports</h2>
+      <table class="rows">
+        <thead><tr><th>Port</th><th>Service</th></tr></thead>
+        <tbody id="ports"></tbody>
+      </table>
+    </div>
+    <div class="note">Ports are forwarded to this device's own services unless mapped to another host. Connections are authenticated by the service they reach, not by this app.</div>
+    <div class="note">Tailcat ACAP &middot; tailcat <span id="ver"></span>. Tailscale and Tailcat are trademarks of Tailscale Inc. This app is not affiliated with or endorsed by Tailscale.</div>
+  </section>
 
-      <section>
-        <h2>Forwarded ports</h2>
-        <table>
-          <thead><tr><th>Port</th><th>Service</th></tr></thead>
-          <tbody id="ports"></tbody>
-        </table>
-        <p class="muted" style="margin-bottom:0">
-          Ports are forwarded to this device's own services unless mapped to
-          another host. Connections are authenticated by the service they reach,
-          not by this app.
-        </p>
-      </section>
+  <section class="view" data-view="settings" hidden>
+    <div class="title"><h1>Settings</h1><span class="sub">Who can connect, and to what</span></div>
+    <div class="toolbar sticky">
+      <button id="saveBtn" class="primary" type="button">Save settings</button>
+      <button id="forgetBtn" type="button">Forget pinned address</button>
+      <span id="saveMsg" class="msg" role="status"></span>
+    </div>
+    <div class="card">
+      <h2>Tunnel</h2>
+      <div class="row">
+        <label for="ports_in">Forwarded TCP ports</label>
+        <div class="help">Comma separated. Use <code>8080:80</code> to serve this device's port 80 as port 8080, or <code>5555:192.168.1.20:5555</code> to reach another host on the local network. Mapping to a host exposes it to every allowed client, or to anyone with the address if no client keys are listed.</div>
+        <div class="field"><input type="text" id="ports_in" placeholder="80, 443, 554, 22"></div>
+      </div>
+      <div class="row">
+        <label for="autoStart">Start the tunnel automatically when the app starts</label>
+        <div class="help">Leave off so the tunnel only exists when you deliberately open it.</div>
+        <div class="field"><input type="checkbox" id="autoStart"></div>
+      </div>
+      <div class="row">
+        <label for="pinAddress">Keep the same address across restarts</label>
+        <div class="help">Off means a fresh address each start and the old one dies for good. On means anyone you have ever shared it with can reconnect later.</div>
+        <div class="field"><input type="checkbox" id="pinAddress"></div>
+      </div>
+      <div class="row">
+        <label for="autoStopMode">Auto-stop</label>
+        <div class="help"></div>
+        <div class="field"><select id="autoStopMode"><option value="off">Off</option><option value="idle">After inactivity</option><option value="absolute">After a fixed time</option></select></div>
+      </div>
+      <div class="row">
+        <label for="autoStopMinutes">Minutes</label>
+        <div class="help">Until the tunnel stops by itself.</div>
+        <div class="field"><input type="number" id="autoStopMinutes" min="1"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Access</h2>
+      <div class="row">
+        <label for="allowedClients">Allowed client keys</label>
+        <div class="help">One per line. Empty means any client with the address.</div>
+        <div class="field"><textarea id="allowedClients" placeholder="nodekey:abc123…"></textarea></div>
+      </div>
+      <div class="row">
+        <label for="exitNodeMode">Exit node</label>
+        <div class="help">Let clients reach this device's network.</div>
+        <div class="field"><select id="exitNodeMode"><option value="off">Off</option><option value="restricted">Restricted to listed subnets</option><option value="full">Full access to everything this device can reach</option></select>
+          <div id="exitWarn" class="notice bad hidden">Full exit node access turns this device into a route into the local network for anyone holding the address. Prefer restricting to the subnets you actually need.</div></div>
+      </div>
+      <div class="row hidden" id="exitAllowWrap">
+        <label for="exitNodeAllow">Allowed subnets</label>
+        <div class="help">One CIDR per line.</div>
+        <div class="field"><textarea id="exitNodeAllow" placeholder="192.168.1.0/24"></textarea></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Advanced</h2>
+      <div class="row">
+        <label for="derpMapUrl">Custom DERP map URL</label>
+        <div class="help">Blank uses Tailscale's public relays.</div>
+        <div class="field"><input type="text" id="derpMapUrl" placeholder="https://example.com/derpmap.json"></div>
+      </div>
+      <div class="row">
+        <label for="hybrid">Hybrid post-quantum mode</label>
+        <div class="help">Experimental. Clients need tailcat 0.8.0 or later: version 0.7.0 and older can't connect. Turning this on or off changes the address.</div>
+        <div class="field"><input type="checkbox" id="hybrid"></div>
+      </div>
+      <div class="row">
+        <label for="verbose">Verbose logging</label>
+        <div class="help">Logs connection diagnostics to the system log. The address is never logged.</div>
+        <div class="field"><input type="checkbox" id="verbose"></div>
+      </div>
+      <div class="row">
+        <label for="accessLog">Access log</label>
+        <div class="help">Logs each client allowed or refused and each connection it opens, with its key and whether the path is direct or relayed. The client's IP address is logged on a direct path.</div>
+        <div class="field"><input type="checkbox" id="accessLog"></div>
+      </div>
+    </div>
+  </section>
+  </main>
 
-      <section>
-        <h2>Settings</h2>
-
-        <label>
-          <span>Forwarded TCP ports (comma separated)</span>
-          <input type="text" id="ports_in" placeholder="80, 443, 554, 22" />
-        </label>
-        <p class="muted" style="font-size:13px; margin:-6px 0 12px">
-          Use <code>8080:80</code> to serve this device's port 80 as port 8080, or
-          <code>5555:192.168.1.20:5555</code> to reach another host on the local
-          network. Mapping to a host exposes it to every allowed client, or to
-          anyone with the address if no client keys are listed.
-        </p>
-
-        <div class="check">
-          <input type="checkbox" id="autoStart" />
-          <label for="autoStart" style="margin:0">Start the tunnel automatically when the app starts
-            <span>Leave off so the tunnel only exists when you deliberately open it.</span>
-          </label>
-        </div>
-
-        <div class="check">
-          <input type="checkbox" id="pinAddress" />
-          <label for="pinAddress" style="margin:0">Keep the same address across restarts
-            <span>Off means a fresh address each start and the old one dies for good.
-              On means anyone you have ever shared it with can reconnect later.</span>
-          </label>
-        </div>
-
-        <label>
-          <span>Exit node (let clients reach this device's network)</span>
-          <select id="exitNodeMode">
-            <option value="off">Off</option>
-            <option value="restricted">Restricted to listed subnets</option>
-            <option value="full">Full access to everything this device can reach</option>
-          </select>
-        </label>
-        <div id="exitWarn" class="note danger hidden">
-          Full exit node access turns this device into a route into the local
-          network for anyone holding the address. Prefer restricting to the
-          subnets you actually need.
-        </div>
-        <label id="exitAllowWrap" class="hidden">
-          <span>Allowed subnets, one CIDR per line</span>
-          <textarea id="exitNodeAllow" placeholder="192.168.1.0/24"></textarea>
-        </label>
-
-        <label>
-          <span>Allowed client keys, one per line (empty means any client with the address)</span>
-          <textarea id="allowedClients" placeholder="nodekey:abc123…"></textarea>
-        </label>
-
-        <div class="row">
-          <label style="flex:1; min-width:200px">
-            <span>Auto-stop</span>
-            <select id="autoStopMode">
-              <option value="off">Off</option>
-              <option value="idle">After inactivity</option>
-              <option value="absolute">After a fixed time</option>
-            </select>
-          </label>
-          <label style="flex:1; min-width:140px">
-            <span>Minutes</span>
-            <input type="number" id="autoStopMinutes" min="1" />
-          </label>
-        </div>
-
-        <label>
-          <span>Custom DERP map URL (blank uses Tailscale's public relays)</span>
-          <input type="text" id="derpMapUrl" placeholder="https://example.com/derpmap.json" />
-        </label>
-
-        <div class="check">
-          <input type="checkbox" id="verbose" />
-          <label for="verbose" style="margin:0">Verbose logging
-            <span>Logs connection diagnostics to the system log. The address is never logged.</span>
-          </label>
-        </div>
-
-        <div class="check">
-          <input type="checkbox" id="accessLog" />
-          <label for="accessLog" style="margin:0">Access log
-            <span>Logs each client allowed or refused and each connection it opens, with
-              its key and whether the path is direct or relayed. The client's IP address
-              is logged on a direct path.</span>
-          </label>
-        </div>
-
-        <div class="row">
-          <button id="saveBtn" class="primary">Save settings</button>
-          <button id="forgetBtn">Forget pinned address</button>
-          <span id="saveMsg" class="muted"></span>
-        </div>
-      </section>
-
-      <footer>
-        Tailcat ACAP &middot; tailcat <span id="ver"></span>.
-        Tailscale and Tailcat are trademarks of Tailscale Inc. This app is not
-        affiliated with or endorsed by Tailscale.
-      </footer>
-    </main>
-
-    <script>
+<script>
       const $ = (id) => document.getElementById(id);
       const api = (p, opts) => fetch("api/" + p, Object.assign({ cache: "no-store", credentials: "same-origin" }, opts));
 
@@ -279,8 +176,8 @@
 
       function renderStatus(s) {
         $("ver").textContent = s.tailcatVersion || "";
-        $("statePill").textContent = s.running ? "running" : "stopped";
-        $("statePill").classList.toggle("on", !!s.running);
+        $("stateText").textContent = s.running ? "Running" : "Stopped";
+        $("statePill").className = s.running ? "state connected" : "state";
         $("startBtn").disabled = !!s.running;
         $("stopBtn").disabled = !s.running;
 
@@ -312,8 +209,8 @@
           const label = p.lan
             ? "<span class='muted'>other host (not checked)</span>"
             : p.listening
-            ? "<span style='color:var(--ok)'>listening</span>"
-            : "<span style='color:var(--warn)'>not listening" +
+            ? "<span class='ok'>listening</span>"
+            : "<span class='warn-text'>not listening" +
               (Number(p.target || p.port) === 22 ? " (enable SSH on this device to use port 22)" : "") + "</span>";
           return "<tr><td>" + port + "</td><td>" + label + "</td></tr>";
         }).join("");
@@ -381,6 +278,7 @@
         $("derpMapUrl").value = c.derpMapUrl || "";
         $("verbose").checked = !!c.verbose;
         $("accessLog").checked = !!c.accessLog;
+        $("hybrid").checked = !!c.hybrid;
         syncExitNode();
       }
 
@@ -431,6 +329,7 @@
           derpMapUrl: $("derpMapUrl").value.trim(),
           verbose: $("verbose").checked,
           accessLog: $("accessLog").checked,
+          hybrid: $("hybrid").checked,
         };
         if (body.exitNodeMode === "full" &&
             !confirm("Full exit node access lets any client with the address reach this device's entire network. Continue?")) {
@@ -440,7 +339,7 @@
         try {
           const r = await api("settings", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "X-Tailcat-Action": "save" },
             body: JSON.stringify(body),
           });
           const data = await r.json();
@@ -457,7 +356,7 @@
 
       async function post(path) {
         try {
-          const r = await api(path, { method: "POST" });
+          const r = await api(path, { method: "POST", headers: { "X-Tailcat-Action": "run" } });
           const data = await r.json();
           if (!r.ok) throw new Error(data.error || path + " failed");
           renderStatus(data);
@@ -490,5 +389,5 @@
       refreshStatus();
       pollTimer = setInterval(refreshStatus, 5000);
     </script>
-  </body>
+</body>
 </html>

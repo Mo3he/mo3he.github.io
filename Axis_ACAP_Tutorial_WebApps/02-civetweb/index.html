@@ -248,6 +248,8 @@ mg_stop(server);</code></pre></div>
 <p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The live values stop after a while. Here is the app&#39;s log:
 &lt;paste the log lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Claude&#39;s change built and worked without a fix from us. On our camera, <code>api/values</code> answered <code>{&quot;time&quot;:1797953750,&quot;load&quot;:3.4,&quot;memory&quot;:517,&quot;uptime&quot;:188638}</code>, and each measurement in <code>api/history</code> and <code>api/live</code> had an <code>uptime</code> too, one higher every second. The change is small because <code>to_json()</code> makes the JSON for all three addresses. When <code>/proc/uptime</code> can&#39;t be read, the code sends 0, which looks like a camera that has just started.</p>
+</div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary><code>Could not listen on port 2311</code></summary><p>Another program uses the port. Choose another number, and change it in both places: <code>PORT</code> in <code>main.c</code> and <code>target</code> in <code>manifest.json</code>.</p>

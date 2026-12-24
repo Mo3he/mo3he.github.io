@@ -1,0 +1,44 @@
+/* What only this app has: filters, player, recordings table and export. */
+.single .page { max-width: 1472px; }
+.filters, .export { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+label span { display: block; margin-bottom: 4px; font-size: 12.5px; color: var(--muted); }
+label.inline { display: flex; align-items: center; gap: 4px; padding-bottom: 7px; }
+label.grow { flex: 1; min-width: 280px; }
+.filters input[type=text] { width: 180px; }
+.filters input.short { width: 90px; }
+input.invalid { border-color: var(--danger); }
+.toolbar { justify-content: space-between; }
+.actions { display: flex; gap: 8px; }
+.help { margin: 10px 0 0; }
+.spacer { flex: 1; }
+
+.table-wrap { max-height: 55vh; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { padding: 7px 10px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--border); }
+th { position: sticky; top: 0; background: var(--surface); font-size: 11.5px; font-weight: 600; color: var(--muted); }
+th.sortable { cursor: pointer; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--surface2); }
+tbody tr.selected { background: color-mix(in srgb, var(--signal) 12%, var(--surface)); }
+td button { padding: 3px 10px; }
+td input.name { width: 240px; padding: 3px 6px; }
+td.estimate { color: var(--muted); }
+td.st-ok, #log .ok { color: var(--success); }
+td.st-busy { color: var(--signal); }
+td.st-error, td.codec-unsupported, #log .error, .warning { color: var(--danger); }
+.warning { margin: 8px 0 0; }
+
+video { display: block; width: 100%; max-height: 60vh; background: #000; border-radius: var(--radius); }
+.timeline { margin-top: 10px; }
+.timeline input { width: 100%; margin: 0; padding: 0; accent-color: var(--signal); }
+.clipbar { position: relative; height: 4px; margin: 0 8px; }
+#clip-region { position: absolute; top: 0; bottom: 0; background: var(--signal); border-radius: 2px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.controls label.inline { padding: 0; }
+.time { font-variant-numeric: tabular-nums; color: var(--muted); }
+
+progress { width: 100%; margin-top: 12px; accent-color: var(--signal); }
+#status { margin: 8px 0 0; }
+#log { max-height: 200px; margin: 8px 0 0; padding-left: 20px; overflow: auto; }
+code { font: 12px var(--mono); }
+.help + .export { margin-top: 10px; }

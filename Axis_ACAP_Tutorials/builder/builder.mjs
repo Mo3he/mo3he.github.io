@@ -5,7 +5,7 @@
 // Everything happens in the browser, with the same generator the site's
 // build and CI use (generate.mjs) and the catalogue made by the site build.
 import { generate, resolve, signalsOf } from "./generate.mjs?v=16eff35741";
-import { Marked } from "./marked.esm.js?v=bf0068ef0c";
+import { Marked } from "./marked.esm.js?v=a11b69ef58";
 import { zip } from "./zip.mjs?v=91b58c1451";
 
 const root = document.getElementById("builder");

@@ -19,6 +19,9 @@
     UdpPort: "47808",
     Location: "Building A, floor 2, room 2.14",
     Description: "Classroom air quality",
+    BBMDAddress: "",
+    BBMDPort: "47808",
+    BBMDLifetime: "300",
   };
 
   /* ------------------------------------------------------------ events */
@@ -235,6 +238,7 @@
       enabled: running,
       running,
       error: "",
+      bbmd: { state: "off" },
       device: {
         instance: e.instance,
         name: e.name,
