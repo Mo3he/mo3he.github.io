@@ -1,5 +1,9 @@
 // Fictional recording metadata for the offline UI; refresh the copied UI and sample XML from the app's camera-facing screen/API when it changes.
+// clips/ (see clips/CREDITS.txt) and the sample video code below belong to the preview only: keep them.
 "use strict";
+
+// The sample video each recording plays.
+const CLIPS = { "sample-0003": "entrance", "sample-0002": "parking", "sample-0001": "front_door" };
 
 const recordingsXml = `<?xml version="1.0" encoding="UTF-8"?>
 <root><recordinglist>
@@ -33,41 +37,65 @@ window.fetch = async (input) => {
   return response("Offline preview: this endpoint is not available.", 404);
 };
 
+// The player: whatever part of a recording is asked for, it gets the recording's
+// sample clip, over and over. A codec this browser cannot play stays unplayed,
+// as on a camera, and the app says why.
+const sample = document.getElementById("video");
+const mediaSrc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "src");
+Object.defineProperty(sample, "src", {
+  configurable: true,
+  get() {
+    return mediaSrc.get.call(this);
+  },
+  set(url) {
+    const id = new URL(url, location.href).searchParams.get("recordingid");
+    // browserDecodes, CODECS and state are the app's own, from app.js
+    const rec = state.recordings.find((item) => item.id === id);
+    if (!rec || !CLIPS[id] || !browserDecodes(rec.mime)) {
+      this.removeAttribute("src");
+      this.removeAttribute("poster");
+      this.load();
+      return;
+    }
+    this.loop = true;
+    this.muted = true;
+    this.poster = `clips/${CLIPS[id]}.webp`;
+    mediaSrc.set.call(this, `clips/${CLIPS[id]}.mp4`);
+  },
+});
+
+const stage = document.createElement("div");
+stage.className = "sample-stage";
+sample.replaceWith(stage);
+// The label on the picture is also the credit that the clips' license asks for;
+// it links to the rest, in clips/CREDITS.txt.
+stage.append(sample, Object.assign(document.createElement("a"), {
+  className: "sample-label", href: "clips/CREDITS.txt", target: "_blank", rel: "noopener",
+  textContent: "Demo: sample video \u00b7 MEVA, CC BY 4.0",
+}));
+const css = document.createElement("style");
+css.textContent =
+  ".sample-stage { position: relative; } .sample-label { position: absolute; top: 6px; left: 6px; padding: 1px 6px; " +
+  "border-radius: 3px; background: rgba(0,0,0,.55); color: #fff; font-size: 11px; text-decoration: none; }";
+document.head.append(css);
+
 const exportButton = document.getElementById("export");
 const disableExport = () => {
   if (!exportButton.disabled) exportButton.disabled = true;
   exportButton.title = "Offline preview: recording export is disabled.";
-  document.querySelectorAll("#rows button[data-play]").forEach((button) => {
-    button.disabled = true;
-    button.title = "Offline preview: recording playback is disabled.";
-  });
 };
-new MutationObserver(disableExport).observe(document.getElementById("rows"), { childList: true });
 new MutationObserver(disableExport).observe(exportButton, { attributes: true, attributeFilter: ["disabled"] });
 disableExport();
 
 document.addEventListener(
   "click",
   (event) => {
-    const target = event.target.closest("#rows [data-play], #export, #retry, #report");
+    const target = event.target.closest("#export, #retry, #report");
     if (!target) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     document.getElementById("status").textContent =
-      target.id === "report"
-        ? "Offline preview: reports are disabled."
-        : "Offline preview: playback and export are disabled; no video file is supplied.";
-  },
-  true,
-);
-
-document.addEventListener(
-  "dblclick",
-  (event) => {
-    if (!event.target.closest("#rows tr[data-id]")) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    document.getElementById("status").textContent = "Offline preview: playback is disabled; no video file is supplied.";
+      target.id === "report" ? "Offline preview: reports are disabled." : "Offline preview: export is disabled.";
   },
   true,
 );
