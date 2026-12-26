@@ -55,7 +55,7 @@
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p>Lesson 2 checked one color. Often you want to know something broader: does this area look as it normally does? Is the parking space empty, the emergency exit clear, the shelf full, the gate closed?</p>
-<p>You drag a box over the area on the settings page, and press <strong>This is normal</strong> while it looks as it should. The app saves that view as its <strong>reference</strong>. Once a second it compares the area with the reference, and counts how much of it is different. When that&#39;s at least <code>MinChange</code> percent, for two seconds, a stateful event, <strong>Area changed</strong>, turns on.</p>
+<p>You drag a box over the area on the settings page, and press <strong>This is normal</strong> while it looks as it should. The app saves that view as its <strong>reference</strong>. Once a second it compares the area with the reference, and counts how much of it is different. When that&#39;s at least <code>MinChange</code> percent, for two seconds, a stateful event, <strong>Area changed</strong>, turns on. Camera rules use that one. The app also sends it as <strong>Area changed: details</strong>, with the percent, for MQTT and other apps: AXIS OS lets a rule use only an event with one data field.</p>
 <table>
 <thead>
 <tr>
@@ -143,7 +143,7 @@
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop ocv_gauge
 cd ~/acap/Axis_ACAP_Tutorial_OpenCV/lessons/04-change
 ./build.sh
-cam.sh install build/OpenCV_4_Change_1_0_3_aarch64.eap
+cam.sh install build/OpenCV_4_Change_1_0_4_aarch64.eap
 cam.sh start ocv_change
 cam.sh logs ocv_change</code></pre></div>
 <p>The last command prints the app&#39;s log. The settings page shows the latest log lines too.</p>
@@ -151,7 +151,7 @@ cam.sh logs ocv_change</code></pre></div>
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=ocv_gauge&quot;
 cd ~/acap/Axis_ACAP_Tutorial_OpenCV/lessons/04-change
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/OpenCV_4_Change_1_0_3_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/OpenCV_4_Change_1_0_4_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ocv_change&quot;</code></pre></div>
@@ -231,6 +231,8 @@ g_file_set_contents(path, (const gchar*)reference.data, reference.total(), &amp;
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
+<summary><code>Something went wrong</code> when you save the rule</summary><p>The condition is <strong>Area changed: details</strong>. AXIS OS lets a rule use only an event with one data field, and that one has more. Choose <strong>Area changed</strong> instead.</p>
+</details><details>
 <summary>The event goes on and off with the light</summary><p>That&#39;s this method&#39;s limit: see <em>Light</em> above. Press <strong>This is normal</strong> again, raise <code>MinChange</code>, or do exercise 1.</p>
 </details><details>
 <summary><code>Could not save localdata/reference-1-640x360.gray</code></summary><p>The app couldn&#39;t write its file. Reinstall the app: the camera makes its <code>localdata</code> folder when the app is installed.</p>

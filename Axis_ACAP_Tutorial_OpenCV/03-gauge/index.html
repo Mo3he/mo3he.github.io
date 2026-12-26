@@ -54,7 +54,7 @@
 </ul>
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p>Factories, boiler rooms and pump stations are full of dial gauges: pressure, temperature, level. Many are never read, because someone has to walk there. A camera can read them all day.</p>
-<p>On the settings page you click three points on the gauge: its <strong>center</strong>, the <strong>lowest</strong> mark and the <strong>highest</strong> mark. You type the values those marks stand for, such as 0 and 10 bar. Once a second the app finds the needle, and turns its angle into a value. When the value goes above a limit, a stateful event, <strong>Gauge above limit</strong>, turns on, with the value.</p>
+<p>On the settings page you click three points on the gauge: its <strong>center</strong>, the <strong>lowest</strong> mark and the <strong>highest</strong> mark. You type the values those marks stand for, such as 0 and 10 bar. Once a second the app finds the needle, and turns its angle into a value. When the value goes above a limit, a stateful event, <strong>Gauge above limit</strong>, turns on. Camera rules use that one. The app also sends it as <strong>Gauge above limit: details</strong>, with the value, for MQTT and other apps: AXIS OS lets a rule use only an event with one data field.</p>
 <table>
 <thead>
 <tr>
@@ -160,7 +160,7 @@
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop ocv_color
 cd ~/acap/Axis_ACAP_Tutorial_OpenCV/lessons/03-gauge
 ./build.sh
-cam.sh install build/OpenCV_3_Gauge_1_0_3_aarch64.eap
+cam.sh install build/OpenCV_3_Gauge_1_0_4_aarch64.eap
 cam.sh start ocv_gauge
 cam.sh logs ocv_gauge</code></pre></div>
 <p>The last command prints the app&#39;s log. The settings page shows the latest log lines too.</p>
@@ -168,7 +168,7 @@ cam.sh logs ocv_gauge</code></pre></div>
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=ocv_color&quot;
 cd ~/acap/Axis_ACAP_Tutorial_OpenCV/lessons/03-gauge
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/OpenCV_3_Gauge_1_0_3_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/OpenCV_3_Gauge_1_0_4_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ocv_gauge&quot;</code></pre></div>
@@ -241,7 +241,7 @@ value = config.min_value + fraction * (config.max_value - config.min_value);</co
 <li><strong>Smoother.</strong> Average the last five readings before you log and compare the value.</li>
 <li><strong>Light needle.</strong> Some gauges have a light needle on a dark dial. Add a setting that uses <code>THRESH_BINARY</code> instead of <code>THRESH_BINARY_INV</code>.</li>
 <li><strong>Too low, too.</strong> Add an <code>AlarmBelow</code> setting, and a second event.</li>
-<li><strong>Send it.</strong> The event carries the value. Send it to an MQTT broker with the camera&#39;s MQTT client, as in <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_IoT/01-events-mqtt/">IoT lesson 1</a>.</li>
+<li><strong>Send it.</strong> <strong>Gauge above limit: details</strong> carries the value. Send it to an MQTT broker with the camera&#39;s MQTT client, as in <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_IoT/01-events-mqtt/">IoT lesson 1</a>.</li>
 <li><strong>See what the app sees.</strong> When no needle is found, it helps to look at the <code>dark</code> picture from step 2. Add the <code>imgcodecs</code> module to <code>BUILD_LIST</code> in the Dockerfile, with <code>WITH_WEBP=ON</code>, and save it with <code>cv::imwrite(&quot;/usr/local/packages/ocv_gauge/html/dark.webp&quot;, dark)</code> now and then. The camera serves the app&#39;s <code>html</code> folder, so the picture is at <code>http://&lt;camera address&gt;/local/ocv_gauge/dark.webp</code>. Axis&#39;s gauge reader, below, saves its steps for the same reason.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
@@ -262,6 +262,8 @@ value = config.min_value + fraction * (config.max_value - config.min_value);</co
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
+<summary><code>Something went wrong</code> when you save the rule</summary><p>The condition is <strong>Gauge above limit: details</strong>. AXIS OS lets a rule use only an event with one data field, and that one has more. Choose <strong>Gauge above limit</strong> instead.</p>
+</details><details>
 <summary><code>No needle found (best ray 40% dark)</code></summary><p>Check the three points on the settings page, and that <code>Clockwise</code> matches the way the needle turns: the center must be the needle&#39;s pivot. The gauge should fill at least a third of the picture&#39;s height; zoom in, or move the camera closer. A light needle on a dark dial isn&#39;t found: see <em>Try it yourself</em>.</p>
 </details><details>
 <summary>The value is wrong, or jumps</summary><p>Check <code>Clockwise</code>, and that <code>Min</code> and <code>Max</code> are on the lowest and highest marks. Reflections on the glass can look like a second needle: light the gauge from the side, not from the camera&#39;s direction.</p>

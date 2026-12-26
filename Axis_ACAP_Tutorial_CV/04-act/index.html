@@ -56,6 +56,7 @@
 <h2 id="the-idea"><a class="anchor" href="#the-idea" aria-hidden="true">#</a>The idea</h2>
 <p>Lesson 3 looked at many frames a second and logged what the model saw. Nobody wants a recording or an alarm per frame. What people want is a simple state: <em>is there a person in view right now, yes or no?</em></p>
 <p>This app watches for one kind of object and sends a <strong>stateful event</strong>, <strong>Object present</strong>, that is on while it&#39;s in view. You met stateful events in <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>. Once the event exists, the camera&#39;s rule editor can do anything with it: record video, publish MQTT, call a webhook, show text on the video or switch an output.</p>
+<p>The app sends the same state a second time, as <strong>Object present: details</strong>, which also carries what was seen, <code>object</code> and <code>count</code>, for MQTT and other apps. Camera rules need the first one: AXIS OS lets a rule use only an event with one data field.</p>
 <p>Detectors flicker: an object at 52% one frame may be at 48% the next, or hidden behind someone for a moment. So the app switches the event <strong>on at once</strong>, but <strong>off only after</strong> the object has been missing for <code>HoldSeconds</code>.</p>
 <figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="A timeline. Top: the frames in which the app sees a person, with a short gap while the person is hidden. Middle: the Object present event switches on as soon as the person appears, stays on through the gap, and switches off HoldSeconds after the person leaves. Bottom: a rule's action runs exactly while the event is on.">
   
@@ -127,10 +128,10 @@
 <p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build and install the app, but don&#39;t start it yet:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/04-act
 ./build.sh
-cam.sh install build/CV_4_Act_1_0_3_aarch64.eap</code></pre></div>
+cam.sh install build/CV_4_Act_1_0_4_aarch64.eap</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/04-act
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/CV_4_Act_1_0_3_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/CV_4_Act_1_0_4_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;</code></pre></div>
 </div></div><p>Choose something your camera can see. I&#39;ll use a plant; use anything your camera sees. With the default, <code>person</code>, just walk into view later. Then start the app and watch its log:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set cv_act ObjectType &#39;potted plant&#39;
@@ -169,22 +170,47 @@ cv_act[517433]: 1 potted plant in view (best 89%): event ON</code></pre></div>
 <ol>
 <li>On the camera&#39;s web page, go to <strong>System -&gt; Events</strong> and open the <strong>Rules</strong> tab.</li>
 <li>Click <strong>Add a rule</strong> and name it <code>Object&nbsp;in&nbsp;view</code>.</li>
-<li>Under <strong>Condition</strong>, open <strong>Select a condition</strong> and pick <strong>Object present</strong> in the <strong>Application</strong> group. Leave <strong>Invert this condition</strong> off.</li>
+<li>Under <strong>Condition</strong>, open <strong>Select a condition</strong> and pick <strong>Object present</strong> (not <strong>Object present: details</strong>) in the <strong>Application</strong> group. Leave <strong>Invert this condition</strong> off.</li>
 <li>Under <strong>Action</strong>, pick <strong>Use overlay text while the rule is active</strong> and type <code>Object&nbsp;in&nbsp;view</code>.</li>
 <li>Click <strong>Save</strong>, and look at the live view as the object comes and goes.</li>
 </ol>
-<p>The steps and screens are the same as in <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>, with this app&#39;s event as the condition. Try other actions too: <strong>Record video while the rule is active</strong> saves clips of exactly the moments the object was there, and <strong>Send MQTT publish message</strong> tells other systems, with the <code>object</code> and <code>count</code> fields included.</p>
+<p>The steps and screens are the same as in <a href="https://mo3he.github.io/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>, with this app&#39;s event as the condition. Try other actions too: <strong>Record video while the rule is active</strong> saves clips of exactly the moments the object was there, and <strong>Send MQTT publish message</strong> tells other systems with your own topic and text.</p>
+<p>To send the <code>object</code> and <code>count</code> to an MQTT broker, publish <strong>Object present: details</strong>: add it as a condition under <strong>System -&gt; MQTT -&gt; MQTT publication</strong>, as in <a href="https://mo3he.github.io/Axis_ACAP_Tutorial_IoT/01-events-mqtt/">IoT lesson 1</a>.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/04-act/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. The model, preprocessing and frame loop are lesson 3&#39;s. The new parts are marked <code>NEW</code>.</p>
-<h3 id="1-declare-the-event"><a class="anchor" href="#1-declare-the-event" aria-hidden="true">#</a>1. Declare the event</h3>
-<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ax_event_key_value_set_add_key_value(set, &quot;topic2&quot;, &quot;tnsaxis&quot;, &quot;ObjectPresent&quot;, ...);
-ax_event_key_value_set_add_key_value(set, &quot;active&quot;, NULL, &amp;off, AX_VALUE_TYPE_BOOL, NULL);
+<h3 id="1-declare-the-events"><a class="anchor" href="#1-declare-the-events" aria-hidden="true">#</a>1. Declare the events</h3>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ax_event_key_value_set_add_key_value(set, &quot;active&quot;, NULL, &amp;off, AX_VALUE_TYPE_BOOL, NULL);
 ax_event_key_value_set_mark_as_data(set, &quot;active&quot;, NULL, NULL);
-ax_event_key_value_set_add_key_value(set, &quot;object&quot;, NULL, &quot;&quot;, AX_VALUE_TYPE_STRING, NULL);
-ax_event_key_value_set_add_key_value(set, &quot;count&quot;, NULL, &amp;zero, AX_VALUE_TYPE_INT, NULL);
-...
+if (details) {
+    ax_event_key_value_set_add_key_value(set, &quot;object&quot;, NULL, &quot;&quot;, AX_VALUE_TYPE_STRING, NULL);
+    ax_event_key_value_set_mark_as_data(set, &quot;object&quot;, NULL, NULL);
+    ...
+}
 ax_event_handler_declare(events, set, FALSE, &amp;id, NULL, NULL, &amp;error);</code></pre></div>
-<p><code>FALSE</code> makes it stateful, and <code>active</code> is its state. <code>object</code> and <code>count</code> are extra data that rules and MQTT messages can use.</p>
+<p><code>FALSE</code> makes an event stateful, and <code>active</code> is its state. <code>declare()</code> is called twice:</p>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Name in the camera</th>
+<th>Data fields</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ObjectPresentRule</code></td>
+<td><strong>Object present</strong></td>
+<td><code>active</code></td>
+<td>camera rules</td>
+</tr>
+<tr>
+<td><code>ObjectPresent</code></td>
+<td><strong>Object present: details</strong></td>
+<td><code>active</code>, <code>object</code>, <code>count</code></td>
+<td>MQTT and other apps</td>
+</tr>
+</tbody></table>
+<p>A camera rule can only use an event with <strong>one</strong> data field: the field marked with <code>ax_event_key_value_set_mark_as_data()</code>. With more, the camera refuses the rule. <code>send_event()</code> sends each change to both events.</p>
 <h3 id="2-count-matching-objects"><a class="anchor" href="#2-count-matching-objects" aria-hidden="true">#</a>2. Count matching objects</h3>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>for (size_t i = 0; i &lt; count; i++) {
     size_t cls = (size_t)out[OUT_CLASSES][i];
@@ -234,6 +260,8 @@ ax_event_handler_declare(events, set, FALSE, &amp;id, NULL, NULL, &amp;error);</
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary>The event isn't in the rule editor</summary><p>Make sure the app is running and has logged <code>Model&nbsp;loaded</code>: the declaration disappears when the app stops. Reload the rule editor page. If you changed the frame loop, check that <code>g_main_context_iteration</code> is still called.</p>
+</details><details>
+<summary><code>Something went wrong</code> when you save the rule</summary><p>The condition is <strong>Object present: details</strong>. AXIS OS lets a rule use only an event with one data field, and that one has more. Choose <strong>Object present</strong> instead.</p>
 </details><details>
 <summary>The event switches on and off all the time</summary><p>The object is near <code>MinConfidence</code>. Raise <code>HoldSeconds</code>, or lower <code>MinConfidence</code> a little.</p>
 </details><details>

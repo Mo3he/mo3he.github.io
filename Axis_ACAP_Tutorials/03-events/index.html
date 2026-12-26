@@ -223,7 +223,7 @@ for (gint door = 1; door &lt;= 2; door++) {
     app.door_id[door - 1] = declare(app.events, set, FALSE);
 }</code></pre></div>
 <p>Each declaration gets its own id, so send each door&#39;s state with its id, and include the source field: <code>door</code> and <code>open</code> in the key-value set. The camera then lists one <strong>Door</strong> event with a <strong>Door</strong> field whose values are <em>Front door</em> and <em>Back door</em>, the same shape as its own <strong>Digital input port</strong> event and its port.</p>
-<p>Use a source for <em>which one</em>, and a data field for <em>what happened</em>: the door is a source, open or closed is data.</p>
+<p>Use a source for <em>which one</em>, and a data field for <em>what happened</em>: the door is a source, open or closed is data. A rule can only use an event with <strong>one</strong> data field, so if you also want to send a value, give it an event of its own.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>Add a field.</strong> Give <code>Heartbeat</code> a second data field, such as <code>&quot;uptime&quot;</code> in seconds (<code>AX_VALUE_TYPE_INT</code>). Declare it, send it, and check that the rule editor lets you filter on it.</li>

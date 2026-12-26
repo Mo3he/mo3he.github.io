@@ -57,7 +57,7 @@ Every rule below comes from the free "Learn ACAP" tutorials. The link after a ru
 ## Events (axevent)
 
 1. Declare an event once at startup with `ax_event_handler_declare()`, then send it with `ax_event_handler_send_event()`. A declaration is what makes the event show in the device's rule editor, and it disappears when the app stops. [Foundations 3](https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/)
-2. Topics look like `tnsaxis:CameraApplicationPlatform / <appName> / <Event>`. Mark the fields: `ax_event_key_value_set_mark_as_data()` for what happened, `mark_as_source()` for which one (a door, a port).
+2. Topics look like `tnsaxis:CameraApplicationPlatform / <appName> / <Event>`. Mark the fields: `ax_event_key_value_set_mark_as_data()` for what happened, `mark_as_source()` for which one (a door, a port). A camera rule can only use an event with exactly one data field: with more, AXIS OS refuses the rule. To send values too (a count, a color), declare a second event for them.
 3. The last argument of declare says stateless: `FALSE` is stateful (rules check its state), `TRUE` is a pulse. Send a stateful event's current state shortly after start, or rules don't know it.
 4. To subscribe, use `ax_event_handler_subscribe()`. The camera's digital input is the topic `tns1:Device/tnsaxis:IO/tnsaxis:Port`: its source `port` counts from 0 (the web page's Input 1 is port 0), and `state` is the data. Subscribe to all ports and pick yours in the callback. [IO 1](https://axis.mohome.net/Axis_ACAP_Tutorial_IO/01-read-input/)
 5. Don't trust a header comment over the device. Test event behavior on the device. [Foundations 3](https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/)
