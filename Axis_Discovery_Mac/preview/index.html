@@ -256,7 +256,7 @@
     var locked = lockedCount();
     $("refresh").innerHTML = ICON.refresh; $("refresh").disabled = state.scanning;
     $("logins").innerHTML = locked ? ICON.keyFill : ICON.key;
-    $("logins").title = locked ? "Logins: " + locked + " devices need a login" : "Logins tried on devices that need one";
+    $("logins").title = locked ? "Logins: " + locked + " devices need a login" : "Logins tried on each Axis device";
     $("axisOnly").innerHTML = state.axisOnly ? ICON.filterOn : ICON.filter;
     $("axisOnly").classList.toggle("on", state.axisOnly);
     $("axisOnly").setAttribute("aria-pressed", String(state.axisOnly));
@@ -487,7 +487,7 @@
   function loginsSheet() {
     sheet(function (s) {
       s.appendChild(el("h3", "", "Logins"));
-      s.appendChild(el("p", "", "Each login is tried in order on devices that refuse anonymous access, until one works. The app remembers which login opened each device. Logins are stored in your Keychain and only used to read model, serial and firmware."));
+      s.appendChild(el("p", "", "The logins are tried in order on each Axis device until one works. A wrong login can count as one or two failed attempts on the device. Logins are stored in your Keychain and used to read model, serial and firmware, and for the live stream if you turn that on in Settings."));
       var list = el("div", "list"); s.appendChild(list);
       function drawList() {
         list.textContent = "";

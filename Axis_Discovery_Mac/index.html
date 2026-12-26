@@ -157,6 +157,10 @@
     .browser iframe { display: block; width: 100%; border: 0; background: #fff; }
     .browser.bare { border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
     .browser.bare iframe { background: transparent; }
+    .clip { position: relative; max-width: 960px; margin: 0 auto; }
+    .clip video { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); background: #000; }
+    .clip-label { position: absolute; top: .6rem; left: .6rem; padding: .15rem .55rem; border-radius: 6px; background: rgba(0,0,0,.65); color: #fff; font-size: .75rem; }
+    .clip-label:hover { color: #fff; text-decoration: underline; }
     .preview-foot { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; color: var(--muted); font-size: 0.85rem; margin-top: 0.9rem; }
     /* Features */
     .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
@@ -330,7 +334,7 @@
         <div class="section-head">
           <span class="eyebrow">How it works</span>
           <h2>Your Mac asks the network; Axis devices answer</h2>
-          <p>The app listens and asks in four ways that Axis devices already support, merges the answers per IP address and fills in the details from each device's public information page. Nothing is changed on any device.</p>
+          <p>The app listens and asks in four ways that Axis devices already support, merges the answers per IP address and fills in the details from each Axis device, with a login where the device asks for one. Nothing is changed on any device.</p>
         </div>
         <div class="flow">
           <div class="flow-col">
@@ -342,7 +346,7 @@
           <div class="flow-col core">
             <h3>Axis Discovery</h3>
             <div class="node"><div><strong>Four discovery methods</strong><span>Bonjour, SSDP, ONVIF and VAPIX, merged per IP</span></div></div>
-            <div class="node"><div><strong>Optional logins</strong><span>Kept in your Keychain, used only to read device info</span></div></div>
+            <div class="node"><div><strong>Optional logins</strong><span>Kept in your Keychain, tried on each Axis device</span></div></div>
           </div>
           <div class="flow-link"><span class="arrow" aria-hidden="true"></span><small>on screen</small></div>
           <div class="flow-col">
@@ -383,7 +387,7 @@
           <div class="feature-card"><h3>Search and sort</h3><p>Filter by name, IP, model, serial, MAC or firmware and sort any column.</p></div>
           <div class="feature-card"><h3>One click to the device</h3><p>Click an IP to open its web page, or right-click to open HTTPS, the RTSP stream or SSH.</p></div>
           <div class="feature-card"><h3>Copy to a spreadsheet</h3><p>Select rows and press &#8984;C to copy them as tab-separated text.</p></div>
-          <div class="feature-card"><h3>Logins for locked devices</h3><p>Switches and system controllers that hide their firmware can be unlocked with saved logins.</p></div>
+          <div class="feature-card"><h3>Saved logins</h3><p>The app tries them on each Axis device and shows which have one that works. Switches that hide their firmware show it after a login.</p></div>
           <div class="feature-card"><h3>Auto-refresh</h3><p>Rescan every 15 seconds to 5 minutes. Devices stay listed until they stop answering.</p></div>
         </div>
       </div>
@@ -420,7 +424,7 @@
         <div class="steps">
           <div class="step"><div class="step-num">1</div><div class="step-text"><strong>Download the app</strong><span>Get the <strong>.dmg</strong> from the button above, open it and drag <strong>Axis Discovery</strong> into Applications.</span></div></div>
           <div class="step"><div class="step-num">2</div><div class="step-text"><strong>Allow Local Network</strong><span>Open the app and click <strong>Allow</strong> when macOS asks for Local Network access.</span></div></div>
-          <div class="step"><div class="step-num">3</div><div class="step-text"><strong>Add logins if needed</strong><span>Devices marked <strong>Login required</strong> only show their firmware after a login. Add one with the key button in the toolbar.</span></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-text"><strong>Add logins if needed</strong><span>A closed lock in the <strong>Login</strong> column means there is no saved login that works on that device. Add your logins with the key button in the toolbar.</span></div></div>
         </div>
       </div>
     </section>
@@ -432,8 +436,8 @@
           <h2>Good to know</h2>
         </div>
         <div class="faq">
-          <details><summary>Does it change anything on my devices?</summary><p>No. It only reads public device information. Without a login, no credentials are sent at all.</p></details>
-          <details><summary>Where are my logins stored?</summary><p>In the macOS Keychain. They are only sent to devices that refuse anonymous access, using Digest authentication. Only a login you set for one device may also use Basic, over HTTPS and to the certificate that device showed the first time.</p></details>
+          <details><summary>Does it change anything on my devices?</summary><p>No. It only reads device information. Without a saved login, no credentials are sent at all.</p></details>
+          <details><summary>Where are my logins stored?</summary><p>In the macOS Keychain.</p><p>The app tries your saved logins on each Axis device, also on one that shows its details without a login, and sends a login only when the device asks for it. A login you set for one device is tried first. An Axis device here means one whose maker, name or model contains &ldquo;Axis&rdquo;; the app cannot check that this is true.</p><p>Logins from the shared list are sent only with Digest authentication. A login you set for one device may also be sent with Basic, over HTTPS, and after it has worked that way only to the same certificate.</p><p>The <strong>Login</strong> column shows the result: an open lock means a saved login works, a closed lock means none does, and a red lock means the device refused. A refused login is not sent to that device again until you press Refresh. Each wrong login can count as one or two failed attempts on the device, so keep the list short.</p><p><em>Pass the login to the video player</em> is off by default and not secure: when on, the live stream address given to the player contains the user name and password.</p></details>
           <details><summary>Does it connect to the internet?</summary><p>Only to check for a new version: once a day the app asks GitHub for the latest release and shows a notice if there is one. Nothing about your devices or logins is sent, and nothing is downloaded or installed. GitHub sees your IP address, as with any website visit. You can switch the check off in Settings.</p></details>
           <details><summary>Why doesn't it find anything?</summary><p>Check System Settings &rarr; Privacy &amp; Security &rarr; Local Network and make sure Axis Discovery is turned on. Guest Wi-Fi, VLANs, VPNs and firewalls can also block discovery.</p></details>
           <details><summary>Is there a Windows version?</summary><p>Not yet. This app is macOS only.</p></details>
