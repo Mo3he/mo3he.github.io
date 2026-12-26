@@ -297,7 +297,7 @@
     </div>
   </nav>
   <header class="hero">
-    <div class="kicker"><span class="k">Axis Discovery &middot; Mac app</span><span class="pill">Stable</span><span class="pill">Easy setup</span><span class="pill ver" id="heroVer">v1.0.0 &middot; Updated 30 Nov 2026</span></div>
+    <div class="kicker"><span class="k">Axis Discovery &middot; Mac app</span><span class="pill">Stable</span><span class="pill">Easy setup</span><span class="pill ver" id="heroVer">v1.1.2 &middot; Updated 26 Dec 2026</span></div>
     <h1>Every Axis device on your network, <span>in one window</span></h1>
     <p>Open the app and it lists the cameras, speakers, intercoms, encoders, recorders and switches it finds, with model, serial, MAC address and firmware. Click an IP to open the device in your browser.</p>
     <p class="notice"><strong>Disclaimer:</strong> This is an independent, community-developed Mac app and is <strong>not an official Axis Communications product</strong>. It is not affiliated with, endorsed by, or supported by Axis Communications AB. Use at your own risk.</p>
@@ -397,7 +397,7 @@
           <p>Free and open source. One download for Apple silicon and Intel Macs.</p>
         </div>
         <div class="download-card">
-          <div class="row"><h3>Axis Discovery</h3><span class="version" id="relVersion">v1.0.0 &middot; 30 Nov 2026</span></div>
+          <div class="row"><h3>Axis Discovery</h3><span class="version" id="relVersion">v1.1.2 &middot; 26 Dec 2026</span></div>
           <div class="arch-buttons">
             <a class="arch-btn" data-arch="mac" data-suffix=".dmg" href="https://github.com/Mo3he/Axis_Discovery_Mac/releases" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> macOS app (.dmg)</a>
           </div>
@@ -433,7 +433,8 @@
         </div>
         <div class="faq">
           <details><summary>Does it change anything on my devices?</summary><p>No. It only reads public device information. Without a login, no credentials are sent at all.</p></details>
-          <details><summary>Where are my logins stored?</summary><p>In the macOS Keychain. They are only sent to devices that refuse anonymous access, using Digest authentication or Basic over HTTPS, never in clear text.</p></details>
+          <details><summary>Where are my logins stored?</summary><p>In the macOS Keychain. They are only sent to devices that refuse anonymous access, using Digest authentication. Only a login you set for one device may also use Basic, over HTTPS and to the certificate that device showed the first time.</p></details>
+          <details><summary>Does it connect to the internet?</summary><p>Only to check for a new version: once a day the app asks GitHub for the latest release and shows a notice if there is one. Nothing about your devices or logins is sent, and nothing is downloaded or installed. GitHub sees your IP address, as with any website visit. You can switch the check off in Settings.</p></details>
           <details><summary>Why doesn't it find anything?</summary><p>Check System Settings &rarr; Privacy &amp; Security &rarr; Local Network and make sure Axis Discovery is turned on. Guest Wi-Fi, VLANs, VPNs and firewalls can also block discovery.</p></details>
           <details><summary>Is there a Windows version?</summary><p>Not yet. This app is macOS only.</p></details>
         </div>
